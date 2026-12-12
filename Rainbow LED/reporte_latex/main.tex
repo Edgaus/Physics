@@ -1,0 +1,234 @@
+% =====================================================================
+%  Reporte: LED arcoíris -- selector de color por gas 2D en nanocolumnas InGaN
+%  Curso de Nanoestructuras
+%  Compilar: pdflatex -> bibtex -> pdflatex -> pdflatex  (o latexmk -pdf main.tex)
+%  En Overleaf: sube la carpeta completa y compila main.tex.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Idioma y codificación ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-tabla]{babel}  % "Tabla" en vez de "Cuadro"
+\usepackage{lmodern}
+
+% ---------- Página ----------
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% ---------- Matemáticas y unidades ----------
+\usepackage{amsmath,amssymb}
+\usepackage[separate-uncertainty=true]{siunitx}
+\sisetup{output-decimal-marker={.}, per-mode=symbol}
+
+% ---------- Figuras y tablas ----------
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+
+% ---------- Química / materiales ----------
+\usepackage[version=4]{mhchem}   % \ce{In_xGa_{1-x}N}
+
+% ---------- Referencias y enlaces ----------
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{doi}
+\usepackage[spanish]{cleveref}
+
+% ---------- Atajos del proyecto ----------
+\newcommand{\InGaN}{\ce{InGaN}}
+\newcommand{\AlGaN}{\ce{AlGaN}}
+\newcommand{\GaN}{\ce{GaN}}
+\newcommand{\Vth}{V_{\mathrm{th}}}
+\newcommand{\ns}{n_{\mathrm{s}}}
+\usepackage{xcolor}
+\newcommand{\todo}[1]{\textcolor{red}{[\textbf{Pendiente:} #1]}}
+
+% ---------- Título ----------
+\title{LED 	Arcoíris: selector de color por gas 2D\\en nanocolumnas de \InGaN}
+\author{Edgar Agustín Contreras\\[2pt]
+        \small Curso de Nanoestructuras --- Cinvestav}
+\date{\today}
+
+% =====================================================================
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En este reporte se propone la fabriación de un micro-LED d nanocolumnas de \InGaN{} crecidas por SAG en MBE cuyo color
+se sintoniza con un voltaje de compuerta. El diámetro de las nanocolumnas crece a lo largo
+del píxel (azul $\rightarrow$ verde) y un canal 2DEG de polarización con $\Vth(x)$ graduado
+decide qué franja del píxel recibe electrones. La compuerta elige el color y la corriente el brillo.
+\todo{Completar con resultados clave de la simulación.}
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} nanocolumnas \InGaN, crecimiento selectivo (SAG), MBE,
+gas bidimensional de electrones, micro-LED, color sintonizable.
+
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------------
+\section{Introducción}
+\label{sec:intro}
+Contexto: micro-LEDs para realidad aumentada \citep{Xiong2021,Huang2020,Li2024},
+el \emph{green gap} \citep{AufderMaur2016} y los LEDs multicolor de nanocolumnas
+\citep{Kishino2013,Kishino2015,Kishino2020}.
+
+Antecedentes más cercanos: compuerta que cambia el color \citep{Plessey2025},
+zona de recombinación móvil en transistores orgánicos \citep{Zaumseil2006},
+integración HEMT-LED \citep{LiuLau2014EDL,Liu2015,Liu2018}.
+
+\todo{Objetivo y aportación en un párrafo.}
+
+% ---------------------------------------------------------------------
+\section{Materiales}
+\label{sec:materiales}
+Parámetros de banda \citep{Vurgaftman2003} y de polarización \citep{Bernardini1997,Ambacher2002}.
+
+\begin{table}[H]
+  \centering
+  \caption{Parámetros de los nitruros usados en el diseño.}
+  \label{tab:parametros}
+  \begin{tabular}{lSSS}
+    \toprule
+    Parámetro & {\ce{GaN}} & {\ce{AlN}} & {\ce{InN}} \\
+    \midrule
+    $E_g$ (\si{\electronvolt}, \SI{300}{\kelvin}) & 3.437 & 6.00 & 0.69 \\
+    $P_{sp}$ (\si{\coulomb\per\square\meter})      & -0.029 & -0.081 & -0.032 \\
+    $e_{33}$ (\si{\coulomb\per\square\meter})      & 0.73 & 1.46 & 0.97 \\
+    $e_{31}$ (\si{\coulomb\per\square\meter})      & -0.49 & -0.60 & -0.57 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\todo{Verificar $E_g$ contra Vurgaftman 2003; $P_{sp}$ y $e_{ij}$ de Bernardini 1997, Tabla II.}
+
+\subsection*{Aleaciones}
+\begin{equation}
+  E_g(\ce{A_xGa_{1-x}N}) = x\,E_g^{\ce{AN}} + (1-x)\,E_g^{\ce{GaN}} - b\,x(1-x)
+  \label{eq:vegard}
+\end{equation}
+
+\subsection*{Polarización}
+\begin{equation}
+  P_{pz} = 2\,\frac{a-a_0}{a_0}\left(e_{31} - e_{33}\frac{C_{13}}{C_{33}}\right)
+  \label{eq:ppz}
+\end{equation}
+
+% ---------------------------------------------------------------------
+\section{Diseño del dispositivo}
+\label{sec:diseno}
+
+\subsection{Pila epitaxial}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figB_pila_epitaxial.png}
+  \caption{Pila epitaxial de nanocolumnas.}
+  \label{fig:pila}
+\end{figure}
+
+\subsection{El color por diámetro}
+Color controlado por el diámetro en SAG \citep{Sekiguchi2010,Kishino2009}.
+
+\subsection{El frente de electrones móvil}
+Canal graduado \citep{Jena2002,Simon2010} y $\Vth$ por rebaje \citep{Ibbetson2000,Saito2006}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figC_vista_superior.png}
+  \caption{Vista superior del píxel con las dos compuertas.}
+  \label{fig:superior}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figA_corte_transversal.png}
+  \caption{Corte a lo largo del píxel.}
+  \label{fig:corte}
+\end{figure}
+
+\subsection{Operación}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figD_ventana_movil.png}
+  \caption{Ventana móvil y barrido de color.}
+  \label{fig:ventana}
+\end{figure}
+
+\subsection{Emisión}
+\subsection{Alternativas consideradas}
+
+% ---------------------------------------------------------------------
+\section{Crecimiento y fabricación}
+\label{sec:crecimiento}
+\subsection{Receta de MBE}
+Receta de referencia: \citet{Ra2020}.
+\subsection{Retos de crecimiento}
+\subsection{Retos de fabricación}
+\subsection{Balance}
+
+% ---------------------------------------------------------------------
+\section{Bandas y pozos cuánticos}
+\label{sec:bandas}
+\todo{Cálculos del autor.}
+
+\section{Comportamiento del canal}
+\label{sec:canal}
+\todo{Cálculos del autor.}
+
+\section{Herramienta de cálculo}
+\label{sec:herramienta}
+
+\section{Simulación}
+\label{sec:simulacion}
+
+% ---------------------------------------------------------------------
+\section{Discusión}
+\label{sec:discusion}
+\subsection{Trabajos relacionados}
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Comparación con trabajos previos.}
+  \label{tab:comparacion}
+  \begin{tabularx}{\linewidth}{lXX}
+    \toprule
+    Trabajo & Cómo cambia el color & Diferencia con este trabajo \\
+    \midrule
+    \citet{Kishino2013}   & Un contacto por color & Una sola compuerta \\
+    \citet{Matsuda2023}   & Tres contactos p en facetas & Barrido continuo \\
+    \citet{ElGhoroury2016}& Por corriente & Color y brillo desacoplados \\
+    \citet{Plessey2025}   & Compuerta, dos regiones & Gradiente continuo, un píxel \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\subsection{Qué podría fallar}
+\subsection{Límites}
+\subsection{Hoja de ruta: del LED al láser}
+
+% ---------------------------------------------------------------------
+\section{Aplicaciones}
+\label{sec:aplicaciones}
+\paragraph{Seguridad ocular.} Norma IEC~62471 \citep{IEC62471}.
+
+\section{Perspectivas}
+\label{sec:perspectivas}
+
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+% ---------------------------------------------------------------------
+\bibliographystyle{unsrtnat}
+\bibliography{referencias}
+
+\appendix
+\section{Apéndice}
+\label{app:extra}
+
+\end{document}

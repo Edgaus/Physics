@@ -1,0 +1,206 @@
+\begin{thebibliography}{25}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Xiong et~al.(2021)Xiong, Hsiang, He, Zhan, and Wu]{Xiong2021}
+Jianghao Xiong, En-Lin Hsiang, Ziqian He, Tao Zhan, and Shin-Tson Wu.
+\newblock Augmented reality and virtual reality displays: emerging technologies
+  and future perspectives.
+\newblock \emph{Light: Science \& Applications}, 10:\penalty0 216, 2021.
+\newblock \doi{10.1038/s41377-021-00658-8}.
+
+\bibitem[Huang et~al.(2020)Huang, Hsiang, Deng, and Wu]{Huang2020}
+Yuge Huang, En-Lin Hsiang, Ming-Yang Deng, and Shin-Tson Wu.
+\newblock Mini-{LED}, micro-{LED} and {OLED} displays: present status and
+  future perspectives.
+\newblock \emph{Light: Science \& Applications}, 9:\penalty0 105, 2020.
+\newblock \doi{10.1038/s41377-020-0341-9}.
+
+\bibitem[Li et~al.(2024)Li, Ewing, Wong, Yao, Li, Gandrothula, Smith, Iza,
+  Nakamura, and DenBaars]{Li2024}
+Panpan Li, Jacob Ewing, Matthew~S. Wong, Yifan Yao, Hongjian Li, Srinivas
+  Gandrothula, Jordan~M. Smith, Mike Iza, Shuji Nakamura, and Steven~P.
+  DenBaars.
+\newblock Advances in {InGaN}-based {RGB} micro-light-emitting diodes for {AR}
+  applications: Status and perspective.
+\newblock \emph{APL Materials}, 2024.
+\newblock \doi{10.1063/5.0222618}.
+\newblock Volumen POR CONFIRMAR.
+
+\bibitem[Auf~der Maur et~al.(2016)Auf~der Maur, Pecchia, Penazzi, Rodrigues,
+  and Di~Carlo]{AufderMaur2016}
+Matthias Auf~der Maur, Alessandro Pecchia, Gabriele Penazzi, Walter Rodrigues,
+  and Aldo Di~Carlo.
+\newblock Efficiency drop in green {InGaN/GaN} light emitting diodes: The role
+  of random alloy fluctuations.
+\newblock \emph{Physical Review Letters}, 116:\penalty0 027401, 2016.
+\newblock \doi{10.1103/PhysRevLett.116.027401}.
+
+\bibitem[Kishino et~al.(2013)Kishino, Nagashima, and Yamano]{Kishino2013}
+Katsumi Kishino, Kazuya Nagashima, and Kouji Yamano.
+\newblock Monolithic integration of {InGaN}-based nanocolumn light-emitting
+  diodes with different emission colors.
+\newblock \emph{Applied Physics Express}, 6\penalty0 (1):\penalty0 012101,
+  2013.
+\newblock \doi{10.7567/APEX.6.012101}.
+
+\bibitem[Kishino et~al.(2015)Kishino, Yanagihara, Ikeda, and
+  Yamano]{Kishino2015}
+Katsumi Kishino, A.~Yanagihara, K.~Ikeda, and Kouji Yamano.
+\newblock Monolithic integration of four-colour {InGaN}-based nanocolumn
+  {LEDs}.
+\newblock \emph{Electronics Letters}, 51\penalty0 (11):\penalty0 852--854,
+  2015.
+\newblock \doi{10.1049/el.2015.0770}.
+
+\bibitem[Kishino et~al.(2020)Kishino, Sakakibara, Narita, and Oto]{Kishino2020}
+Katsumi Kishino, N.~Sakakibara, Kazuki Narita, and T.~Oto.
+\newblock Two-dimensional multicolor ({RGBY}) integrated nanocolumn
+  micro-{LEDs} as a fundamental technology of micro-{LED} display.
+\newblock \emph{Applied Physics Express}, 13:\penalty0 014003, 2020.
+\newblock \doi{10.7567/1882-0786/ab5ad3}.
+
+\bibitem[Pinos et~al.(2025)Pinos, Tan, and Mezouari]{Plessey2025}
+Andrea Pinos, Wei~Sin Tan, and Samir Mezouari.
+\newblock Voltage-controllable monolithic native {RGB} arrays.
+\newblock Patente US 12,471,432 B2, Plessey Semiconductors Ltd., 2025.
+\newblock URL
+  \url{https://patentsgazette.uspto.gov/week45/OG/html/1540-2/US12471432-20251111.html}.
+\newblock Concedida el 11 de noviembre de 2025; prioridad GB 2018794 (30 nov.
+  2020).
+
+\bibitem[Zaumseil et~al.(2006)Zaumseil, Friend, and Sirringhaus]{Zaumseil2006}
+Jana Zaumseil, Richard~H. Friend, and Henning Sirringhaus.
+\newblock Spatial control of the recombination zone in an ambipolar
+  light-emitting organic transistor.
+\newblock \emph{Nature Materials}, 5\penalty0 (1):\penalty0 69--74, 2006.
+\newblock \doi{10.1038/nmat1537}.
+
+\bibitem[Liu et~al.(2014)Liu, Huang, Ma, Liu, and Lau]{LiuLau2014EDL}
+Zhao~Jun Liu, Tongde Huang, Jun Ma, Chao Liu, and Kei~May Lau.
+\newblock Monolithic integration of {AlGaN/GaN} {HEMT} on {LED} by {MOCVD}.
+\newblock \emph{IEEE Electron Device Letters}, 2014.
+\newblock \doi{10.1109/LED.2014.2300897}.
+\newblock Volumen y páginas POR CONFIRMAR.
+
+\bibitem[Liu et~al.(2015)Liu, Cai, Liu, Ma, and Lau]{Liu2015}
+Chao Liu, Yuefei Cai, Zhaojun Liu, Jun Ma, and Kei~May Lau.
+\newblock Metal-interconnection-free integration of {InGaN/GaN} light emitting
+  diodes with {AlGaN/GaN} high electron mobility transistors.
+\newblock \emph{Applied Physics Letters}, 106:\penalty0 181110, 2015.
+\newblock \doi{10.1063/1.4921049}.
+
+\bibitem[Liu et~al.(2018)Liu, Cai, Jiang, and Lau]{Liu2018}
+Chao Liu, Yuefei Cai, Huaxing Jiang, and Kei~May Lau.
+\newblock Monolithic integration of {III}-nitride voltage-controlled light
+  emitters with dual-wavelength photodiodes by selective-area epitaxy.
+\newblock \emph{Optics Letters}, 43\penalty0 (14):\penalty0 3401--3404, 2018.
+\newblock \doi{10.1364/OL.43.003401}.
+
+\bibitem[Vurgaftman and Meyer(2003)]{Vurgaftman2003}
+I.~Vurgaftman and J.~R. Meyer.
+\newblock Band parameters for nitrogen-containing semiconductors.
+\newblock \emph{Journal of Applied Physics}, 94:\penalty0 3675, 2003.
+\newblock \doi{10.1063/1.1600519}.
+
+\bibitem[Bernardini et~al.(1997)Bernardini, Fiorentini, and
+  Vanderbilt]{Bernardini1997}
+Fabio Bernardini, Vincenzo Fiorentini, and David Vanderbilt.
+\newblock Spontaneous polarization and piezoelectric constants of {III-V}
+  nitrides.
+\newblock \emph{Physical Review B}, 56:\penalty0 R10024, 1997.
+\newblock \doi{10.1103/PhysRevB.56.R10024}.
+
+\bibitem[Ambacher et~al.(2002)]{Ambacher2002}
+O.~Ambacher et~al.
+\newblock Pyroelectric properties of {Al(In)GaN/GaN} hetero- and quantum well
+  structures.
+\newblock \emph{Journal of Physics: Condensed Matter}, 14\penalty0
+  (13):\penalty0 3399--3434, 2002.
+\newblock \doi{10.1088/0953-8984/14/13/302}.
+
+\bibitem[Sekiguchi et~al.(2010)Sekiguchi, Kishino, and Kikuchi]{Sekiguchi2010}
+Hiroto Sekiguchi, Katsumi Kishino, and Akihiko Kikuchi.
+\newblock Emission color control from blue to red with nanocolumn diameter of
+  {InGaN/GaN} nanocolumn arrays grown on same substrate.
+\newblock \emph{Applied Physics Letters}, 96\penalty0 (23):\penalty0 231104,
+  2010.
+\newblock \doi{10.1063/1.3443734}.
+
+\bibitem[Kishino et~al.(2009)Kishino, Sekiguchi, and Kikuchi]{Kishino2009}
+Katsumi Kishino, Hiroto Sekiguchi, and Akihiko Kikuchi.
+\newblock Improved {Ti}-mask selective-area growth ({SAG}) by
+  rf-plasma-assisted molecular beam epitaxy demonstrating extremely uniform
+  {GaN} nanocolumn arrays.
+\newblock \emph{Journal of Crystal Growth}, 311\penalty0 (7):\penalty0
+  2063--2068, 2009.
+\newblock \doi{10.1016/j.jcrysgro.2008.11.056}.
+
+\bibitem[Jena et~al.(2002)Jena, Heikman, Green, et~al.]{Jena2002}
+Debdeep Jena, Sten Heikman, Daniel Green, et~al.
+\newblock Realization of wide electron slabs by polarization bulk doping in
+  graded {III--V} nitride semiconductor alloys.
+\newblock \emph{Applied Physics Letters}, 81\penalty0 (23):\penalty0
+  4395--4397, 2002.
+\newblock \doi{10.1063/1.1526161}.
+
+\bibitem[Simon et~al.(2010)Simon, Protasenko, Lian, Xing, and Jena]{Simon2010}
+John Simon, Vladimir Protasenko, Chuanxin Lian, Huili Xing, and Debdeep Jena.
+\newblock Polarization-induced hole doping in wide-band-gap uniaxial
+  semiconductor heterostructures.
+\newblock \emph{Science}, 327:\penalty0 60--63, 2010.
+\newblock \doi{10.1126/science.1183226}.
+
+\bibitem[Ibbetson et~al.(2000)Ibbetson, Fini, Ness, DenBaars, Speck, and
+  Mishra]{Ibbetson2000}
+J.~P. Ibbetson, P.~T. Fini, K.~D. Ness, S.~P. DenBaars, J.~S. Speck, and U.~K.
+  Mishra.
+\newblock Polarization effects, surface states, and the source of electrons in
+  {AlGaN/GaN} heterostructure field effect transistors.
+\newblock \emph{Applied Physics Letters}, 77\penalty0 (2):\penalty0 250--252,
+  2000.
+\newblock \doi{10.1063/1.126940}.
+
+\bibitem[Saito et~al.(2006)Saito, Takada, Kuraguchi, Tsuda, and
+  Omura]{Saito2006}
+W.~Saito, Y.~Takada, M.~Kuraguchi, K.~Tsuda, and I.~Omura.
+\newblock Recessed-gate structure approach toward normally off high-voltage
+  {AlGaN/GaN} {HEMT} for power electronics applications.
+\newblock \emph{IEEE Transactions on Electron Devices}, 53\penalty0
+  (2):\penalty0 356--362, 2006.
+\newblock \doi{10.1109/TED.2005.862708}.
+
+\bibitem[Ra et~al.(2020)Ra, Rashid, Liu, Sadaf, Mashooq, and Mi]{Ra2020}
+Yong-Ho Ra, Roksana~Tonny Rashid, Xianhe Liu, Sharif~Md Sadaf, Kishwar Mashooq,
+  and Zetian Mi.
+\newblock An electrically pumped surface-emitting semiconductor green laser.
+\newblock \emph{Science Advances}, 6\penalty0 (1):\penalty0 eaav7523, 2020.
+\newblock \doi{10.1126/sciadv.aav7523}.
+
+\bibitem[Matsuda et~al.(2023)Matsuda, Umemoto, Funato, and
+  Kawakami]{Matsuda2023}
+Yoshinobu Matsuda, Ryunosuke Umemoto, Mitsuru Funato, and Yoichi Kawakami.
+\newblock Flexible topographical design of light-emitting diodes realizing
+  electrically controllable multi-wavelength spectra.
+\newblock \emph{Scientific Reports}, 13:\penalty0 12665, 2023.
+\newblock \doi{10.1038/s41598-023-39791-2}.
+
+\bibitem[El-Ghoroury et~al.(2016)El-Ghoroury, Yeh, Chen,
+  et~al.]{ElGhoroury2016}
+Hussein~S. El-Ghoroury, Milton Yeh, Jyh-Chia Chen, et~al.
+\newblock Growth of monolithic full-color {GaN}-based {LED} with intermediate
+  carrier blocking layers.
+\newblock \emph{AIP Advances}, 6:\penalty0 075316, 2016.
+\newblock \doi{10.1063/1.4959897}.
+\newblock Lista de autores POR CONFIRMAR.
+
+\bibitem[{International Electrotechnical Commission}(2006)]{IEC62471}
+{International Electrotechnical Commission}.
+\newblock {IEC} 62471:2006 photobiological safety of lamps and lamp systems,
+  2006.
+\newblock URL \url{https://webstore.iec.ch/publication/7076}.
+
+\end{thebibliography}
