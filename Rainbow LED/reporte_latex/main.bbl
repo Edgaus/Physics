@@ -1,4 +1,4 @@
-\begin{thebibliography}{25}
+\begin{thebibliography}{27}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -122,6 +122,21 @@ O.~Ambacher et~al.
   (13):\penalty0 3399--3434, 2002.
 \newblock \doi{10.1088/0953-8984/14/13/302}.
 
+\bibitem[Jena et~al.(2002)Jena, Heikman, Green, et~al.]{Jena2002}
+Debdeep Jena, Sten Heikman, Daniel Green, et~al.
+\newblock Realization of wide electron slabs by polarization bulk doping in
+  graded {III--V} nitride semiconductor alloys.
+\newblock \emph{Applied Physics Letters}, 81\penalty0 (23):\penalty0
+  4395--4397, 2002.
+\newblock \doi{10.1063/1.1526161}.
+
+\bibitem[Simon et~al.(2010)Simon, Protasenko, Lian, Xing, and Jena]{Simon2010}
+John Simon, Vladimir Protasenko, Chuanxin Lian, Huili Xing, and Debdeep Jena.
+\newblock Polarization-induced hole doping in wide-band-gap uniaxial
+  semiconductor heterostructures.
+\newblock \emph{Science}, 327:\penalty0 60--63, 2010.
+\newblock \doi{10.1126/science.1183226}.
+
 \bibitem[Sekiguchi et~al.(2010)Sekiguchi, Kishino, and Kikuchi]{Sekiguchi2010}
 Hiroto Sekiguchi, Katsumi Kishino, and Akihiko Kikuchi.
 \newblock Emission color control from blue to red with nanocolumn diameter of
@@ -138,21 +153,6 @@ Katsumi Kishino, Hiroto Sekiguchi, and Akihiko Kikuchi.
 \newblock \emph{Journal of Crystal Growth}, 311\penalty0 (7):\penalty0
   2063--2068, 2009.
 \newblock \doi{10.1016/j.jcrysgro.2008.11.056}.
-
-\bibitem[Jena et~al.(2002)Jena, Heikman, Green, et~al.]{Jena2002}
-Debdeep Jena, Sten Heikman, Daniel Green, et~al.
-\newblock Realization of wide electron slabs by polarization bulk doping in
-  graded {III--V} nitride semiconductor alloys.
-\newblock \emph{Applied Physics Letters}, 81\penalty0 (23):\penalty0
-  4395--4397, 2002.
-\newblock \doi{10.1063/1.1526161}.
-
-\bibitem[Simon et~al.(2010)Simon, Protasenko, Lian, Xing, and Jena]{Simon2010}
-John Simon, Vladimir Protasenko, Chuanxin Lian, Huili Xing, and Debdeep Jena.
-\newblock Polarization-induced hole doping in wide-band-gap uniaxial
-  semiconductor heterostructures.
-\newblock \emph{Science}, 327:\penalty0 60--63, 2010.
-\newblock \doi{10.1126/science.1183226}.
 
 \bibitem[Ibbetson et~al.(2000)Ibbetson, Fini, Ness, DenBaars, Speck, and
   Mishra]{Ibbetson2000}
@@ -196,6 +196,21 @@ Hussein~S. El-Ghoroury, Milton Yeh, Jyh-Chia Chen, et~al.
 \newblock \emph{AIP Advances}, 6:\penalty0 075316, 2016.
 \newblock \doi{10.1063/1.4959897}.
 \newblock Lista de autores POR CONFIRMAR.
+
+\bibitem[Yang et~al.(2019)Yang, Albrow-Owen, Cui, et~al.]{Yang2019}
+Zongyin Yang, Tom Albrow-Owen, Hanxiao Cui, et~al.
+\newblock Single-nanowire spectrometers.
+\newblock \emph{Science}, 365:\penalty0 1017--1020, 2019.
+\newblock \doi{10.1126/science.aax8814}.
+
+\bibitem[Chang-Hasnain et~al.(1991)Chang-Hasnain, Harbison, Zah, Maeda, Florez,
+  Stoffel, and Lee]{ChangHasnain1991}
+Constance~J. Chang-Hasnain, J.~P. Harbison, C.-E. Zah, M.~W. Maeda, L.~T.
+  Florez, N.~G. Stoffel, and T.-P. Lee.
+\newblock Multiple wavelength tunable surface-emitting laser arrays.
+\newblock \emph{IEEE Journal of Quantum Electronics}, 27\penalty0 (6):\penalty0
+  1368--1376, 1991.
+\newblock \doi{10.1109/3.89953}.
 
 \bibitem[{International Electrotechnical Commission}(2006)]{IEC62471}
 {International Electrotechnical Commission}.

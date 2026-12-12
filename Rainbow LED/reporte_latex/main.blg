@@ -1,48 +1,46 @@
-This is BibTeX, Version 0.99e
+This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
 Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: main.aux
-Reallocating 'name_of_file' (item size: 1) to 9 items.
 The style file: unsrtnat.bst
-Reallocating 'name_of_file' (item size: 1) to 12 items.
 Database file #1: referencias.bib
-You've used 25 entries,
+You've used 27 entries,
             2481 wiz_defined-function locations,
-            757 strings with 10604 characters,
-and the built_in function-call counts, 10711 in all, are:
-= -- 869
-> -- 691
+            774 strings with 11037 characters,
+and the built_in function-call counts, 11722 in all, are:
+= -- 951
+> -- 763
 < -- 3
-+ -- 256
-- -- 206
-* -- 957
-:= -- 1809
-add.period$ -- 103
-call.type$ -- 25
-change.case$ -- 50
-chr.to.int$ -- 25
-cite$ -- 25
-duplicate$ -- 463
-empty$ -- 890
-format.name$ -- 234
-if$ -- 2204
++ -- 282
+- -- 228
+* -- 1054
+:= -- 1979
+add.period$ -- 111
+call.type$ -- 27
+change.case$ -- 54
+chr.to.int$ -- 27
+cite$ -- 27
+duplicate$ -- 501
+empty$ -- 969
+format.name$ -- 258
+if$ -- 2409
 int.to.chr$ -- 1
-int.to.str$ -- 26
-missing$ -- 23
-newline$ -- 161
-num.names$ -- 75
-pop$ -- 162
+int.to.str$ -- 28
+missing$ -- 25
+newline$ -- 173
+num.names$ -- 81
+pop$ -- 174
 preamble$ -- 1
-purify$ -- 25
+purify$ -- 27
 quote$ -- 0
-skip$ -- 256
+skip$ -- 276
 stack$ -- 0
-substring$ -- 482
-swap$ -- 50
+substring$ -- 548
+swap$ -- 54
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 175
+type$ -- 189
 warning$ -- 0
-while$ -- 80
+while$ -- 88
 width$ -- 0
-write$ -- 384
+write$ -- 414

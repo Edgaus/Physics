@@ -100,14 +100,15 @@ Parámetros de banda \citep{Vurgaftman2003} y de polarización \citep{Bernardini
     \toprule
     Parámetro & {\ce{GaN}} & {\ce{AlN}} & {\ce{InN}} \\
     \midrule
-    $E_g$ (\si{\electronvolt}, \SI{300}{\kelvin}) & 3.437 & 6.00 & 0.69 \\
+    $E_g$ (\si{\electronvolt}, \SI{300}{\kelvin}) & 3.438 & 6.158 & 0.756 \\
     $P_{sp}$ (\si{\coulomb\per\square\meter})      & -0.029 & -0.081 & -0.032 \\
     $e_{33}$ (\si{\coulomb\per\square\meter})      & 0.73 & 1.46 & 0.97 \\
     $e_{31}$ (\si{\coulomb\per\square\meter})      & -0.49 & -0.60 & -0.57 \\
     \bottomrule
   \end{tabular}
 \end{table}
-\todo{Verificar $E_g$ contra Vurgaftman 2003; $P_{sp}$ y $e_{ij}$ de Bernardini 1997, Tabla II.}
+% E_g a 300 K con Varshni y los parámetros de Vurgaftman 2003 (ver parameters.py).
+\todo{Confirmar $P_{sp}$ y $e_{ij}$ contra Bernardini 1997, Tabla II.}
 
 \subsection*{Aleaciones}
 \begin{equation}
@@ -132,6 +133,38 @@ Parámetros de banda \citep{Vurgaftman2003} y de polarización \citep{Bernardini
   \caption{Pila epitaxial de nanocolumnas.}
   \label{fig:pila}
 \end{figure}
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Capas, función y dopaje (valores orientativos).}
+  \label{tab:pila}
+  \begin{tabularx}{\linewidth}{lXXl}
+    \toprule
+    \# & Capa y dopaje & Función & Espesor \\
+    \midrule
+    1 & Sustrato \GaN{} (0001) & Baja densidad de defectos & --- \\
+    2 & \GaN{} no dopado & Aislante: el único camino es el canal & $\sim$\SI{1}{\micro\meter} \\
+    3 & Canal \AlGaN{} graduado $0\rightarrow x_{\mathrm{Al}}$, sin dopar & Electrones por polarización & 30--\SI{50}{\nano\meter} \\
+    4 & n-\GaN:Si (2--5$\times10^{18}$\,\si{\per\cubic\centi\meter}) + plano $\delta$ de Si & Semilla conectada al canal & 50--\SI{100}{\nano\meter} \\
+    5 & Máscara de Ti & Fija $d(x)$; periodo fijo & 5--\SI{10}{\nano\meter} \\
+    6 & Nanocolumna n-\GaN:Si (2--5$\times10^{18}$\,\si{\per\cubic\centi\meter}) & Crece solo en las aberturas & 300--\SI{500}{\nano\meter} \\
+    7 & Pozos \InGaN/\GaN{} sin dopar & Zona activa; el In depende de $d(x)$ & \SI{2.5}{\nano\meter}/pozo \\
+    8 & p-\AlGaN:Mg ($\sim10^{19}$) + p-\GaN:Mg (1--5$\times10^{19}$) + p$^{++}$ & Lado p de cada nanocolumna & 100--\SI{200}{\nano\meter} \\
+    9 & Relleno dieléctrico + ITO & Planariza y une los extremos p & 100--\SI{200}{\nano\meter} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Dopaje.} El canal no lleva dopante: sus electrones vienen de la polarización
+del \AlGaN{} graduado \citep{Jena2002} y su umbral lo fija el rebaje de compuerta. En la
+interfaz \AlGaN/n-\GaN{} queda una carga de polarización negativa
+($\approx1.2\times10^{13}$\,\si{\per\square\centi\meter} con $x_{\mathrm{Al}}=0.25$, ver
+\texttt{parameters.py}) que frenaría a los electrones; un plano $\delta$ de Si de al menos
+$\Delta P/q$ la compensa. La semilla n-\GaN{} se quita debajo de las compuertas, porque la
+compuerta no puede vaciarla. En MBE de plasma el p-\GaN:Mg sale activo sin recocido, pues no
+hay hidrógeno que pasive el Mg. En nanocolumnas el Mg favorece el crecimiento lateral y puede
+alterar $d(x)$; conviene una capa p corta o dopaje p por polarización \citep{Simon2010}.
 
 \subsection{El color por diámetro}
 Color controlado por el diámetro en SAG \citep{Sekiguchi2010,Kishino2009}.
@@ -173,6 +206,25 @@ Receta de referencia: \citet{Ra2020}.
 \subsection{Retos de fabricación}
 \subsection{Balance}
 
+\subsection{Experimentos de validación}
+\label{sec:experimentos}
+Este trabajo no incluye fabricación. Se asume que la estructura es realizable por MBE, porque
+cada capa ya se ha crecido por MBE por separado. Las dos hipótesis no demostradas son de
+dispositivo, no de crecimiento: la inyección vertical del canal a las nanocolumnas y el rebaje
+graduado que da $\Vth(x)$. Los experimentos que harían falta, en el orden de la hoja de ruta:
+\begin{enumerate}
+  \item Canal solo: Hall y C--V del \AlGaN{} graduado ($\ns$, movilidad, $\Vth$ contra rebaje).
+  \item Frente móvil sin luz: curvas $I_D$--$V_G$ de cada dedo, para medir $x_A(V)$ y $x_B(V)$.
+  \item Mapa de color del SAG: micro-PL a lo largo del píxel, $\lambda(x)$ contra $d(x)$.
+  \item Inyección vertical: EL de un píxel de diámetro uniforme alimentado por el canal.
+  \item Prueba principal: espectros de EL contra $V_G$ a varias corrientes e imagen de la franja
+        con cámara a color o hiperespectral.
+  \item Curvas $L$--$I$--$V$ y EQE contra densidad de corriente, con franja ancha y angosta.
+  \item Respuesta en el tiempo: escalón o senoide en $V_G$, tiempo de cambio de color.
+  \item Temperatura: color contra temperatura, con y sin lazo de corrección de compuerta.
+  \item Opcional: fotocorriente en inversa contra $\lambda$ para varios $V_G$ (espectrómetro).
+\end{enumerate}
+
 % ---------------------------------------------------------------------
 \section{Bandas y pozos cuánticos}
 \label{sec:bandas}
@@ -187,6 +239,21 @@ Receta de referencia: \citet{Ra2020}.
 
 \section{Simulación}
 \label{sec:simulacion}
+Figuras a obtener (entre paréntesis, el paso del plan de simulaciones):
+\begin{itemize}
+  \item \textbf{Color contra compuerta} (S1, S3, S4, S5): espectros de EL normalizados contra
+        $V_G$ a corriente fija, $\lambda_{\mathrm{pico}}(V_G)$ y trayectoria en el diagrama CIE.
+  \item \textbf{Mapa de control ortogonal} (S6a + S6b): $\lambda_{\mathrm{pico}}$ y potencia
+        óptica sobre el plano $(V_G, I)$. Curvas de igual color verticales y de igual potencia
+        horizontales prueban que color y brillo son independientes. Brillo = potencia óptica;
+        la luminancia se corrige con una tabla de corriente por color.
+  \item \textbf{Color contra corriente con $V_G$ fija} (S6a + S4): lazo abierto y con la corrección
+        $\Delta V_G(I)$, comparado con un LED cuyo color depende de la corriente.
+  \item \textbf{$L$--$I$ y EQE contra brillo} (S6b): franja fija contra franja adaptable.
+  \item \textbf{Ola de color} (S8): $V(t)$ senoidal, $x(t)$, $\lambda(t)$ y potencia, a baja y alta frecuencia.
+  \item Antes de todo, \textbf{inyección vertical} (S2): Poisson + deriva-difusión 1D con las cargas
+        de polarización, con y sin el plano $\delta$ de Si.
+\end{itemize}
 
 % ---------------------------------------------------------------------
 \section{Discusión}
@@ -208,13 +275,53 @@ Receta de referencia: \citet{Ra2020}.
     \bottomrule
   \end{tabularx}
 \end{table}
+\subsection{Lo que solo da la compuerta}
+\begin{itemize}
+  \item \textbf{Color y brillo independientes:} en los LEDs de color variable el color se elige con
+        la corriente \citep{ElGhoroury2016}; aquí el color lo fija la compuerta y el brillo la corriente.
+  \item \textbf{Eficiencia adaptable por área:} angostar la franja a bajo brillo mantiene la densidad
+        de corriente cerca del máximo de EQE.
+  \item \textbf{Bloqueo de color en lazo cerrado:} un fotodetector y un lazo corrigen $V_G$ ante
+        cambios de temperatura o corriente.
+  \item \textbf{Espectrómetro en el mismo chip:} en inversa, la compuerta elige qué tramo del
+        gradiente colecta fotocorriente, como en los espectrómetros de un nanohilo graduado
+        \citep{Yang2019}, pero sin arreglo de electrodos.
+\end{itemize}
+
 \subsection{Qué podría fallar}
 \subsection{Límites}
+Como píxel de pantalla no compite con un micro-LED RGB: los dedos del canal lo dejan en
+$\sim$25--\SI{40}{\micro\meter} y su espectro es más ancho. Se plantea como fuente de color
+sintonizable, no como píxel.
 \subsection{Hoja de ruta: del LED al láser}
+\begin{enumerate}
+  \item Inyección vertical desde un canal de polarización a nanocolumnas.
+  \item Frente móvil medido con la corriente de cada dedo, aun sin luz.
+  \item LED de color sintonizable (este trabajo).
+  \item Láser: VCSEL de cavidad en cuña con frente móvil (\cref{fig:vcsel}). DBR inferior de
+        \ce{AlInN}/\GaN, cavidad e In graduados a lo largo de $x$ por MBE sin rotación, canal de
+        polarización como contacto n intracavidad y DBR dieléctrico superior. La franja con
+        electrones es la apertura, así que la compuerta elige el modo y la longitud de onda.
+        Precedente: arreglos de VCSELs en cuña con un contacto por elemento \citep{ChangHasnain1991}.
+        Como el punto de emisión se mueve, también desvía el haz (LiDAR). El cristal fotónico
+        graduado \citep{Ra2020} queda como opción secundaria.
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figG_vcsel_cuna.png}
+  \caption{VCSEL de cavidad en cuña con frente móvil. La franja con electrones (recuadro
+  punteado) es la apertura; al cambiar $V$ la franja y la longitud de onda se desplazan.
+  Esquemática, no a escala.}
+  \label{fig:vcsel}
+\end{figure}
 
 % ---------------------------------------------------------------------
 \section{Aplicaciones}
 \label{sec:aplicaciones}
+Fuente cuyo color se cambia con un voltaje sin cambiar el brillo: iluminación de color
+secuencial para microdisplays pasivos (LCoS o DMD) en AR/VR \citep{Xiong2021}, sensores y
+fluorescencia, iluminación de color ajustable y comunicación por luz visible o submarina.
 \paragraph{Seguridad ocular.} Norma IEC~62471 \citep{IEC62471}.
 
 \section{Perspectivas}
