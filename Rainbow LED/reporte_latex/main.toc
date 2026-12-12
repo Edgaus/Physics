@@ -1,29 +1,32 @@
 \babel@toc {spanish}{}\relax 
-\contentsline {section}{\numberline {1}Introducción}{2}{section.1}%
-\contentsline {section}{\numberline {2}Materiales}{2}{section.2}%
-\contentsline {section}{\numberline {3}Diseño del dispositivo}{3}{section.3}%
-\contentsline {subsection}{\numberline {3.1}Pila epitaxial}{3}{subsection.3.1}%
-\contentsline {subsection}{\numberline {3.2}El color por diámetro}{3}{subsection.3.2}%
-\contentsline {subsection}{\numberline {3.3}El frente de electrones móvil}{3}{subsection.3.3}%
-\contentsline {subsection}{\numberline {3.4}Operación}{4}{subsection.3.4}%
-\contentsline {subsection}{\numberline {3.5}Emisión}{4}{subsection.3.5}%
-\contentsline {subsection}{\numberline {3.6}Alternativas consideradas}{4}{subsection.3.6}%
-\contentsline {section}{\numberline {4}Crecimiento y fabricación}{4}{section.4}%
-\contentsline {subsection}{\numberline {4.1}Receta de MBE}{4}{subsection.4.1}%
-\contentsline {subsection}{\numberline {4.2}Retos de crecimiento}{4}{subsection.4.2}%
-\contentsline {subsection}{\numberline {4.3}Retos de fabricación}{4}{subsection.4.3}%
-\contentsline {subsection}{\numberline {4.4}Balance}{4}{subsection.4.4}%
-\contentsline {section}{\numberline {5}Bandas y pozos cuánticos}{4}{section.5}%
-\contentsline {section}{\numberline {6}Comportamiento del canal}{5}{section.6}%
-\contentsline {section}{\numberline {7}Herramienta de cálculo}{5}{section.7}%
-\contentsline {section}{\numberline {8}Simulación}{5}{section.8}%
-\contentsline {section}{\numberline {9}Discusión}{5}{section.9}%
-\contentsline {subsection}{\numberline {9.1}Trabajos relacionados}{5}{subsection.9.1}%
-\contentsline {subsection}{\numberline {9.2}Qué podría fallar}{5}{subsection.9.2}%
-\contentsline {subsection}{\numberline {9.3}Límites}{5}{subsection.9.3}%
-\contentsline {subsection}{\numberline {9.4}Hoja de ruta: del LED al láser}{5}{subsection.9.4}%
-\contentsline {section}{\numberline {10}Aplicaciones}{5}{section.10}%
-\contentsline {paragraph}{Seguridad ocular.}{5}{section*.10}%
-\contentsline {section}{\numberline {11}Perspectivas}{5}{section.11}%
-\contentsline {section}{\numberline {12}Conclusiones}{5}{section.12}%
-\contentsline {section}{\numberline {A}Apéndice}{5}{appendix.A}%
+\contentsline {section}{\numberline {1}Introducción}{3}{section.1}%
+\contentsline {section}{\numberline {2}Materiales}{3}{section.2}%
+\contentsline {section}{\numberline {3}Diseño del dispositivo}{4}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Pila epitaxial}{4}{subsection.3.1}%
+\contentsline {paragraph}{Dopaje.}{4}{section*.7}%
+\contentsline {subsection}{\numberline {3.2}El color por diámetro}{5}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}El frente de electrones móvil}{5}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Operación}{5}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Emisión}{6}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}Alternativas consideradas}{6}{subsection.3.6}%
+\contentsline {section}{\numberline {4}Crecimiento y fabricación}{6}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Receta de MBE}{6}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Retos de crecimiento}{6}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Retos de fabricación}{6}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Balance}{6}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Experimentos de validación}{6}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Bandas y pozos cuánticos}{6}{section.5}%
+\contentsline {section}{\numberline {6}Comportamiento del canal}{6}{section.6}%
+\contentsline {section}{\numberline {7}Herramienta de cálculo}{7}{section.7}%
+\contentsline {section}{\numberline {8}Simulación}{7}{section.8}%
+\contentsline {section}{\numberline {9}Discusión}{7}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Trabajos relacionados}{7}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Lo que solo da la compuerta}{7}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Qué podría fallar}{8}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}Límites}{8}{subsection.9.4}%
+\contentsline {subsection}{\numberline {9.5}Hoja de ruta: del LED al láser}{8}{subsection.9.5}%
+\contentsline {section}{\numberline {10}Aplicaciones}{9}{section.10}%
+\contentsline {paragraph}{Seguridad ocular.}{9}{section*.13}%
+\contentsline {section}{\numberline {11}Perspectivas}{9}{section.11}%
+\contentsline {section}{\numberline {12}Conclusiones}{9}{section.12}%
+\contentsline {section}{\numberline {A}Apéndice}{11}{appendix.Alph1}%
