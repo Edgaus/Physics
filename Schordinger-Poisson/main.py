@@ -29,24 +29,31 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
             Band_Edge_Potential.append( par.BINARIOS[layer]['Eg0'] )
             mass_e.append( par.BINARIOS[layer]['me'] )
             dielec.append( par.BINARIOS[layer]['eps_r'] )
-            C13.append( par.BINARIOS[layer]['C13'] )
-            C33.append( par.BINARIOS[layer]['C33'] )
-            Psp.append( par.BINARIOS[layer]['Psp'] )
-            e31.append( par.BINARIOS[layer]['e31'] )
-            e33.append( par.BINARIOS[layer]['e33'] )
-            strain.append( (par.BINARIOS[layer]['a'] - par.substrate[substrate]['a']) / par.substrate[substrate]['a'] )
+            strain.append( (  par.substrate[substrate]['a'] -     par.BINARIOS[layer]['a'] ) / par.substrate[substrate]['a'] )
+
+            if layer in par.Nitruros:
+                C13.append( par.BINARIOS[layer]['C13'] )
+                C33.append( par.BINARIOS[layer]['C33'] )
+                Psp.append( par.BINARIOS[layer]['Psp'] )
+                e31.append( par.BINARIOS[layer]['e31'] )
+                e33.append( par.BINARIOS[layer]['e33'] )
+
+
         elif layer in par.TERNARIOS:
             # Interpolación lineal para obtener las propiedades del material ternario
             mat1, mat2 = par.TERNARIOS[layer]
             Band_Edge_Potential.append(  par.vegard(x, layer, 'Eg0') )
             mass_e.append(  par.vegard(x, layer, 'me') )
             dielec.append(  par.vegard(x, layer, 'eps_r') )
-            C13.append(  par.vegard(x, layer, 'C13') )
-            C33.append(  par.vegard(x, layer, 'C33') )
-            Psp.append(  par.vegard(x, layer, 'Psp') )
-            e31.append(  par.vegard(x, layer, 'e31') )
-            e33.append(  par.vegard(x, layer, 'e33') )
-            strain.append( (par.vegard(x, layer, 'a') - par.substrate[substrate]['a']) / par.substrate[substrate]['a'] )
+            strain.append( (  par.substrate[substrate]['a'] -     par.vegard(x, layer, 'a') ) / par.substrate[substrate]['a'] )
+
+            if layer in par.Nitruros:
+                C13.append(  par.vegard(x, layer, 'C13') )
+                C33.append(  par.vegard(x, layer, 'C33') )
+                Psp.append(  par.vegard(x, layer, 'Psp') )
+                e31.append(  par.vegard(x, layer, 'e31') )
+                e33.append(  par.vegard(x, layer, 'e33') )
+
         else: raise ValueError(f"{layer} no está en parameters.py")
 
 
@@ -78,15 +85,21 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
     dielec_grid =                   grider.grid_propertie( dielec,          "step"  )
     Band_Edge_Potential_grid =      grider.grid_propertie( Band_Edge_Potential,       "step"  )
     strain_grid =                    grider.grid_propertie( strain,         "step"  )
-    e31_grid =                      grider.grid_propertie( e31,         "step"  )
-    e33_grid =                      grider.grid_propertie( e33,         "step"  )
-    C13_grid =                      grider.grid_propertie( C13,         "step"  )
-    C33_grid =                      grider.grid_propertie( C33,         "step")
-    Psp_grid = grider.grid_propertie(Psp, "step")
+
+    rho_polar = np.zeros_like(x)
+    
+    if layer in par.Nitruros:
+        C13_grid =                     grider.grid_propertie( C13,          "step"  )
+        C33_grid =                     grider.grid_propertie( C33,          "step"  )
+        Psp_grid =                     grider.grid_propertie( Psp,          "step"  )
+        e31_grid =                     grider.grid_propertie( e31,          "step"  )
+        e33_grid =                     grider.grid_propertie( e33,          "step"  )
 
    
-    polar = polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, dielec_grid, Psp_grid, REF = 0.0)
-    rho_polar = -np.gradient(polar, x*1E-10)
+        polar = polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, dielec_grid, Psp_grid, REF = 0.0)
+        rho_polar = -np.gradient(polar, x*1E-10)
+
+
     if Poisson:
 # Inicializamos el potencial inducido en cero
         Fermi_E = 0.0
