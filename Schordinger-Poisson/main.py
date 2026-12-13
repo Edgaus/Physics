@@ -11,23 +11,39 @@ import parameters as par
 
 
 
-def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='variable', Schordinger = True, Poisson = True, Nd = [0], Phi_B = 0.0, T = 300):
+def calculator_Schordinger(structure, strain, composition, thickness, mesh_array, mode='variable', Schordinger = True, Poisson = True, Nd = [0], Phi_B = 0.0, T = 300):
     
     Band_Edge_Potential = []
     mass_e = []
     dielec = []
+    C13 = []
+    C33 = []
+    Psp = []
+    e31 = []
+    e33 = []
+
     
     for layer, x in zip(structure, composition):
         if layer in par.BINARIOS:
             Band_Edge_Potential.append( par.BINARIOS[layer]['Eg0'] )
             mass_e.append( par.BINARIOS[layer]['me'] )
             dielec.append( par.BINARIOS[layer]['eps_r'] )
+            C13.append( par.BINARIOS[layer]['C13'] )
+            C33.append( par.BINARIOS[layer]['C33'] )
+            Psp.append( par.BINARIOS[layer]['Psp'] )
+            e31.append( par.BINARIOS[layer]['e31'] )
+            e33.append( par.BINARIOS[layer]['e33'] )
         elif layer in par.TERNARIOS:
             # Interpolación lineal para obtener las propiedades del material ternario
             mat1, mat2 = par.TERNARIOS[layer]
             Band_Edge_Potential.append(  par.vegard(x, layer, 'Eg0') )
             mass_e.append(  par.vegard(x, layer, 'me') )
             dielec.append(  par.vegard(x, layer, 'eps_r') )
+            C13.append(  par.vegard(x, layer, 'C13') )
+            C33.append(  par.vegard(x, layer, 'C33') )
+            Psp.append(  par.vegard(x, layer, 'Psp') )
+            e31.append(  par.vegard(x, layer, 'e31') )
+            e33.append(  par.vegard(x, layer, 'e33') )
         else: raise ValueError(f"{layer} no está en parameters.py")
 
 
@@ -58,8 +74,15 @@ def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='
     mass_e_grid =                   grider.grid_propertie( mass_e,          "step"  )
     dielec_grid =                   grider.grid_propertie( dielec,          "step"  )
     Band_Edge_Potential_grid =      grider.grid_propertie( Band_Edge_Potential,       "step"  )
+    strain_grid =                    grider.grid_propertie( strain,         "step"  )
+    e31_grid =                      grider.grid_propertie( e31,         "step"  )
+    e33_grid =                      grider.grid_propertie( e33,         "step"  )
+    C13_grid =                      grider.grid_propertie( C13,         "step"  )
+    C33_grid =                      grider.grid_propertie( C33,         "step)  ")
 
 
+    polar = polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, dielec_grid, REF = 0.0)
+    rho_polar = np.gradient(polar, x)
 
     if Poisson:
 # Inicializamos el potencial inducido en cero
@@ -84,7 +107,7 @@ def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='
             print(f'Iteración {i:02d} | Energía del estado exitado es: {values[1]*1000:.4f} meV')
     
     # Poisson
-            delta_phi, n3d = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, Fermi_E, values[0:m], funct[:,0:m], diff, L, x, T, -Phi_B )
+            delta_phi, n3d = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, Fermi_E, values[0:m], funct[:,0:m], diff, L, x, T, -Phi_B  )
     
             print( np.max(np.abs(delta_phi)) )
 
@@ -109,3 +132,12 @@ def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='
     V_total = Band_Edge_Potential_grid - inf_sheet_grid
     graficas.plot_resultados(x, V_total, values, funct, n3d, Nd_grid, thickness,
                         structure, archivo='heterounion.png')
+
+
+def polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, dielec_grid, REF = 0.0):
+
+    P_pz = 2.0 * strain_grid * (e31_grid - e33_grid * (C13_grid / C33_grid))
+    P_sp = REF + e31_grid * (1.0 - strain_grid) + e33_grid * strain_grid
+    P_tot = P_sp + P_pz
+    
+    return P_tot
