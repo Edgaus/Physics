@@ -94,7 +94,7 @@ def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='
     else:
         Nd_grid = grider.grid_propertie(Nd, "step")
         inf_sheet_grid = np.zeros_like(x)
-        n3d = None
+        n3d = n3d = np.zeros_like(x)
         V_total = Band_Edge_Potential_grid
 
 
