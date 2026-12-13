@@ -22,8 +22,8 @@ def finite_differences_mod(P, Mass, diff, L):
 ################## Calculation of element of matrix  #####################
 
     ####### Start boundary
-    Asup[0] = -const/( (Mass[0]+Mass[1])*diff[0]*(L[0]**2)   ) 
-    Ainf[0] = -const/( (Mass[0]+Mass[1])*diff[0]*(L[1]**2)   ) 
+    Asup[i] =  -const/( (Mass[i]+Mass[i+1])*diff[i]*(L[i])  )
+    Ainf[i] =   -const/( (Mass[i]+Mass[1+i])*diff[i]*(L[i+1])   )
     Adiag[0] = -2*Asup[0] + P[0]
 
     i = np.arange(1, n - 2)
@@ -47,7 +47,7 @@ def finite_differences_mod(P, Mass, diff, L):
     
 
     # 1. Do the broadcasting with the 1D array
-    C = A * (L[:, np.newaxis] / L)
+    C = A * np.sqrt(L[:, np.newaxis] / L)
 
     # 2. Now C is a proper 2D matrix, and np.diag will work perfectly
     off_diag = np.diag(C, k=1)
@@ -59,5 +59,7 @@ def finite_differences_mod(P, Mass, diff, L):
     sort_indices = np.argsort(Eigval)
     Eigval = Eigval[sort_indices]
     Eigfun = Eigfun[:, sort_indices]
+    Eigfun = Eigfun/np.sqrt(L)[:, None]
+
     
     return Eigval, Eigfun
