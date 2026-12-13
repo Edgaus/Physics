@@ -11,7 +11,7 @@ import parameters as par
 
 
 
-def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='variable', Schordinger = True, Poisson = True, Nd = [0]):
+def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='variable', Schordinger = True, Poisson = True, Nd = [0], Phi_B = 0.0, T = 300):
     
     Band_Edge_Potential = []
     mass_e = []
@@ -31,7 +31,12 @@ def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='
         else: raise ValueError(f"{layer} no está en parameters.py")
 
 
-    frac_Ec=0.65
+    if layer in par.Nitruros:
+        frac_Ec = 0.7
+    elif layer in par.Arsenuros:
+        frac_Ec = 0.65
+    else:
+        raise ValueError(f"{layer} no está en parameters.py")
 
 # Convertir a array de NumPy para poder operar
     Band_Edge_Potential = np.array(Band_Edge_Potential)
@@ -58,8 +63,6 @@ def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='
 
     if Poisson:
 # Inicializamos el potencial inducido en cero
-        Phi_B = 0.75; 
-        T = 4.0; 
         Fermi_E = 0.0
         inf_sheet_grid = np.full_like(x, -Phi_B)
         Nd_grid                  =      grider.grid_propertie( Nd,          "step"  )

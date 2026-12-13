@@ -85,7 +85,8 @@ BOWING_EG = {
     ("AlAs", "GaAs"): 0.61,
 }
 
-
+Nitruros = ["AlN", "GaN", "InN", "AlGaN", "InGaN", "AlInN"]
+Arsenuros = ["AlAs", "GaAs", "InAs", "AlGaAs", "InGaAs", "AlInAs"]
 
 def vegard(x, material, param):
     """Interpola A_x B_(1-x) N usando ley de Vegard (con bowing cuadrático en Eg0)."""
