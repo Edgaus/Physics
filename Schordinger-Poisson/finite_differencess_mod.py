@@ -29,16 +29,16 @@ def finite_differences_mod(P, Mass, diff, L):
     i = np.arange(1, n - 2)
 
     
-    Asup[last] = -const/( (Mass[-2]+Mass[-1])*diff[last]*(L[last])  )
-    Ainf[last] = -const/( (Mass[-2]+Mass[-1])*diff[last]*(L[last+1])   )
+    Asup[i] =  -const/( (Mass[i]+Mass[i+1])*diff[i]*(L[i])  ) 
+    Ainf[i] =   -const/( (Mass[i]+Mass[1+i])*diff[i]*(L[i+1])   ) 
     Adiag[i] = -Asup[i] - Ainf[i-1] + P[i]
 
 
     ####### End boundary
     last = n - 2
 
-    Asup[last] = -const/( (Mass[-2]+Mass[-1])*diff[last]*(L[last]**2)  ) 
-    Ainf[last] = -const/( (Mass[-2]+Mass[-1])*diff[last]*(L[last+1]**2)   ) 
+    Asup[last] = -const/( (Mass[-2]+Mass[-1])*diff[last]*(L[last])  )
+    Ainf[last] = -const/( (Mass[-2]+Mass[-1])*diff[last]*(L[last+1])   )
     
     Adiag[last] = -Asup[-1] - Ainf[-2] + P[-2]
     Adiag[last+1] = -2 *Ainf[-1] + P[-1]
