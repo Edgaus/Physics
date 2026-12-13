@@ -22,15 +22,15 @@ def finite_differences_mod(P, Mass, diff, L):
 ################## Calculation of element of matrix  #####################
 
     ####### Start boundary
-    Asup[i] =  -const/( (Mass[i]+Mass[i+1])*diff[i]*(L[i])  )
-    Ainf[i] =   -const/( (Mass[i]+Mass[1+i])*diff[i]*(L[i+1])   )
+    Asup[0] = -const/( (Mass[0]+Mass[1])*diff[0]*(L[0])   )
+    Ainf[0] = -const/( (Mass[0]+Mass[1])*diff[0]*(L[1])   )
     Adiag[0] = -2*Asup[0] + P[0]
 
     i = np.arange(1, n - 2)
 
     
-    Asup[i] =  -const/( (Mass[i]+Mass[i+1])*diff[i]*(L[i]**2)  ) 
-    Ainf[i] =   -const/( (Mass[i]+Mass[1+i])*diff[i]*(L[i+1]**2)   ) 
+    Asup[last] = -const/( (Mass[-2]+Mass[-1])*diff[last]*(L[last])  )
+    Ainf[last] = -const/( (Mass[-2]+Mass[-1])*diff[last]*(L[last+1])   )
     Adiag[i] = -Asup[i] - Ainf[i-1] + P[i]
 
 
