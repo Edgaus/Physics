@@ -149,8 +149,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
 # --- (Opcional) Graficar el resultado final
 
     V_total = Band_Edge_Potential_grid - inf_sheet_grid
-    graficas.plot_resultados(x, V_total, values, funct, n3d, Nd_grid, thickness,
-                        structure, archivo='heterounion.png', Eg_grid=Eg_grid)
+    # graficas.plot_resultados(x, V_total, values, funct, n3d, Nd_grid, thickness, structure, archivo='heterounion.png', Eg_grid=Eg_grid)
 
     return x, V_total, n3d
 
