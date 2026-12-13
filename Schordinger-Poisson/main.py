@@ -69,7 +69,7 @@ mode = 'step'  # variable, uniform , constant
 mesh_array = mesh_array = [[75,2],[100,2],[25,2],[100,2],[50,4],[50,8],[50,16],[150,16],[25,4]]
 
 
-grider = gr.Grider(thickness, mode, mesh_array)
+grider = gr.Grider(thickness, 'variable', mesh_array)
 
 
 ######### variable, uniform , constant
