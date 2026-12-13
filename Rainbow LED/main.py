@@ -1,7 +1,7 @@
 import Schrodinger_Poisson as sp
 
 Materials = [ "AlGaN", "GaN" ]
-thick = [ 200, 40 ]*1E-10
+thick = [ 200E-10, 40E-10 ]
 points = [ 200, 1 ]
 factor = [ 0.3, 1 ]
 composition = []
