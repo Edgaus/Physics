@@ -30,6 +30,26 @@ HC_EV_NM = 1239.841984     # E[eV] = HC_EV_NM / lambda[nm]
 # ---------------------------------------------------------------------------
 # Binarios y aleaciones
 # ---------------------------------------------------------------------------
+substrate = {
+    "Si": dict(
+        a=3.840e-10, c=3.840e-10,
+    ),
+    "GaAs": dict(
+        a=5.6533e-10, c=5.6533e-10,
+    ),  
+    "Al2O3": dict(
+        a=4.758e-10, c=12.991e-10,
+    ),
+    "GaN": dict(
+        a=3.189e-10, c=5.185e-10,
+    ),
+    "AlN": dict(
+        a=3.112e-10, c=4.982e-10,
+    ),
+}
+
+
+
 BINARIOS = {
     "GaN": dict(
         Eg0=3.510, alpha=0.909e-3, beta=830.0,
@@ -53,9 +73,10 @@ BINARIOS = {
         me=0.07, mhh=1.6, eps_r=15.3,
     ),
     "AlAs": dict(
-        Eg0 =0.78,
+        Eg0 =3.10,
         a = 5.6611e-10, c = 5.6611e-10,
-        me=0.07, mhh=1.6, eps_r=15.3,
+        me=0.15, mhh=1.6, eps_r=10.1,
+        C11=0, C12=0, C13=0, C33=0, C44=0,
     ),
     "GaAs": dict(
         Eg0 =1.426,
@@ -82,8 +103,11 @@ BOWING_EG = {
     ("AlN", "GaN"): 0.8,   # [VM03] AlGaN
     ("InN", "GaN"): 1.4,   # [VM03] InGaN
     ("AlN", "InN"): 3.4,   # [VM03] AlInN
+    ("AlAs", "GaAs"): 0.61,
 }
 
+Nitruros = ["AlN", "GaN", "InN", "AlGaN", "InGaN", "AlInN"]
+Arsenuros = ["AlAs", "GaAs", "InAs", "AlGaAs", "InGaAs", "AlInAs"]
 
 def vegard(x, material, param):
     """Interpola A_x B_(1-x) N usando ley de Vegard (con bowing cuadrático en Eg0)."""
