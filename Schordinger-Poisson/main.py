@@ -6,6 +6,7 @@ import numpy as np
 import finite_differencess_mod as mfd
 import Poisson_differences_methods as pfd
 import Poisson_modified as pm
+import graficas
 
 
 # Masses are in m0 units and energy is in eV
@@ -33,15 +34,14 @@ AlxGa1_xAs = {
 # $$\epsilon_r(x) = 13.18 - 3.12x$$
 
 #structure = [ GaAs, AlGaAs, AlGaAs, GaAs ]
-structure = [ AlxGa1_xAs, GaAs, AlxGa1_xAs ]
+structure = [ GaAs, AlxGa1_xAs, AlxGa1_xAs, GaAs ]
 
 
 
 #Concentration donors
-Nd = [0,2E18,0]  # Concentracion de donadores a cm^-3
+Nd = [1E18, 1E18, 0, 0]  # Concentracion de donadores a cm^-3
 
-
-thickness = [ 150, 200, 50, 5000]   # Thickness is in Armstrongs
+thickness = [ 150, 200, 50, 4100]   # Thickness is in Armstrongs
 
 
 
@@ -63,16 +63,17 @@ Band_Edge_Potential = np.array(Band_Edge_Potential)
 Band_Edge_Potential = (Band_Edge_Potential - Band_Edge_Potential.min()) *Band_offsset
 
 
-mode = 'variable'  # variable, uniform , constant
+mode = 'step'  # variable, uniform , constant
 
 # Así
-lado = [[4,32],[4,16],[8,8],[10,4],[30,2]]     # [n_puntos, paso] = 356 Å
-mesh_array = lado + [[28,2]] + lado[::-1]
+mesh_array = mesh_array = [[75,2],[100,2],[25,2],[100,2],[50,4],[50,8],[50,16],[150,16],[25,4]]
+
+
 grider = gr.Grider(thickness, mode, mesh_array)
 
 
 ######### variable, uniform , constant
-x, diff =    grider.grid_axis()
+x, _ = grider.grid_axis(); d = np.diff(x); diff = np.append(d, d[-1])
 
 L = np.zeros_like(diff)
 L[0] =  ( diff[0] ) 
@@ -91,16 +92,17 @@ Nd_grid                  =      grider.grid_propertie( Nd,          mode  )
 
 
 # Inicializamos el potencial inducido en cero
-inf_sheet_grid = np.zeros_like(Band_Edge_Potential_grid) 
+Phi_B = 0.75; T = 4.0; Fermi_E = 0.0
+inf_sheet_grid = np.full_like(x, -Phi_B)
 
-m = 1
+m = 20
 
 print("Iniciando convergencia Poisson-Schrödinger...")
 i=0
 
 error_phi = np.ones_like(Band_Edge_Potential_grid)
-delta_phi = 0
-while (np.max(np.abs(delta_phi)) < 1e-6) and (i<10): 
+delta_phi =  1.0
+while (np.max(np.abs(delta_phi)) > 1e-5) and (i<200):
 
     # 1. Potencial Total
     V_total = Band_Edge_Potential_grid - inf_sheet_grid    
@@ -112,14 +114,14 @@ while (np.max(np.abs(delta_phi)) < 1e-6) and (i<10):
     print(f'Iteración {i:02d} | Energía del estado exitado es: {values[1]*1000:.4f} meV')
     
     # Poisson
-    delta_phi, error_phi = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, values[0:m], funct[:,0:m], diff, L )
+    delta_phi, n3d = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, Fermi_E, values[0:m], funct[:,0:m], diff, L, x, T, -Phi_B )
     
-    print( np.min(error_phi) )
-    
-    inf_sheet_grid = inf_sheet_grid + ( delta_phi)
+    print( np.max(np.abs(delta_phi)) )
+
+    inf_sheet_grid = inf_sheet_grid + (0.3 if i < 4 else 1.0)*delta_phi
     i +=1
 
-if i == 10:
+if i == 200:
     print('No convergió')
 
 # --- (Opcional) Graficar el resultado final ---
