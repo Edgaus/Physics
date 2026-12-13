@@ -66,14 +66,16 @@ Band_Edge_Potential = (Band_Edge_Potential - Band_Edge_Potential.min()) *Band_of
 mode = 'step'  # variable, uniform , constant
 
 # Así
-mesh_array = mesh_array = [[75,2],[100,2],[25,2],[100,2],[50,4],[50,8],[50,16],[150,16],[25,4]]
+mesh_array= [[75,2],[100,2],[25,2],[100,2],[50,4],[50,8],[50,16],[150,16],[25,4]]
 
 
 grider = gr.Grider(thickness, 'variable', mesh_array)
 
 
 ######### variable, uniform , constant
-x, _ = grider.grid_axis(); d = np.diff(x); diff = np.append(d, d[-1])
+x, _ = grider.grid_axis(); 
+d = np.diff(x); 
+diff = np.append(d, d[-1])
 
 L = np.zeros_like(diff)
 L[0] =  ( diff[0] ) 
@@ -92,7 +94,9 @@ Nd_grid                  =      grider.grid_propertie( Nd,          mode  )
 
 
 # Inicializamos el potencial inducido en cero
-Phi_B = 0.75; T = 4.0; Fermi_E = 0.0
+Phi_B = 0.75; 
+T = 4.0; 
+Fermi_E = 0.0
 inf_sheet_grid = np.full_like(x, -Phi_B)
 
 m = 20
