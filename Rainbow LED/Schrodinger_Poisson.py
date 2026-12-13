@@ -10,7 +10,7 @@ from scipy.linalg import solve_banded
 from scipy.special import expit
 
 
-def calculator_Schordinger(structure, substrate, composition, thickness, mesh_array, mode='variable', Schordinger = True, Poisson = True, Nd = [0], Phi_B = 0.0, T = 300):
+def calculator_Schordinger(structure, substrate, composition, thickness, mesh_array, Schordinger = True, Poisson = True, Nd = [0], Phi_B = 0.0, T = 300):
     
     Band_Edge_Potential = []
     mass_e = []
