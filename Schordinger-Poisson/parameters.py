@@ -82,6 +82,7 @@ BOWING_EG = {
     ("AlN", "GaN"): 0.8,   # [VM03] AlGaN
     ("InN", "GaN"): 1.4,   # [VM03] InGaN
     ("AlN", "InN"): 3.4,   # [VM03] AlInN
+    ("AlAs", "GaAs"): 0.61,
 }
 
 

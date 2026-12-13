@@ -92,7 +92,7 @@ def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='
 # --- (Opcional) Graficar el resultado final ---
 
     else:
-
+        Nd_grid = grider.grid_propertie(Nd, "step")
         inf_sheet_grid = np.zeros_like(x)
         n3d = None
         V_total = Band_Edge_Potential_grid
@@ -105,4 +105,4 @@ def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='
 
     V_total = Band_Edge_Potential_grid - inf_sheet_grid
     graficas.plot_resultados(x, V_total, values, funct, n3d, Nd_grid, thickness,
-                         ['GaAs', 'AlGaAs:Si', 'spacer', 'GaAs'], archivo='heterounion.png')
+                        structure, archivo='heterounion.png')
