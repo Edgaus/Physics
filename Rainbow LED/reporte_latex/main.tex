@@ -130,7 +130,7 @@ Parámetros de banda \citep{Vurgaftman2003} y de polarización \citep{Bernardini
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.8\linewidth]{figB_pila_epitaxial.png}
-  \caption{Pila epitaxial de nanocolumnas.}
+  \caption{Pila epitaxial de nanocolumnas, con la bajada de \AlGaN{} dopada (capa 4).}
   \label{fig:pila}
 \end{figure}
 
@@ -146,23 +146,28 @@ Parámetros de banda \citep{Vurgaftman2003} y de polarización \citep{Bernardini
     1 & Sustrato \GaN{} (0001) & Baja densidad de defectos & --- \\
     2 & \GaN{} no dopado & Aislante: el único camino es el canal & $\sim$\SI{1}{\micro\meter} \\
     3 & Canal \AlGaN{} graduado $0\rightarrow x_{\mathrm{Al}}$, sin dopar & Electrones por polarización & 30--\SI{50}{\nano\meter} \\
-    4 & n-\GaN:Si (2--5$\times10^{18}$\,\si{\per\cubic\centi\meter}) + plano $\delta$ de Si & Semilla conectada al canal & 50--\SI{100}{\nano\meter} \\
-    5 & Máscara de Ti & Fija $d(x)$; periodo fijo & 5--\SI{10}{\nano\meter} \\
-    6 & Nanocolumna n-\GaN:Si (2--5$\times10^{18}$\,\si{\per\cubic\centi\meter}) & Crece solo en las aberturas & 300--\SI{500}{\nano\meter} \\
-    7 & Pozos \InGaN/\GaN{} sin dopar & Zona activa; el In depende de $d(x)$ & \SI{2.5}{\nano\meter}/pozo \\
-    8 & p-\AlGaN:Mg ($\sim10^{19}$) + p-\GaN:Mg (1--5$\times10^{19}$) + p$^{++}$ & Lado p de cada nanocolumna & 100--\SI{200}{\nano\meter} \\
-    9 & Relleno dieléctrico + ITO & Planariza y une los extremos p & 100--\SI{200}{\nano\meter} \\
+    4 & Bajada \AlGaN{} graduado $x_{\mathrm{Al}}\rightarrow0$ con Si $\approx6\times10^{18}$\,\si{\per\cubic\centi\meter} & Anula la carga de polarización negativa entre canal y semilla (sin ella, barrera de \SI{1.1}{\electronvolt}; S2) & $\sim$\SI{30}{\nano\meter} \\
+    5 & n-\GaN:Si (2--5$\times10^{18}$\,\si{\per\cubic\centi\meter}) & Semilla conectada al canal & 50--\SI{100}{\nano\meter} \\
+    6 & Máscara de Ti & Fija $d(x)$; periodo fijo & 5--\SI{10}{\nano\meter} \\
+    7 & Nanocolumna n-\GaN:Si (2--5$\times10^{18}$\,\si{\per\cubic\centi\meter}) & Crece solo en las aberturas & 300--\SI{500}{\nano\meter} \\
+    8 & Pozos \InGaN/\GaN{} sin dopar & Zona activa; el In depende de $d(x)$ & \SI{2.5}{\nano\meter}/pozo \\
+    9 & p-\AlGaN:Mg ($\sim10^{19}$) + p-\GaN:Mg (1--5$\times10^{19}$) + p$^{++}$ & Lado p de cada nanocolumna & 100--\SI{200}{\nano\meter} \\
+    10 & Relleno dieléctrico + ITO & Planariza y une los extremos p & 100--\SI{200}{\nano\meter} \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
 \paragraph{Dopaje.} El canal no lleva dopante: sus electrones vienen de la polarización
-del \AlGaN{} graduado \citep{Jena2002} y su umbral lo fija el rebaje de compuerta. En la
-interfaz \AlGaN/n-\GaN{} queda una carga de polarización negativa
-($\approx1.2\times10^{13}$\,\si{\per\square\centi\meter} con $x_{\mathrm{Al}}=0.25$, ver
-\texttt{parameters.py}) que frenaría a los electrones; un plano $\delta$ de Si de al menos
-$\Delta P/q$ la compensa. La semilla n-\GaN{} se quita debajo de las compuertas, porque la
-compuerta no puede vaciarla. En MBE de plasma el p-\GaN:Mg sale activo sin recocido, pues no
+del \AlGaN{} graduado \citep{Jena2002} y su umbral lo fija el rebaje de compuerta. Si el \AlGaN{} terminara de golpe
+en la semilla n-\GaN, en esa interfaz quedaría una carga de polarización negativa de
+$\approx1.1\times10^{13}$\,\si{\per\square\centi\meter} ($x_{\mathrm{Al}}=0.25$) que levanta una
+barrera de \SI{1.1}{\electronvolt} para los electrones que suben (S2, Schrödinger--Poisson 1D a
+\SI{300}{\kelvin}). Por eso la capa~4 regresa el Al a 0 en $\sim$\SI{30}{\nano\meter} con
+Si $\approx1.3\,\Delta P/(q\,t)$, unos $6\times10^{18}$\,\si{\per\cubic\centi\meter}: la barrera
+queda en \SI{0.03}{\electronvolt}, y en 0.03--\SI{0.06}{\electronvolt} aunque $\Delta P$ sea un
+22\,\% mayor. Un plano $\delta$ de Si en la interfaz abrupta no basta: con $1.5\,\Delta P/q$
+todavía deja \SI{0.20}{\electronvolt}. La semilla n-\GaN{} y la bajada dopada se quitan debajo
+de las compuertas, porque la compuerta no puede vaciarlas. En MBE de plasma el p-\GaN:Mg sale activo sin recocido, pues no
 hay hidrógeno que pasive el Mg. En nanocolumnas el Mg favorece el crecimiento lateral y puede
 alterar $d(x)$; conviene una capa p corta o dopaje p por polarización \citep{Simon2010}.
 
@@ -251,8 +256,9 @@ Figuras a obtener (entre paréntesis, el paso del plan de simulaciones):
         $\Delta V_G(I)$, comparado con un LED cuyo color depende de la corriente.
   \item \textbf{$L$--$I$ y EQE contra brillo} (S6b): franja fija contra franja adaptable.
   \item \textbf{Ola de color} (S8): $V(t)$ senoidal, $x(t)$, $\lambda(t)$ y potencia, a baja y alta frecuencia.
-  \item Antes de todo, \textbf{inyección vertical} (S2): Poisson + deriva-difusión 1D con las cargas
-        de polarización, con y sin el plano $\delta$ de Si.
+  \item Antes de todo, \textbf{inyección vertical} (S2): Schrödinger--Poisson 1D con las cargas
+        de polarización: sin la bajada graduada la barrera es de \SI{1.1}{\electronvolt}; con ella,
+        de \SI{0.03}{\electronvolt}. Falta la curva $J$--$V$ con deriva-difusión.
 \end{itemize}
 
 % ---------------------------------------------------------------------
