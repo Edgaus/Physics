@@ -85,6 +85,7 @@ BOWING_EG = {
 }
 
 
+
 def vegard(x, material, param):
     """Interpola A_x B_(1-x) N usando ley de Vegard (con bowing cuadrático en Eg0)."""
     if material not in TERNARIOS:

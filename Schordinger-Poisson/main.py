@@ -22,7 +22,7 @@ def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='
             Band_Edge_Potential.append( par.BINARIOS[layer]['Eg0'] )
             mass_e.append( par.BINARIOS[layer]['me'] )
             dielec.append( par.BINARIOS[layer]['eps_r'] )
-        if layer in par.TERNARIOS:
+        elif layer in par.TERNARIOS:
             # Interpolación lineal para obtener las propiedades del material ternario
             mat1, mat2 = par.TERNARIOS[layer]
             Band_Edge_Potential.append(  par.vegard(x, layer, 'Eg0') )
@@ -30,11 +30,12 @@ def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='
             dielec.append(  par.vegard(x, layer, 'eps_r') )
         else: raise ValueError(f"{layer} no está en parameters.py")
 
-        
+
+    frac_Ec=0.65
 
 # Convertir a array de NumPy para poder operar
     Band_Edge_Potential = np.array(Band_Edge_Potential)
-    Band_Edge_Potential = (Band_Edge_Potential - Band_Edge_Potential.min()) * 0.3
+    Band_Edge_Potential = (Band_Edge_Potential - Band_Edge_Potential.min()) * frac_Ec
     grider = gr.Grider(thickness, 'variable', mesh_array)
 
 
@@ -43,15 +44,16 @@ def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='
     d = np.diff(x); 
     diff = np.append(d, d[-1])
 
-    L = np.zeros_like(np.diff)
-    L[0] =  ( np.diff[0] ) 
+    L = np.zeros_like(diff)  
+    L[0] = diff[0] 
     L[-1] =  ( diff[-1] )
     for i in range( 1, len(L)-1 ):
         L[i] = (0.5*( diff[i-1] + diff[i]  ))
 
-    mass_e_grid =                   grider.grid_propertie( mass_e,          mode  )
-    dielec_grid =                   grider.grid_propertie( dielec,          mode  )
-    Band_Edge_Potential_grid =      grider.grid_propertie( Band_Edge_Potential,       mode  )
+    mass_e_grid =                   grider.grid_propertie( mass_e,          "step"  )
+    dielec_grid =                   grider.grid_propertie( dielec,          "step"  )
+    Band_Edge_Potential_grid =      grider.grid_propertie( Band_Edge_Potential,       "step"  )
+
 
 
     if Poisson:
@@ -60,7 +62,7 @@ def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='
         T = 4.0; 
         Fermi_E = 0.0
         inf_sheet_grid = np.full_like(x, -Phi_B)
-        Nd_grid                  =      grider.grid_propertie( Nd,          mode  )
+        Nd_grid                  =      grider.grid_propertie( Nd,          "step"  )
         m = 20
 
         print("Iniciando convergencia Poisson-Schrödinger...")
@@ -90,9 +92,15 @@ def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='
 # --- (Opcional) Graficar el resultado final ---
 
     else:
+
+        inf_sheet_grid = np.zeros_like(x)
+        n3d = None
+        V_total = Band_Edge_Potential_grid
+
+
         values, funct = mfd.finite_differences_mod( V_total , mass_e_grid , diff, L )
-        print(f'Iteración {i:02d} | Energía del estado base es: {values[0]*1000:.4f} meV')
-        print(f'Iteración {i:02d} | Energía del estado exitado es: {values[1]*1000:.4f} meV')
+        print(f' Energía del estado base es: {values[0]*1000:.4f} meV')
+        print(f' Energía del estado exitado es: {values[1]*1000:.4f} meV')
 # --- (Opcional) Graficar el resultado final
 
     V_total = Band_Edge_Potential_grid - inf_sheet_grid
