@@ -146,7 +146,7 @@ Parámetros de banda \citep{Vurgaftman2003} y de polarización \citep{Bernardini
     1 & Sustrato \GaN{} (0001) & Baja densidad de defectos & --- \\
     2 & \GaN{} no dopado & Aislante: el único camino es el canal & $\sim$\SI{1}{\micro\meter} \\
     3 & Canal \AlGaN{} graduado $0\rightarrow x_{\mathrm{Al}}$, sin dopar & Electrones por polarización & 30--\SI{50}{\nano\meter} \\
-    4 & Bajada \AlGaN{} graduado $x_{\mathrm{Al}}\rightarrow0$ con Si $\approx6\times10^{18}$\,\si{\per\cubic\centi\meter} & Anula la carga de polarización negativa entre canal y semilla (sin ella, barrera de \SI{1.1}{\electronvolt}; S2) & $\sim$\SI{30}{\nano\meter} \\
+    4 & Bajada \AlGaN{} graduado $x_{\mathrm{Al}}\rightarrow0$ con Si $\approx6\times10^{18}$\,\si{\per\cubic\centi\meter} & Anula la carga de polarización negativa entre canal y semilla (sin ella, barrera de \SI{1.25}{\electronvolt}; S2) & $\sim$\SI{30}{\nano\meter} \\
     5 & n-\GaN:Si (2--5$\times10^{18}$\,\si{\per\cubic\centi\meter}) & Semilla conectada al canal & 50--\SI{100}{\nano\meter} \\
     6 & Máscara de Ti & Fija $d(x)$; periodo fijo & 5--\SI{10}{\nano\meter} \\
     7 & Nanocolumna n-\GaN:Si (2--5$\times10^{18}$\,\si{\per\cubic\centi\meter}) & Crece solo en las aberturas & 300--\SI{500}{\nano\meter} \\
@@ -160,16 +160,30 @@ Parámetros de banda \citep{Vurgaftman2003} y de polarización \citep{Bernardini
 \paragraph{Dopaje.} El canal no lleva dopante: sus electrones vienen de la polarización
 del \AlGaN{} graduado \citep{Jena2002} y su umbral lo fija el rebaje de compuerta. Si el \AlGaN{} terminara de golpe
 en la semilla n-\GaN, en esa interfaz quedaría una carga de polarización negativa de
-$\approx1.1\times10^{13}$\,\si{\per\square\centi\meter} ($x_{\mathrm{Al}}=0.25$) que levanta una
-barrera de \SI{1.1}{\electronvolt} para los electrones que suben (S2, Schrödinger--Poisson 1D a
-\SI{300}{\kelvin}). Por eso la capa~4 regresa el Al a 0 en $\sim$\SI{30}{\nano\meter} con
+$\approx1.4\times10^{13}$\,\si{\per\square\centi\meter} ($x_{\mathrm{Al}}=0.25$) que levanta una
+barrera de \SI{1.25}{\electronvolt} para los electrones que suben (S2, Schrödinger--Poisson 1D
+autoconsistente con polarización, código propio, \SI{300}{\kelvin}). Por eso la capa~4 regresa el Al a 0 en $\sim$\SI{30}{\nano\meter} con
 Si $\approx1.3\,\Delta P/(q\,t)$, unos $6\times10^{18}$\,\si{\per\cubic\centi\meter}: la barrera
-queda en \SI{0.03}{\electronvolt}, y en 0.03--\SI{0.06}{\electronvolt} aunque $\Delta P$ sea un
-22\,\% mayor. Un plano $\delta$ de Si en la interfaz abrupta no basta: con $1.5\,\Delta P/q$
+baja a \SI{0.04}{\electronvolt}; con $5\times10^{18}$ queda en \SI{0.07}{\electronvolt} y con
+$4\times10^{18}$ sube a \SI{0.20}{\electronvolt}, así que el diseño pide Si $\geq5\times10^{18}$\,\si{\per\cubic\centi\meter}
+(figura~\ref{fig:S2}). En emisión termoiónica, \SI{0.04}{\electronvolt} permite hasta
+$\sim4\times10^{5}$\,\si{\ampere\per\square\centi\meter}, muy por encima de los $\sim$\SI{500}{\ampere\per\square\centi\meter}
+de operación; sin bajada el límite es $\sim10^{-15}$\,\si{\ampere\per\square\centi\meter}. Un plano $\delta$ de Si en la interfaz abrupta no basta: con $1.5\,\Delta P/q$
 todavía deja \SI{0.20}{\electronvolt}. La semilla n-\GaN{} y la bajada dopada se quitan debajo
 de las compuertas, porque la compuerta no puede vaciarlas. En MBE de plasma el p-\GaN:Mg sale activo sin recocido, pues no
 hay hidrógeno que pasive el Mg. En nanocolumnas el Mg favorece el crecimiento lateral y puede
 alterar $d(x)$; conviene una capa p corta o dopaje p por polarización \citep{Simon2010}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figuras/figS2_cierre.png}
+  \caption{Resultado de S2 con el código propio de Schrödinger--Poisson ($x_{\mathrm{Al}}=0.25$,
+  \SI{300}{\kelvin}). (a) Banda de conducción: sin bajada (V0) la interfaz \AlGaN/n-\GaN{} levanta
+  \SI{1.25}{\electronvolt}; con la bajada graduada y Si $=6\times10^{18}$\,\si{\per\cubic\centi\meter} (V2)
+  quedan \SI{0.04}{\electronvolt}. (b) Barrera contra el Si de la bajada; pasa ($\Phi<\SI{0.1}{\electronvolt}$)
+  desde $5\times10^{18}$\,\si{\per\cubic\centi\meter}.}
+  \label{fig:S2}
+\end{figure}
 
 \subsection{El color por diámetro}
 Color controlado por el diámetro en SAG \citep{Sekiguchi2010,Kishino2009}.
@@ -257,8 +271,8 @@ Figuras a obtener (entre paréntesis, el paso del plan de simulaciones):
   \item \textbf{$L$--$I$ y EQE contra brillo} (S6b): franja fija contra franja adaptable.
   \item \textbf{Ola de color} (S8): $V(t)$ senoidal, $x(t)$, $\lambda(t)$ y potencia, a baja y alta frecuencia.
   \item Antes de todo, \textbf{inyección vertical} (S2): Schrödinger--Poisson 1D con las cargas
-        de polarización: sin la bajada graduada la barrera es de \SI{1.1}{\electronvolt}; con ella,
-        de \SI{0.03}{\electronvolt}. Falta la curva $J$--$V$ con deriva-difusión.
+        de polarización: sin la bajada graduada la barrera es de \SI{1.25}{\electronvolt}; con ella,
+        de \SI{0.04}{\electronvolt} (Si $\geq5\times10^{18}$, figura~\ref{fig:S2}). Falta la curva $J$--$V$ con deriva-difusión.
 \end{itemize}
 
 % ---------------------------------------------------------------------
