@@ -96,7 +96,7 @@ i=0
 
 error_phi = np.ones_like(Band_Edge_Potential_grid)
 
-while (np.min(error_phi)>1E-8) and (i<10): 
+while (np.min(error_phi)>1E-8) and (i<1): 
 
     # 1. Potencial Total
     V_total = Band_Edge_Potential_grid - inf_sheet_grid    
@@ -108,11 +108,11 @@ while (np.min(error_phi)>1E-8) and (i<10):
 
     
     # Poisson
-    delta_phi, error_phi = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, values[0:m], funct[:,0:m], diff, L )
+    #delta_phi, error_phi = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, values[0:m], funct[:,0:m], diff, L )
     
     print( np.min(error_phi) )
     
-    inf_sheet_grid = inf_sheet_grid + ( delta_phi)
+    #inf_sheet_grid = inf_sheet_grid + ( delta_phi)
     i +=1
 
 if i == 10:
