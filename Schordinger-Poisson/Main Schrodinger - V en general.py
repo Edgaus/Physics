@@ -20,8 +20,8 @@ GaAs = {
         'Bandgap' : 1.426,
         'dielectric' : 13.18
         }
-  
-constant_x=0.2
+constant_x = 0.3
+Band_offsset = 0.23/0.374      # para que ΔEc = 0.23 eV exacto
 
 AlxGa1_xAs = { 
         'mass_e': (0.067+0.083*constant_x),
@@ -56,7 +56,7 @@ for layer in structure:
     mass_e.append( layer.get('mass_e') )
     dielec.append( layer.get('dielectric') )
      
-Band_offsset = 0.67
+
 
 # Convertir a array de NumPy para poder operar
 Band_Edge_Potential = np.array(Band_Edge_Potential)
@@ -64,8 +64,10 @@ Band_Edge_Potential = (Band_Edge_Potential - Band_Edge_Potential.min()) *Band_of
 
 
 # Así
+lado = [[4,32],[4,16],[8,8],[10,4],[30,2]]     # [n_puntos, paso] = 356 Å
+mesh_array = lado + [[28,2]] + lado[::-1]
+grider = gr.Grider(thickness, 'variable', mesh_array)
 
-grider = gr.Grider( thickness, 'uniform',  mesh_array )
 
 ######### variable, uniform , constant
 x, diff =    grider.grid_axis()
