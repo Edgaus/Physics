@@ -41,8 +41,8 @@ structure = [ AlxGa1_xAs, GaAs, AlxGa1_xAs ]
 Nd = [0,2E18,0]  # Concentracion de donadores a cm^-3
 
 
-#thickness = [ 150, 200, 50, 5000]   # Thickness is in Armstrongs
-thickness = [ 356, 56, 356]   # Thickness is in Armstrongs
+thickness = [ 150, 200, 50, 5000]   # Thickness is in Armstrongs
+
 
 
 mesh_array= [32,2,32]  
@@ -63,10 +63,12 @@ Band_Edge_Potential = np.array(Band_Edge_Potential)
 Band_Edge_Potential = (Band_Edge_Potential - Band_Edge_Potential.min()) *Band_offsset
 
 
+mode = 'variable'  # variable, uniform , constant
+
 # Así
 lado = [[4,32],[4,16],[8,8],[10,4],[30,2]]     # [n_puntos, paso] = 356 Å
 mesh_array = lado + [[28,2]] + lado[::-1]
-grider = gr.Grider(thickness, 'variable', mesh_array)
+grider = gr.Grider(thickness, mode, mesh_array)
 
 
 ######### variable, uniform , constant
@@ -81,10 +83,10 @@ for i in range( 1, len(L)-1 ):
 ######### Constants
 
 
-mass_e_grid =                   grider.grid_propertie( mass_e,          'step'  )
-dielec_grid =                   grider.grid_propertie( dielec,          'step'  )
-Band_Edge_Potential_grid =      grider.grid_propertie( Band_Edge_Potential,       'step'  )
-Nd_grid                  =      grider.grid_propertie( Nd,          'step'  )
+mass_e_grid =                   grider.grid_propertie( mass_e,          mode  )
+dielec_grid =                   grider.grid_propertie( dielec,          mode  )
+Band_Edge_Potential_grid =      grider.grid_propertie( Band_Edge_Potential,       mode  )
+Nd_grid                  =      grider.grid_propertie( Nd,          mode  )
 
 
 
@@ -97,8 +99,8 @@ print("Iniciando convergencia Poisson-Schrödinger...")
 i=0
 
 error_phi = np.ones_like(Band_Edge_Potential_grid)
-
-while (np.min(error_phi)>1E-8) and (i<1): 
+delta_phi = 0
+while (np.max(np.abs(delta_phi)) < 1e-6) and (i<10): 
 
     # 1. Potencial Total
     V_total = Band_Edge_Potential_grid - inf_sheet_grid    
@@ -110,11 +112,11 @@ while (np.min(error_phi)>1E-8) and (i<1):
     print(f'Iteración {i:02d} | Energía del estado exitado es: {values[1]*1000:.4f} meV')
     
     # Poisson
-    #delta_phi, error_phi = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, values[0:m], funct[:,0:m], diff, L )
+    delta_phi, error_phi = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, values[0:m], funct[:,0:m], diff, L )
     
     print( np.min(error_phi) )
     
-    #inf_sheet_grid = inf_sheet_grid + ( delta_phi)
+    inf_sheet_grid = inf_sheet_grid + ( delta_phi)
     i +=1
 
 if i == 10:
