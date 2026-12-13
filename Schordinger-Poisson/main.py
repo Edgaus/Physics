@@ -29,7 +29,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
             Band_Edge_Potential.append( par.BINARIOS[layer]['Eg0'] )
             mass_e.append( par.BINARIOS[layer]['me'] )
             dielec.append( par.BINARIOS[layer]['eps_r'] )
-            strain.append( (  par.substrate[substrate]['a'] -     par.BINARIOS[layer]['a'] ) / par.substrate[substrate]['a'] )
+            strain.append( (  par.substrate[substrate]['a'] -     par.BINARIOS[layer]['a'] ) / par.BINARIOS[layer]['a'] )
 
             if layer in par.Nitruros:
                 C13.append( par.BINARIOS[layer]['C13'] )
@@ -97,7 +97,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
 
    
         polar = polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, dielec_grid, Psp_grid, REF = 0.0)
-        rho_polar = -np.gradient(polar, x*1E-10)
+        rho_polar = np.gradient(polar, x*1E-10)
 
 
     if Poisson:
@@ -127,7 +127,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
     
             print( np.max(np.abs(delta_phi)) )
 
-            inf_sheet_grid = inf_sheet_grid + (0.3 if i < 4 else 1.0)*delta_phi
+            inf_sheet_grid = inf_sheet_grid +  0.3*delta_phi
             i +=1
         if i == 200:
             print('No convergió')
