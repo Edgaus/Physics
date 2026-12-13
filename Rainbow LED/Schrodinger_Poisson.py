@@ -120,8 +120,6 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
     #  Schrödinger con el nuevo pozo
             values, funct = mfd.finite_differences_mod( V_total , mass_e_grid , diff, L )
     
-            print(f'Iteración {i:02d} | Energía del estado base es: {values[0]*1000:.4f} meV')
-            print(f'Iteración {i:02d} | Energía del estado exitado es: {values[1]*1000:.4f} meV')
             m = max(20, int(np.sum(values < Fermi_E + 0.4)))
     # Poisson
             delta_phi, n3d = poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, Fermi_E, values[0:m], funct[:,0:m], diff, L, x, T, -Phi_B, rho_polar )
@@ -132,8 +130,12 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
             i +=1
         if i == 500:
             print('No convergió')
+        else:
+            print('Convergió')
+            print(f'Iteración {i:02d} | Energía del estado base es: {values[0]*1000:.4f} meV')
+            print(f'Iteración {i:02d} | Energía del estado exitado es: {values[1]*1000:.4f} meV')
 # --- (Opcional) Graficar el resultado final ---
-
+        
     else:
         Nd_grid = grider.grid_propertie(Nd, "step")
         inf_sheet_grid = np.zeros_like(x)
