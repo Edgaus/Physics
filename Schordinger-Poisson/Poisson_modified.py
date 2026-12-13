@@ -43,6 +43,7 @@ def poisson(phi, Nd, epsilon, Mass,    Fermi_E,      eigen_energies, eigen_vecto
         cdiag[i] = -csup[i] - cinf[i-1]
 
     # Condiciones de frontera de Neumann (Campo eléctrico = 0 en los bordes)
+    csup[0] = 0; cdiag[0] = 1; main_band[0] = 1; xi[0] = phi[0]
     cdiag[0] = -2 * csup[0]
     cdiag[-1] = -2 * cinf[-1]
 
@@ -76,7 +77,7 @@ def poisson(phi, Nd, epsilon, Mass,    Fermi_E,      eigen_energies, eigen_vecto
 
 
     # Añadimos el Jacobiano a la diagonal principal
-    main_band= cdiag + constant * term_B
+    main_band= cdiag - constant * term_B
     Cij = np.diag(cdiag, k=0) + np.diag(cinf, k=-1) + np.diag(csup, k=1)
 
     # Calculamos N_2D integrand Nd espacialmente

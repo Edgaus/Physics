@@ -106,8 +106,8 @@ while (np.min(error_phi)>1E-8) and (i<1):
     #  Schrödinger con el nuevo pozo
     values, funct = mfd.finite_differences_mod( V_total , mass_e_grid , diff, L )
     
-    print(f'Iteración {i:02d} | Energía del estado base es: {values[0]:.4f} meV')
-    print(f'Iteración {i:02d} | Energía del estado exitado es: {values[1]:.4f} meV')
+    print(f'Iteración {i:02d} | Energía del estado base es: {values[0]*1000:.4f} meV')
+    print(f'Iteración {i:02d} | Energía del estado exitado es: {values[1]*1000:.4f} meV')
     
     # Poisson
     #delta_phi, error_phi = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, values[0:m], funct[:,0:m], diff, L )
@@ -124,7 +124,7 @@ if i == 10:
 plt.figure(figsize=(8,5))
 plt.plot(x, Band_Edge_Potential_grid * 1000, 'k--', label='Pozo Original')
 plt.plot(x, V_total * 1000, 'b-', label='Pozo Deformado (Schrödinger-Poisson)')
-plt.axhline(values[0], color='r', linestyle=':', label=f'E0 = {values[0]:.1f} meV')
+plt.axhline(values[0], color='r', linestyle=':', label=f'E0 = {values[0]*1000:.1f} meV')
 plt.legend()
 plt.title("Perfil de Bandas Autoconsistente")
 plt.xlabel("Posición (Å)")
