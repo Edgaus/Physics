@@ -52,12 +52,30 @@ BINARIOS = {
         Psp=-0.032, e31=-0.57, e33=0.97,
         me=0.07, mhh=1.6, eps_r=15.3,
     ),
+    "AlAs": dict(
+        Eg0 =0.78,
+        a = 5.6611e-10, c = 5.6611e-10,
+        me=0.07, mhh=1.6, eps_r=15.3,
+    ),
+    "GaAs": dict(
+        Eg0 =1.426,
+        a = 5.6533e-10, c = 5.6533e-10,
+        me=0.067, mhh=1.0, eps_r=13.18,
+    ),
+    "InAs": dict(
+        Eg0 =0.354,
+        a = 6.0583e-10, c = 6.0583e-10,
+        me=0.023, mhh=0.41, eps_r=15.15,
+    ),
 }
 
 TERNARIOS = {
     "AlGaN": ("AlN", "GaN"),
     "InGaN": ("InN", "GaN"),
     "AlInN": ("AlN", "InN"),
+    "AlGaAs": ("AlAs", "GaAs"),
+    "InGaAs": ("InAs", "GaAs"),
+    "AlInAs": ("AlAs", "InAs"),
 }
 
 BOWING_EG = {
