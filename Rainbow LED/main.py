@@ -1,4 +1,5 @@
 import numpy as np
+from sympy import Si
 import Schrodinger_Poisson as sp
 
 # Capas de arriba (x = 0) hacia abajo: columna, semilla, bajada, canal, buffer
@@ -8,7 +9,11 @@ thick     = [ 700,   800,   300,     400,     1000  ]   # Å
 points    = [ 1,     1,     10,      10,      1     ]   # subcapas
 x_ini     = [ 0,     0,     0.0,     0.25,    0     ]   # x_Al arriba de la capa
 x_fin     = [ 0,     0,     0.25,    0.0,     0     ]   # x_Al abajo de la capa
-Si        = [ 6e18,  6e18,  6e18,    0,       1e16  ]   # cm^-3
+# Si      = [ 5e18,  5e18,  6e18,    0,       1e16  ]   # cm^-3
+Si= [ 4e18, 5e18, 6e18, 0, 1e16 ]   # cm^-3 
+
+
+
 
 composition = []
 thickness = []
