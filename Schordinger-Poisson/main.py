@@ -66,6 +66,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
 
 # Convertir a array de NumPy para poder operar
     Band_Edge_Potential = np.array(Band_Edge_Potential)
+    Eg = Band_Edge_Potential.copy()
     Band_Edge_Potential = (Band_Edge_Potential - Band_Edge_Potential.min()) * frac_Ec
     grider = gr.Grider(thickness, 'variable', mesh_array)
 
@@ -85,6 +86,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
     dielec_grid =                   grider.grid_propertie( dielec,          "step"  )
     Band_Edge_Potential_grid =      grider.grid_propertie( Band_Edge_Potential,       "step"  )
     strain_grid =                    grider.grid_propertie( strain,         "step"  )
+    Eg_grid = grider.grid_propertie(Eg, "step")
 
     rho_polar = np.zeros_like(x)
 
@@ -147,7 +149,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
 
     V_total = Band_Edge_Potential_grid - inf_sheet_grid
     graficas.plot_resultados(x, V_total, values, funct, n3d, Nd_grid, thickness,
-                        structure, archivo='heterounion.png')
+                        structure, archivo='heterounion.png', Eg_grid=Eg_grid)
 
 
 def polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, dielec_grid, Psp_grid, REF = 0.0):
