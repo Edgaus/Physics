@@ -106,7 +106,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
         Fermi_E = 0.0
         inf_sheet_grid = np.full_like(x, -Phi_B)
         Nd_grid                  =      grider.grid_propertie( Nd,          "step"  )
-        m = max(20, int(np.sum(values < Fermi_E + 0.4)))
+        
 
         print("Iniciando convergencia Poisson-Schrödinger...")
         i=0
@@ -122,7 +122,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
     
             print(f'Iteración {i:02d} | Energía del estado base es: {values[0]*1000:.4f} meV')
             print(f'Iteración {i:02d} | Energía del estado exitado es: {values[1]*1000:.4f} meV')
-    
+            m = max(20, int(np.sum(values < Fermi_E + 0.4)))
     # Poisson
             delta_phi, n3d = poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, Fermi_E, values[0:m], funct[:,0:m], diff, L, x, T, -Phi_B, rho_polar )
     
