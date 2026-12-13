@@ -97,7 +97,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
         e33_grid =                     grider.grid_propertie( e33,          "step"  )
 
    
-        polar = polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, dielec_grid, Psp_grid, REF = 0.0)
+        polar = polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, Psp_grid)
         rho_polar = np.gradient(polar, x*1E-10)
 
 
@@ -106,13 +106,13 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
         Fermi_E = 0.0
         inf_sheet_grid = np.full_like(x, -Phi_B)
         Nd_grid                  =      grider.grid_propertie( Nd,          "step"  )
-        m = 20
+        m = max(20, int(np.sum(values < Fermi_E + 0.4)))
 
         print("Iniciando convergencia Poisson-Schrödinger...")
         i=0
 
         delta_phi =  1.0
-        while (np.max(np.abs(delta_phi)) > 1e-5) and (i<200):
+        while (np.max(np.abs(delta_phi)) > 1e-5) and ((i<500)):
 
     # 1. Potencial Total
             V_total = Band_Edge_Potential_grid - inf_sheet_grid    
@@ -130,7 +130,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
 
             inf_sheet_grid = inf_sheet_grid +  0.3*delta_phi
             i +=1
-        if i == 200:
+        if i == 500:
             print('No convergió')
 # --- (Opcional) Graficar el resultado final ---
 
@@ -150,8 +150,10 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
     graficas.plot_resultados(x, V_total, values, funct, n3d, Nd_grid, thickness,
                         structure, archivo='heterounion.png', Eg_grid=Eg_grid)
 
+    return x, V_total, n3d
 
-def polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, dielec_grid, Psp_grid, REF = 0.0):
+
+def polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, Psp_grid):
 
     P_pz = 2.0 * strain_grid * (e31_grid - e33_grid * (C13_grid / C33_grid))
     P_sp = Psp_grid
