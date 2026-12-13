@@ -11,19 +11,24 @@ import parameters as par
 
 
 
-def calculator_Schordinger(structure, thickness, mesh_array, mode='variable', Schordinger = True, Poisson = True, Nd = [0]):
-    Band_Edge_Potential = []
-    mass_e = []
-    dielec = []
+def calculator_Schordinger(structure, composition, thickness, mesh_array, mode='variable', Schordinger = True, Poisson = True, Nd = [0]):
+    
     Band_Edge_Potential = []
     mass_e = []
     dielec = []
     
-    for layer in structure:
+    for layer, x in zip(structure, composition):
         if layer in par.BINARIOS:
-            Band_Edge_Potential.append( layer.get('Bandgap')  )
-            mass_e.append( layer.get('mass_e') )
-            dielec.append( layer.get('dielectric') )
+            Band_Edge_Potential.append( par.BINARIOS[layer]['Eg0'] )
+            mass_e.append( par.BINARIOS[layer]['me'] )
+            dielec.append( par.BINARIOS[layer]['eps_r'] )
+        if layer in par.TERNARIOS:
+            # Interpolación lineal para obtener las propiedades del material ternario
+            mat1, mat2 = par.TERNARIOS[layer]
+            Band_Edge_Potential.append(  par.vegard(x, layer, 'Eg0') )
+            mass_e.append(  par.vegard(x, layer, 'me') )
+            dielec.append(  par.vegard(x, layer, 'eps_r') )
+        else: raise ValueError(f"{layer} no está en parameters.py")
 
         
 

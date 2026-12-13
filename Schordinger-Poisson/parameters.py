@@ -53,9 +53,9 @@ BINARIOS = {
         me=0.07, mhh=1.6, eps_r=15.3,
     ),
     "AlAs": dict(
-        Eg0 =0.78,
+        Eg0 =3.10,
         a = 5.6611e-10, c = 5.6611e-10,
-        me=0.07, mhh=1.6, eps_r=15.3,
+        me=0.15, mhh=1.6, eps_r=10.1,
     ),
     "GaAs": dict(
         Eg0 =1.426,
