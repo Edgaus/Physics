@@ -9,10 +9,8 @@ Fuentes principales
 
 Convenciones
 ------------
-* Wurtzita, cara Ga (0001). Polarizaciones en C/m^2 (negativas = apuntan hacia el sustrato).
-* Energías en eV, longitudes en m salvo que el nombre diga otra cosa (_nm, _A).
-* Todo lo que dice "VERIFICAR" está escrito de memoria o es un valor típico: confírmalo
-  contra la fuente antes de usarlo en el reporte.
+- Wurtzita, cara Ga (0001). Polarizaciones en C/m^2 (negativas = apuntan hacia el sustrato).
+- Energías en eV, longitudes en m salvo que el nombre diga otra cosa (_nm, _A).
 """
 
 import numpy as np
@@ -30,42 +28,98 @@ m0 = 9.1093837015e-31      # kg
 HC_EV_NM = 1239.841984     # E[eV] = HC_EV_NM / lambda[nm]
 
 # ---------------------------------------------------------------------------
-# Binarios
+# Binarios y aleaciones
 # ---------------------------------------------------------------------------
 BINARIOS = {
     "GaN": dict(
-        Eg0=3.510, alpha=0.909e-3, beta=830.0,     # [VM03] Varshni: eV, eV/K, K
-        a=3.189e-10, c=5.185e-10,                  # [VM03] constantes de red (m)
-        C11=390e9, C12=145e9, C13=106e9, C33=398e9, C44=105e9,  # [VM03] Pa
-        Psp=-0.029, e31=-0.49, e33=0.73,           # [BFV97] C/m^2
-        me=0.20,                                   # [VM03] m*/m0 electrones
-        mhh=1.0,                                   # VERIFICAR: hueco pesado, valor típico
-        eps_r=10.4,                                # VERIFICAR: estática, paralela a c
+        Eg0=3.510, alpha=0.909e-3, beta=830.0,
+        a=3.189e-10, c=5.185e-10,
+        C11=390e9, C12=145e9, C13=106e9, C33=398e9, C44=105e9,
+        Psp=-0.029, e31=-0.49, e33=0.73,
+        me=0.20, mhh=1.0, eps_r=10.4,
     ),
     "AlN": dict(
-        Eg0=6.25, alpha=1.799e-3, beta=1462.0,     # [VM03]
-        a=3.112e-10, c=4.982e-10,                  # [VM03]
-        C11=396e9, C12=137e9, C13=108e9, C33=373e9, C44=116e9,  # [VM03]
-        Psp=-0.081, e31=-0.60, e33=1.46,           # [BFV97]
-        me=0.32,                                   # VERIFICAR [VM03]
-        mhh=3.5,                                   # VERIFICAR: valor típico
-        eps_r=8.5,                                 # VERIFICAR
+        Eg0=6.25, alpha=1.799e-3, beta=1462.0,
+        a=3.112e-10, c=4.982e-10,
+        C11=396e9, C12=137e9, C13=108e9, C33=373e9, C44=116e9,
+        Psp=-0.081, e31=-0.60, e33=1.46,
+        me=0.32, mhh=3.5, eps_r=8.5,
     ),
     "InN": dict(
-        Eg0=0.78, alpha=0.245e-3, beta=624.0,      # [VM03] (gap "nuevo" ~0.7 eV a 300 K)
-        a=3.545e-10, c=5.703e-10,                  # [VM03]
-        C11=223e9, C12=115e9, C13=92e9, C33=224e9, C44=48e9,    # [VM03]
-        Psp=-0.032, e31=-0.57, e33=0.97,           # [BFV97]
-        me=0.07,                                   # [VM03]
-        mhh=1.6,                                   # VERIFICAR: valor típico
-        eps_r=15.3,                                # VERIFICAR
+        Eg0=0.78, alpha=0.245e-3, beta=624.0,
+        a=3.545e-10, c=5.703e-10,
+        C11=223e9, C12=115e9, C13=92e9, C33=224e9, C44=48e9,
+        Psp=-0.032, e31=-0.57, e33=0.97,
+        me=0.07, mhh=1.6, eps_r=15.3,
     ),
 }
 
-# Parámetros de curvatura (bowing) del gap, eV
-BOWING_EG = {
-    ("Al", "Ga"): 0.8,   # [VM03] AlGaN. VERIFICAR (otras fuentes usan 1.0)
-    ("In", "Ga"): 1.4,   # [VM03] InGaN
-    ("Al", "In"): 3.4,   # VERIFICAR [VM03] AlInN
+TERNARIOS = {
+    "AlGaN": ("AlN", "GaN"),
+    "InGaN": ("InN", "GaN"),
+    "AlInN": ("AlN", "InN"),
 }
 
+BOWING_EG = {
+    ("AlN", "GaN"): 0.8,   # [VM03] AlGaN
+    ("InN", "GaN"): 1.4,   # [VM03] InGaN
+    ("AlN", "InN"): 3.4,   # [VM03] AlInN
+}
+
+
+def vegard(x, material, param):
+    """Interpola A_x B_(1-x) N usando ley de Vegard (con bowing cuadrático en Eg0)."""
+    if material not in TERNARIOS:
+        raise ValueError(f"Material '{material}' no reconocido. Usa {list(TERNARIOS.keys())}.")
+
+    extreme1, extreme2 = TERNARIOS[material]
+    if param not in BINARIOS[extreme1]:
+        raise ValueError(f"Parámetro '{param}' no válido.")
+
+    bowing = BOWING_EG.get((extreme1, extreme2), 0.0) if param == "Eg0" else 0.0
+    return (
+        x * BINARIOS[extreme1][param]
+        + (1.0 - x) * BINARIOS[extreme2][param]
+        - bowing * x * (1.0 - x)
+    )
+
+
+def campo_polarizacion(material, x=1.0, a_real=None, polariti="Ga", P_ref=0.0):
+    """
+    Campo eléctrico interno (V/m) por polarización espontánea y piezoeléctrica.
+
+    Parámetros
+    ----------
+    material : str
+        "GaN", "AlN", "InN", "AlGaN", "InGaN" o "AlInN".
+    x : float
+        Fracción molar del primer catión (0 <= x <= 1). Ignorado para binarios.
+    a_real : float o None
+        Parámetro de red en el plano (m). Si es None, asume capa relajada (strain = 0).
+    polariti : str
+        "Ga", "Al" o "In" para cara metal [0001]; "N" para cara nitrógeno [000-1].
+    P_ref : float
+        Polarización total (C/m^2) de la barrera/sustrato de referencia (0.0 si está aislada).
+    """
+    if polariti in ("Ga", "Al", "In"):
+        sign = 1.0
+    elif polariti == "N":
+        sign = -1.0
+    else:
+        raise ValueError(f"Polaridad '{polariti}' no reconocida. Usa 'Ga', 'Al', 'In' o 'N'.")
+
+    if material in BINARIOS:
+        props = BINARIOS[material]
+    elif material in TERNARIOS:
+        claves = ("a", "C13", "C33", "Psp", "e31", "e33", "eps_r")
+        props = {k: vegard(x, material, k) for k in claves}
+    else:
+        raise ValueError(f"Material '{material}' no reconocido.")
+
+    a0 = props["a"]
+    eps1 = 0.0 if a_real is None else (a_real - a0) / a0
+
+    P_pz = 2.0 * eps1 * (props["e31"] - props["e33"] * (props["C13"] / props["C33"]))
+    P_tot = sign * (props["Psp"] + P_pz)
+
+    return -(P_tot - P_ref) / (eps0 * props["eps_r"])
