@@ -2,7 +2,7 @@ import numpy as np
 from scipy.linalg import solve_banded
 from scipy.special import expit
 
-def poisson(phi, Nd, epsilon, Mass, Fermi_E, eigen_energies, eigen_vectors, diff, L, x, T, phi_left):
+def poisson(phi, Nd, epsilon, Mass, Fermi_E, eigen_energies, eigen_vectors, diff, L, x, T, phi_left, rho_pol=0.0):
     vacuum_permitivity = 8.854E-12
     m0 = 9.109E-31
     qe = 1.602E-19
@@ -42,7 +42,7 @@ def poisson(phi, Nd, epsilon, Mass, Fermi_E, eigen_energies, eigen_vectors, diff
 
     ####### Newton
     Cij = np.diag(cdiag) + np.diag(cinf, -1) + np.diag(csup, 1)
-    xi = Cij @ phi + qe*(Nd_m - n3d)/vacuum_permitivity
+    xi = Cij @ phi + (qe*(Nd_m - n3d) + rho_pol)/vacuum_permitivity
     main_band = cdiag - qe*dn/vacuum_permitivity
     xi[0] = phi[0] - phi_left; main_band[0] = 1.0
 

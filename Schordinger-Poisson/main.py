@@ -45,7 +45,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
             Band_Edge_Potential.append(  par.vegard(x, layer, 'Eg0') )
             mass_e.append(  par.vegard(x, layer, 'me') )
             dielec.append(  par.vegard(x, layer, 'eps_r') )
-            strain.append( (  par.substrate[substrate]['a'] -     par.vegard(x, layer, 'a') ) / par.substrate[substrate]['a'] )
+            strain.append( (  par.substrate[substrate]['a'] -     par.vegard(x, layer, 'a') ) / par.vegard(x, layer, 'a')) 
 
             if layer in par.Nitruros:
                 C13.append(  par.vegard(x, layer, 'C13') )
@@ -87,7 +87,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
     strain_grid =                    grider.grid_propertie( strain,         "step"  )
 
     rho_polar = np.zeros_like(x)
-    
+
     if layer in par.Nitruros:
         C13_grid =                     grider.grid_propertie( C13,          "step"  )
         C33_grid =                     grider.grid_propertie( C33,          "step"  )
@@ -123,7 +123,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
             print(f'Iteración {i:02d} | Energía del estado exitado es: {values[1]*1000:.4f} meV')
     
     # Poisson
-            delta_phi, n3d = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, Fermi_E, values[0:m], funct[:,0:m], diff, L, x, T, -Phi_B, rho_pol=0.0 )
+            delta_phi, n3d = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, Fermi_E, values[0:m], funct[:,0:m], diff, L, x, T, -Phi_B, rho_polar )
     
             print( np.max(np.abs(delta_phi)) )
 
