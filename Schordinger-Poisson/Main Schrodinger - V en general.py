@@ -42,10 +42,10 @@ Nd = [0,2E18,0]  # Concentracion de donadores a cm^-3
 
 
 #thickness = [ 150, 200, 50, 5000]   # Thickness is in Armstrongs
-thickness = [ 200, 100, 200]   # Thickness is in Armstrongs
+thickness = [ 356, 56, 356]   # Thickness is in Armstrongs
 
 
-mesh_array= [0.1,0.1,0.1]  
+mesh_array= [32,2,32]  
 
 Band_Edge_Potential = []
 mass_e = []
@@ -105,7 +105,7 @@ while (np.min(error_phi)>1E-8) and (i<1):
     values, funct = mfd.finite_differences_mod( V_total , mass_e_grid , diff, L )
     
     print(f'Iteración {i:02d} | Energía del estado base es: {values[0]:.4f} meV')
-
+    print(f'Iteración {i:02d} | Energía del estado exitado es: {values[1]:.4f} meV')
     
     # Poisson
     #delta_phi, error_phi = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, values[0:m], funct[:,0:m], diff, L )
