@@ -22,7 +22,9 @@ for Si_bajada in [4e18, 5e18, 6e18]:
             Nd.append( Si[j] )
 
     mesh = [[int((sum(thick) - 1000)/2), 2], [200, 5]]
-    x, Ec, n = sp.calculator_Schordinger( structure, "GaN", composition, thickness, mesh, Nd = Nd, Phi_B = 0.0, T = 300, archivo=f"S2_Si_{Si_bajada:.0e}.png" )
+    
+    x, Ec, n = sp.calculator_Schordinger( structure, "GaN", composition, thickness, mesh, Nd = Nd, Phi_B = 0.0, T = 300, archivo=f"S2_Si_{Si_bajada:.0e}.png",
+                                         xmax = sum(thick), z0 = thick[0] + thick[1]/2, z1 = sum(thick[:-1]) + 200, zoom_E = (-0.3, 0.3))
 
     canal = (x > sum(thick[:-2])) & (x < sum(thick[:-1]))
     z_pico = x[canal][np.argmax(n[canal])]

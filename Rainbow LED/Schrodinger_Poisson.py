@@ -10,7 +10,7 @@ from scipy.linalg import solve_banded
 from scipy.special import expit
 
 
-def calculator_Schordinger(structure, substrate, composition, thickness, mesh_array, Schordinger = True, Poisson = True, Nd = [0], Phi_B = 0.0, T = 300, archivo='heterounion.png'):
+def calculator_Schordinger(structure, substrate, composition, thickness, mesh_array, Schordinger = True, Poisson = True, Nd = [0], Phi_B = 0.0, T = 300, archivo=None,  **kw_plot):
     
     Band_Edge_Potential = []
     mass_e = []
@@ -148,7 +148,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
 # --- (Opcional) Graficar el resultado final
 
     V_total = Band_Edge_Potential_grid - inf_sheet_grid
-    graficas.plot_resultados(x, V_total, values, funct, n3d, Nd_grid, thickness, structure, archivo=archivo, Eg_grid=Eg_grid)
+    graficas.plot_resultados(x, V_total, values, funct, n3d, Nd_grid, thickness, structure, archivo=archivo, Eg_grid=Eg_grid, **kw_plot)
 
     return x, V_total, n3d
 
