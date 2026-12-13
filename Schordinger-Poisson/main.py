@@ -125,12 +125,7 @@ if i == 200:
     print('No convergió')
 
 # --- (Opcional) Graficar el resultado final ---
-plt.figure(figsize=(8,5))
-plt.plot(x, Band_Edge_Potential_grid * 1000, 'k--', label='Pozo Original')
-plt.plot(x, V_total * 1000, 'b-', label='Pozo Deformado (Schrödinger-Poisson)')
-plt.axhline(values[0], color='r', linestyle=':', label=f'E0 = {values[0]*1000:.1f} meV')
-plt.legend()
-plt.title("Perfil de Bandas Autoconsistente")
-plt.xlabel("Posición (Å)")
-plt.ylabel("Energía (meV)")
-plt.show() 
+
+V_total = Band_Edge_Potential_grid - inf_sheet_grid
+graficas.plot_resultados(x, V_total, values, funct, n3d, Nd_grid, thickness,
+                         ['GaAs', 'AlGaAs:Si', 'spacer', 'GaAs'], archivo='heterounion.png')
