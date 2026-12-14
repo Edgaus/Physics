@@ -1,33 +1,35 @@
-# Corre un caso de S2 con el código de Edgaus y guarda x, Ec, n en un .npz
-import sys, numpy as np
-import matplotlib; matplotlib.use("Agg")
 import Schrodinger_Poisson as sp
+from matplotlib import pyplot as plt
+import numpy as np
 
+
+substrate = "GaN"
 variante, Si_bajada = "V0", 1e18
+xtop = 0.3
+
+Materials = [ "GaN", "GaN", "AlGaN",  "AlGaN",  "GaN" ]
+thick     = [ 700,   800,   300,       400,     1000  ]
+N         = [ 1,     1,     20,        20,      1     ]
+points    = [ 1,     1,     10,        10,      1     ]
+x_ini     = [ 0,     0,     0.0,       0.25,    0     ]
+x_fin     = [ 0,     0,     0.25,      0.0,     0     ]
+Si        = [ 5e18,  5e18,  Si_bajada, 0,       1e16  ]
+compo     = [ (0,0), (0,0), (0,xtop), (xtop,0), (0,0)     ]
 
 
-Materials = [ "GaN", "GaN", "AlGaN", "AlGaN", "GaN" ]
-thick     = [ 700,   800,   300,     400,     1000  ]
-points    = [ 1,     1,     10,      10,      1     ]
-x_ini     = [ 0,     0,     0.0,     0.25,    0     ]
-x_fin     = [ 0,     0,     0.25,    0.0,     0     ]
-Si        = [ 5e18,  5e18,  Si_bajada, 0,     1e16  ]
-
-
-if variante == "V0":
-    for lista in (Materials, thick, points, x_ini, x_fin, Si): del lista[2]
-
+structure   = []
 composition = []
-thickness = []
-structure = []
+thickness   = []
 Nd = []
 
-for j, mat in enumerate(Materials):
-    for i in range( points[j] ):
-        structure.append(mat)
-        composition.append( x_ini[j] + (x_fin[j] - x_ini[j])*(i + 0.5)/points[j] )
-        thickness.append( thick[j]/points[j] )
-        Nd.append( Si[j] )
+for mat, n, comp, t, si in zip(Materials, N, compo, thick, Si):
+    structure   += [mat]*n
+    composition += [comp[0] + (comp[1] - comp[0])*(i + 0.5)/n for i in range(n)]
+    thickness   += [t/n]*n
+    Nd          += [si]*n
+
+
+
 mesh = [[int((sum(thick) - 1000)/2), 2], [200, 5]]
 x, Ec, n, n2d = sp.calculator_Schordinger( structure, "GaN", composition, thickness, mesh, Nd = Nd, Phi_B = 0.0, T = 300,
                                      archivo=f"S2_{variante}_{Si_bajada:.0e}.png", xmax = sum(thick),
