@@ -11,9 +11,22 @@ print(f"d de {d1:.0f} a {d2:.0f} nm")
 
 # ---- diseno del pixel (x normalizada 0 -> 1 a lo largo del pixel) ----
 x  = np.linspace(0, 1, 400)
-d  = d1 + (d2 - d1)*x                   # nm, diametro de las columnas
-lx = np.interp(d, dat["d"], dat["lam"]) # nm, color de cada columna
+# 1) distancia perceptual a lo largo del barrido de color (u'v' ~ uniforme para el ojo)
+def uv_de(l0, G=45):
+    S = np.exp(-0.5*((lams - l0)/(G/2.355))**2)
+    xy = colour.XYZ_to_xy(colour.sd_to_XYZ(colour.SpectralDistribution(dict(zip(lams, S)))))
+    return colour.xy_to_Luv_uv(xy)
 
+lams = np.arange(380, 781)
+lam_grid = np.linspace(460, 630, 120)          # azul -> rojo
+UV = np.array([uv_de(l) for l in lam_grid])
+s  = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(UV, axis=0), axis=1))])
+
+# 2) color objetivo: pasos iguales para el ojo a lo largo de x
+lx = np.interp(x*s[-1], s, lam_grid)
+
+# 3) de color a diametro con tu curva de S1
+d  = np.interp(lx, dat["lam"], dat["d"])
 # ---- S3: V_th(t) = c - K t^2 (ajuste de tu curva, t = 10-35 nm) ----
 c, K = 0.25, 2.95e-3                    # V, V/nm^2
 t1, t2 = 15, 35                         # nm, rebaje en los extremos
