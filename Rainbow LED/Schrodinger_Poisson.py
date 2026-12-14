@@ -43,7 +43,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
         elif layer in par.TERNARIOS:
             # Interpolación lineal para obtener las propiedades del material ternario
             mat1, mat2 = par.TERNARIOS[layer]
-            Band_Edge_Potential..append( par.varshni( layer, T=T, x=x ) )
+            Band_Edge_Potential.append( par.varshni( layer, T=T, x=x ) )
             mass_e.append(  par.vegard(x, layer, 'me') )
             dielec.append(  par.vegard(x, layer, 'eps_r') )
             strain.append( (  par.substrate[substrate]['a'] -     par.vegard(x, layer, 'a') ) / par.vegard(x, layer, 'a')) 
