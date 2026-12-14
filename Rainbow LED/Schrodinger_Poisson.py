@@ -14,6 +14,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
     
     Band_Edge_Potential = []
     mass_e = []
+    mass_h = []
     dielec = []
     C13 = []
     C33 = []
@@ -29,8 +30,9 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
             mass_e.append( par.BINARIOS[layer]['me'] )
             dielec.append( par.BINARIOS[layer]['eps_r'] )
             strain.append( (  par.substrate[substrate]['a'] -     par.BINARIOS[layer]['a'] ) / par.BINARIOS[layer]['a'] )
-
+            
             if layer in par.Nitruros:
+                mass_h.append( par.BINARIOS[layer]['mhh'] )
                 C13.append( par.BINARIOS[layer]['C13'] )
                 C33.append( par.BINARIOS[layer]['C33'] )
                 Psp.append( par.BINARIOS[layer]['Psp'] )
@@ -47,6 +49,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
             strain.append( (  par.substrate[substrate]['a'] -     par.vegard(x, layer, 'a') ) / par.vegard(x, layer, 'a')) 
 
             if layer in par.Nitruros:
+                mass_h.append( par.vegard(x, layer, 'mhh') ) 
                 C13.append(  par.vegard(x, layer, 'C13') )
                 C33.append(  par.vegard(x, layer, 'C33') )
                 Psp.append(  par.vegard(x, layer, 'Psp') )
@@ -82,6 +85,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
         L[i] = (0.5*( diff[i-1] + diff[i]  ))
 
     mass_e_grid =                   grider.grid_propertie( mass_e,          "step"  )
+    mass_h_grid = grider.grid_propertie( mass_h, "step" )
     dielec_grid =                   grider.grid_propertie( dielec,          "step"  )
     Band_Edge_Potential_grid =      grider.grid_propertie( Band_Edge_Potential,       "step"  )
     strain_grid =                    grider.grid_propertie( strain,         "step"  )
@@ -154,7 +158,12 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
 
 
     ns = np.sum(n3d*np.gradient(x))*1e-10/1e4
-    return x, V_total, n3d, ns, values[1]
+    Ev = V_total - Eg_grid
+    values_h, _ = mfd.finite_differences_mod( -Ev, mass_h_grid, diff, L )
+    E_PL = values[0] + values_h[0]          # E_e1 - E_h1 (absolutas)
+    
+    return x, V_total, n3d, ns, E_PL
+
 
 
 def polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, Psp_grid):
