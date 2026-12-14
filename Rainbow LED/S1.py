@@ -43,7 +43,7 @@ for d in diamter:
 
 
     mesh = [[int((sum(thickness) - 1000)/2), 2], [200, 5]]
-    _, _, _, _ , energy = ps.calculator_Schordinger( Structure, "GaN", composition, thickness, mesh, Poisson = True, Nd = Nd, Phi_B = 0.0, T = 300,
+    _, _, _, _ , energy = ps.calculator_Schordinger( Structure, "GaN", composition, thickness, mesh, Poisson = True, Nd = Nd, Phi_B = 0.0, T = 300, f_pol = 0.55,
                                      archivo=f"S1.png", xmax = sum(thickness),
                                      z0 = thickness[0] + thickness[1]/2, z1 = sum(thickness[:-1]) + 200, zoom_E = (-0.3, 1.4))
 

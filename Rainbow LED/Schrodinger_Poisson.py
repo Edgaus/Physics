@@ -10,7 +10,9 @@ from scipy.linalg import solve_banded
 from scipy.special import expit
 
 
-def calculator_Schordinger(structure, substrate, composition, thickness, mesh_array, Schordinger = True, Poisson = True, Nd = [0], Phi_B = 0.0, T = 300, archivo=None,  **kw_plot):
+def calculator_Schordinger(structure, substrate, composition, thickness, mesh_array, Schordinger = True, 
+                           Poisson = True, Nd = [0], Phi_B = 0.0, T = 300, f_pol = 1.0, archivo=None,  **kw_plot):
+
     
     Band_Edge_Potential = []
     mass_e = []
@@ -104,7 +106,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
         polar = polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, Psp_grid)
         Pm = 0.5*(polar[1:] + polar[:-1])                     # P en los puntos medios
         rho_polar = np.zeros_like(x)
-        rho_polar[1:-1] = (Pm[1:] - Pm[:-1])/(L[1:-1]*1E-10)   # volumen finito: conserva la carga
+        rho_polar[1:-1] = f_pol*(Pm[1:] - Pm[:-1])/(L[1:-1]*1E-10)
 
 
     if Poisson:
