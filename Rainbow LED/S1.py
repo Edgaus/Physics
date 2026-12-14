@@ -34,7 +34,7 @@ for d in diamter:
     xIn = x_model(d, r, lam_Ga, lam_In)
 
 
-    Structure =   [ 'GaN', '  InGaN', 'GaN'  ]
+    Structure =   [ 'GaN', 'InGaN', 'GaN'  ]
     thickness =   [ 2000, 30, 2000  ]
     composition = [ 0, xIn, 0 ]
     points      = [ 1,   5,  1     ]
@@ -47,6 +47,9 @@ for d in diamter:
                                      archivo=f"S1.png", xmax = sum(thickness),
                                      z0 = thickness[0] + thickness[1]/2, z1 = sum(thickness[:-1]) + 200, zoom_E = (-0.3, 1.4))
 
-    energy.append( energy[0])
+    energy.append( energy[0]  )
 
-plt.plot(  diamter, energy  )
+lam_d = [1239.84/E for E in energy_d]
+plt.plot(diamter, lam_d, "o-")
+plt.xlabel("d (nm)"); plt.ylabel(r"$\lambda$ (nm)")
+plt.show()

@@ -154,7 +154,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
 
 
     ns = np.sum(n3d*np.gradient(x))*1e-10/1e4
-    return x, V_total, n3d, ns, values
+    return x, V_total, n3d, ns, values[1]
 
 
 def polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, Psp_grid):
