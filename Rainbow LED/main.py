@@ -5,7 +5,7 @@ import numpy as np
 
 substrate = "GaN"
 variante, Si_bajada = "V0", 1e18
-xtop = 0.3
+xtop = 0.25
 
 Materials = [ "GaN", "GaN", "AlGaN",  "AlGaN",  "GaN" ]
 thick     = [ 700,   800,   300,       400,     1000  ]
@@ -21,6 +21,9 @@ structure   = []
 composition = []
 thickness   = []
 Nd = []
+
+if variante == "V0":
+    for lista in (Materials, thick, N, Si, compo): del lista[2]
 
 for mat, n, comp, t, si in zip(Materials, N, compo, thick, Si):
     structure   += [mat]*n
