@@ -165,3 +165,13 @@ def campo_polarizacion(material, x=1.0, a_real=None, polariti="Ga", P_ref=0.0):
     P_tot = sign * (props["Psp"] + P_pz)
 
     return -(P_tot - P_ref) / (eps0 * props["eps_r"])
+
+
+def varshni(material, T, x=1.0):
+    if material in BINARIOS:
+        b = BINARIOS[material]
+        return b['Eg0'] - b.get('alpha', 0)*T**2/(T + b.get('beta', 1))
+    if material in TERNARIOS:
+        A, B = TERNARIOS[material]
+        bow = BOWING_EG.get((A, B), 0.0)
+        return x*varshni(A, T) + (1 - x)*varshni(B, T) - bow*x*(1 - x)

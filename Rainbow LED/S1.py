@@ -27,7 +27,7 @@ r, lam_Ga, lam_In = fit.x
 print(r, lam_Ga, lam_In, "rms =", np.sqrt(np.mean(fit.fun**2)))
 
 
-diamter = list( range( 100,401, 20  )  )
+diamter = list( range(100, 301, 20)  )
 energy_d = []
 
 for d in diamter:
@@ -43,7 +43,7 @@ for d in diamter:
 
 
     mesh = [[int((sum(thickness) - 1000)/2), 2], [200, 5]]
-    _, _, _, _ , energy = ps.calculator_Schordinger( Structure, "GaN", composition, thickness, mesh, Poisson = False, Nd = Nd, Phi_B = 0.0, T = 300,
+    _, _, _, _ , energy = ps.calculator_Schordinger( Structure, "GaN", composition, thickness, mesh, Poisson = True, Nd = Nd, Phi_B = 0.0, T = 300,
                                      archivo=f"S1.png", xmax = sum(thickness),
                                      z0 = thickness[0] + thickness[1]/2, z1 = sum(thickness[:-1]) + 200, zoom_E = (-0.3, 1.4))
 
