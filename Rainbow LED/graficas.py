@@ -89,5 +89,5 @@ def plot_resultados(x, V_total, values, funct, n3d, Nd_grid, thickness, nombres,
 
     for ax in (ax1, ax2):
         ax.grid(axis='y', color='#e6e6e6', lw=0.6)
-    if archivo: fig.savefig(archivo, dpi=200, bbox_inches='tight')
+    
     plt.close(fig)
