@@ -98,7 +98,9 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
 
    
         polar = polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, Psp_grid)
-        rho_polar = np.gradient(polar, x*1E-10)
+        Pm = 0.5*(polar[1:] + polar[:-1])                     # P en los puntos medios
+        rho_polar = np.zeros_like(x)
+        rho_polar[1:-1] = (Pm[1:] - Pm[:-1])/(L[1:-1]*1E-10)   # volumen finito: conserva la carga
 
 
     if Poisson:
@@ -150,7 +152,9 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
     V_total = Band_Edge_Potential_grid - inf_sheet_grid
     graficas.plot_resultados(x, V_total, values, funct, n3d, Nd_grid, thickness, structure, archivo=archivo, Eg_grid=Eg_grid, **kw_plot)
 
-    return x, V_total, n3d
+
+    ns = np.sum(n3d*np.gradient(x))*1e-10/1e4
+    return x, V_total, n3d, ns
 
 
 def polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, Psp_grid):
