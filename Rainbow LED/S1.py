@@ -53,3 +53,4 @@ lam_d = [1239.84/E for E in energy_d]
 plt.plot(diamter, lam_d, "o-")
 plt.xlabel("d (nm)"); plt.ylabel(r"$\lambda$ (nm)")
 plt.show()
+np.savez("S1_lambda_d.npz", d=np.array(diamter), lam=np.array(lam_d))
