@@ -17,7 +17,11 @@ Si        = [ 5e18,  5e18,  Si_bajada, 0,     1e16  ]
 if variante == "V0":
     for lista in (Materials, thick, points, x_ini, x_fin, Si): del lista[2]
 
-composition = []; thickness = []; structure = []; Nd = []
+composition = []
+thickness = []
+structure = []
+Nd = []
+
 for j, mat in enumerate(Materials):
     for i in range( points[j] ):
         structure.append(mat)
