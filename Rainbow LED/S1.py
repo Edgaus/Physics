@@ -27,7 +27,7 @@ r, lam_Ga, lam_In = fit.x
 print(r, lam_Ga, lam_In, "rms =", np.sqrt(np.mean(fit.fun**2)))
 
 
-diamter = list( range(100, 301, 20)  )
+diamter = list( range(60, 301, 20) )
 energy_d = []
 
 for d in diamter:

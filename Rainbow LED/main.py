@@ -34,7 +34,7 @@ for mat, n, comp, t, si in zip(Materials, N, compo, thick, Si):
 
 
 mesh = [[int((sum(thick) - 1000)/2), 2], [200, 5]]
-x, Ec, n, n2d = sp.calculator_Schordinger( structure, "GaN", composition, thickness, mesh, Nd = Nd, Phi_B = 0.0, T = 300,
+x, Ec, n, n2d, _ = sp.calculator_Schordinger( structure, "GaN", composition, thickness, mesh, Nd = Nd, Phi_B = 0.0, T = 300,
                                      archivo=f"S2_{variante}_{Si_bajada:.0e}.png", xmax = sum(thick),
                                      z0 = thick[0] + thick[1]/2, z1 = sum(thick[:-1]) + 200, zoom_E = (-0.3, 1.4))
 
