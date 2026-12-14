@@ -35,7 +35,7 @@ for d in diamter:
 
 
     Structure =   [ 'GaN', 'InGaN', 'GaN'  ]
-    thickness =   [ 2000, 30, 2000  ]
+    thickness = [2000, 30, 2000 ]
     composition = [ 0, xIn, 0 ]
     points      = [ 1,   5,  1     ]
     Nd = [0,0,0]
