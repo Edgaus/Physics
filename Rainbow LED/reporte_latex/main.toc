@@ -25,7 +25,7 @@
 \contentsline {subsection}{\numberline {9.3}Qué podría fallar}{8}{subsection.9.3}%
 \contentsline {subsection}{\numberline {9.4}Límites}{8}{subsection.9.4}%
 \contentsline {subsection}{\numberline {9.5}Hoja de ruta: del LED al láser}{8}{subsection.9.5}%
-\contentsline {section}{\numberline {10}Aplicaciones}{9}{section.10}%
+\contentsline {section}{\numberline {10}Aplicaciones}{8}{section.10}%
 \contentsline {paragraph}{Seguridad ocular.}{9}{section*.13}%
 \contentsline {section}{\numberline {11}Perspectivas}{9}{section.11}%
 \contentsline {section}{\numberline {12}Conclusiones}{9}{section.12}%
