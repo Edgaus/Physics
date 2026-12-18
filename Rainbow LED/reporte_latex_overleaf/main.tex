@@ -1,0 +1,459 @@
+% =====================================================================
+%  LED arcoíris — reporte final (versión LaTeX)
+%  Texto: Reporte_final_revisado.docx (Edgar Agustín Contreras)
+%  Compilar: pdflatex -> bibtex -> pdflatex -> pdflatex
+%  (en Overleaf basta con subir el zip; usa pdfLaTeX)
+%  Archivos: main.tex, referencias.bib, unsrtnat-es.bst, figuras/
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Idioma y codificación ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-tabla,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+
+% ---------- Página ----------
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% ---------- Matemáticas y unidades ----------
+\usepackage{amsmath,amssymb}
+\usepackage[separate-uncertainty=true]{siunitx}
+\sisetup{output-decimal-marker={.}, per-mode=symbol, range-phrase=--, range-units=single}
+
+% ---------- Figuras y tablas ----------
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{float}
+\usepackage{xcolor}
+
+% ---------- Química / materiales ----------
+\usepackage[version=4]{mhchem}
+
+% ---------- Referencias y enlaces ----------
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{doi}
+\newcommand{\urlprefix}{Disponible en: }
+
+% ---------- Atajos ----------
+\newcommand{\Vth}{\ensuremath{V_{\mathrm{th}}}}
+\newcommand{\VG}{\ensuremath{V_G}}
+\newcommand{\ns}{\ensuremath{n_s}}
+\newcommand{\xIn}{\ensuremath{x_{\mathrm{In}}}}
+\newcommand{\xAl}{\ensuremath{x_{\mathrm{Al}}}}
+\newcommand{\Lw}{\ensuremath{L_w}}
+\newcommand{\fpol}{\ensuremath{f_{\mathrm{pol}}}}
+\newcommand{\EPL}{\ensuremath{E_{\mathrm{PL}}}}
+\newcommand{\cita}{\textcolor{red}{[cita]}}   % marca de cita pendiente
+
+% ---------- Título ----------
+\title{LED arcoíris: selector de color por canal de AlGaN graduado\\ a nanocolumnas de InGaN}
+\author{Edgar Agustín Contreras\\[2pt]
+        \small Curso de Nanoestructuras, Cinvestav}
+\date{}
+
+% =====================================================================
+\begin{document}
+\maketitle
+
+
+
+% =====================================================================
+\section{Introducción}
+\label{sec:intro}
+
+En las últimas décadas, el desarrollo de diodos emisores de luz (LED) eficientes en el visible ha transformado la iluminación y las pantallas de celulares, monitores y televisores, al ofrecer dispositivos más brillantes, accesibles y con un control preciso del color~\cite{Huang2020}. Estos avances se deben tanto a nuevas técnicas de fabricación, desde los contactos hasta la región activa, como a los materiales empleados.
+
+Los nitruros del grupo III (AlN, GaN, InN y sus aleaciones) han sido clave en este desarrollo~\cite{Nakamura1994}. Su brecha prohibida es directa, lo que favorece la recombinación radiativa, y abarca de $\sim\SI{0.7}{eV}$ (InN) a $\sim\SI{6.2}{eV}$ (AlN), de modo que, al variar la composición, la emisión puede cubrir todo el visible~\cite{Vurgaftman2003}. Además, su estructura wurtzita genera campos eléctricos internos por polarización espontánea y piezoeléctrica~\cite{Ambacher2000}, que influyen en la emisión de los pozos cuánticos y permiten formar canales de electrones sin dopaje.
+
+Las nuevas aplicaciones, como los micro-LED para realidad virtual y aumentada~\cite{Xiong2021}, exigen llevar estos materiales más lejos, pero persisten retos. Emitir en verde requiere altas concentraciones de In en InGaN, lo que reduce la eficiencia (el llamado \emph{green gap})~\cite{AufderMaur2016}. Además, cada píxel emite un solo color, por lo que una pantalla necesita tres subpíxeles por punto, y en InGaN el color se corre al variar la corriente, de modo que brillo y color no pueden controlarse por separado~\cite{Li2024,DellaSala1999}.
+
+Se propone desarrollar un micro-LED de un solo píxel cuyo color se barre de forma continua mediante una compuerta, a corriente fija.
+
+% =====================================================================
+\section{Antecedentes}
+\label{sec:antecedentes}
+
+Para el desarrollo de píxeles que puedan emitir en las diferentes regiones del espectro visible mediante la aleación InGaN, se ha explorado el crecimiento de zonas de confinamiento cuántico, como los pozos cuánticos. Sin embargo, en una película plana todos los pozos crecen con la misma composición, por lo que para obtener otro color se requiere otro crecimiento, lo que dificulta tener varios colores en una misma oblea. Entre las opciones exploradas está la fabricación de nanocolumnas, que además emiten con alta eficiencia. Kishino et~al.\ encontraron que, mediante el depósito de una capa delgada de Ti sobre GaN y litografía por haz de electrones, se pueden abrir agujeros con un diámetro controlado, en un proceso reproducible, y sobre ellos crecer por MBE nanocolumnas de GaN con una distribución controlada de diámetros en una misma oblea~\cite{Kishino2009}. Usando esta técnica, Sekiguchi et~al.\ investigaron el efecto del diámetro de las nanocolumnas, encontrando que este modifica la concentración de In incorporado, debido a la difusión de los átomos de In y Ga por las paredes de las columnas, de modo que el control del diámetro lleva a un control de la emisión. En su caso, la emisión fue de 479 a \SI{632}{nm} para diámetros de 137 a \SI{270}{nm}~\cite{Sekiguchi2010}. Así, se obtiene una plataforma de InGaN cuya emisión permite barrer el espectro visible mediante el diámetro.
+
+Por otro lado, se ha investigado el control de la zona de recombinación mediante una compuerta. Zaumseil et~al.\ mostraron, en transistores emisores de luz orgánicos, que el voltaje de compuerta mueve la zona de recombinación dentro del canal~\cite{Zaumseil2006}. Pu et~al.\ llevaron esta idea a una monocapa de dicalcogenuro (aleación de \ce{WS2} y \ce{WSe2}) con composición graduada, donde al mover la zona de recombinación con un electrolito el color cambia de forma continua de $\sim 590$ a \SI{730}{nm}~\cite{Pu2022}. En nitruros, Plessey patentó un LED que selecciona entre regiones de distinto color, aunque de manera discreta y no continua~\cite{Plessey2025}, y Lu et~al.\ lograron correr \SI{11}{nm} la emisión de un micro-LED de InGaN con un electrodo de efecto de campo a corriente fija~\cite{Lu2026}. También se ha cambiado el color de un LED con varios pozos variando la corriente, pero en ese caso el color y el brillo no se pueden controlar por separado~\cite{ElGhoroury2016}.
+
+Ahora, para el control de un canal graduado, Jena et~al.\ mostraron que, en una capa de AlGaN con composición graduada, el cambio gradual de la polarización que poseen los nitruros en fase hexagonal a lo largo de la dirección [0001] deja una carga fija en el volumen que atrae una distribución tridimensional de electrones sin dopaje intencional, conocida en inglés como \emph{polarization doping}~\cite{Jena2002}. Rajan et~al.\ aprovecharon dicho principio para producir transistores de canal graduado (PolFET)~\cite{Rajan2004}.
+
+Hasta donde sabemos, no se ha reportado en nitruros un dispositivo que combine estos elementos: una compuerta sobre un canal de polarización graduado que selecciona la región de inyección en un arreglo de nanocolumnas de InGaN con diámetro graduado, lo que permite barrer el color de forma continua en un solo píxel y a corriente fija. Esto constituye una oportunidad para desarrollar esta tecnología en México con la infraestructura de MBE disponible.
+
+% =====================================================================
+\section{Objetivos}
+\label{sec:objetivos}
+
+\noindent\textbf{Objetivo general:}
+Crecer por MBE y caracterizar un micro-LED de InGaN de un solo píxel cuyo color se barra de forma continua con un voltaje de compuerta a corriente fija, con un diseño previo basado en simulación.
+
+\medskip
+\noindent\textbf{Objetivos específicos:}
+\begin{enumerate}
+  \item Crecer el canal de polarización de AlGaN graduado con la bajada dopada y verificar que no haya barrera de inyección (diseño: S2).
+  \item Fabricar el rebaje escalonado bajo la compuerta y medir \Vth{} contra el grosor (diseño: S3).
+  \item Crecer por SAG nanocolumnas de InGaN con diámetro graduado y medir $\lambda$ contra $d$ (diseño: S1).
+  \item Medir la electroluminiscencia contra \VG{} y obtener el corrimiento del espectro con el voltaje de compuerta (predicción: S4).
+  \item Medir el corrimiento del color con la corriente y comparar el control por corriente con el control por PWM (predicción: S5).
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{fig1a_corte.png}\\[4pt]
+  \includegraphics[width=0.95\linewidth]{fig1b_vista.png}
+  \caption{Geometría del píxel (esquemas, no a escala). Arriba: corte a lo largo de $\xi$; solo la franja activa recibe electrones del canal y emite. Abajo: vista superior con la fuente S y las compuertas G$_A$ y G$_B$ paralelas al píxel; el diámetro de las nanocolumnas crece de \SI{77}{nm} (azul) a \SI{270}{nm} (naranja) con periodo fijo $a = \SI{400}{nm}$, y la franja activa se desliza con \VG.}
+  \label{fig:geometria}
+\end{figure}
+
+% =====================================================================
+\section{Metodología}
+\label{sec:metodologia}
+
+\subsection{Crecimiento}
+\label{sec:crecimiento}
+
+Las muestras se crecerán mediante epitaxia de haces moleculares (MBE). Esta técnica tiene el control suficiente para crecer estructuras de manera epitaxial, es decir, un crecimiento monocristalino en el que la estructura cristalina reproduce la de la superficie del sustrato, que también es un cristal. Los elementos del grupo III (Al, Ga, In) se evaporan desde celdas de efusión tipo Knudsen, en las que un crisol se calienta para producir un haz de material de forma controlada. Por otro lado, el nitrógeno en la naturaleza es un gas estable (\ce{N2}), por lo que se usará una fuente de plasma de radiofrecuencia. Esta fuente produce especies reactivas, como N atómico y \ce{N2^*}, y reduce los iones \ce{N2+}, que se ha reportado que dañan el crecimiento~\cite{Clinton2019}. Además, como el MBE trabaja en ultra alto vacío, permite usar técnicas de caracterización \emph{in situ} como RHEED, con la que se sigue en tiempo real la reconstrucción de la superficie, la rugosidad y la razón de crecimiento. En la Figura~\ref{fig:mbe} se muestra un esquema del equipo.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\linewidth]{fig2_mbe.png}
+  \caption{Esquema del sistema de MBE: celdas de efusión de los elementos del grupo III y de dopantes, fuente de plasma de radiofrecuencia para el nitrógeno y RHEED con pantalla de fósforo.}
+  \label{fig:mbe}
+\end{figure}
+
+En el caso particular de los crecimientos de nitruros, en la literatura se ha reportado que en general los dos parámetros más importantes son la temperatura del sustrato y la proporción de metal (Al, Ga, In) respecto al nitrógeno~\cite{Heying2000}. Para un crecimiento plano las mejores condiciones son ligeramente ricas en metal. Particularmente en el trabajo de Sekiguchi, se utilizó una temperatura de crecimiento de aproximadamente \SI{650}{\celsius} para el InGaN de las nanocolumnas, y la fracción de In de cada columna quedó fijada por su diámetro, es decir, por el tamaño de los agujeros grabados en la máscara~\cite{Sekiguchi2010}. En nuestro caso, la razón In/(In+Ga) en el haz se ajustará para obtener $\xIn \approx 0.19$--$0.36$ a lo largo del píxel. Por otro lado, Jena et~al.\ no reportan las condiciones de crecimiento del AlGaN graduado y Rajan et~al.\ lo crecieron por MOCVD; sin embargo, en la literatura encontramos que para MBE el AlGaN se crece en el rango de \SI{750}{\celsius}~\cita. Para los sustratos estamos asumiendo GaN hexagonal (0001) semiaislante, para que el único camino de corriente sea el canal, aunque también entre las posibles opciones contamos con zafiro y silicio.
+
+\subsection{Litografía}
+\label{sec:litografia}
+
+Para definir la posición y el diámetro de cada nanocolumna se usará una máscara delgada de Ti, siguiendo el método de Kishino et~al.~\cite{Kishino2009}. Después del primer crecimiento (capas 1--5), sobre la semilla de n-GaN se depositará una capa de Ti de 5--\SI{10}{nm} por evaporación con haz de electrones. Encima se colocará una resina positiva para haz de electrones (por ejemplo PMMA) y, mediante litografía por haz de electrones (EBL), se escribirá un arreglo de agujeros en red triangular con periodo fijo $a = \SI{400}{nm}$. El diámetro de los agujeros cambiará a lo largo del píxel, de 77 a \SI{269}{nm} (los menores a \SI{136}{nm} son una extrapolación del modelo), según el diseño que se obtuvo del modelo S1. Como los agujeros son de distinto tamaño, la dosis se ajustará con corrección de proximidad para que el diámetro final coincida con el diseño. Tras revelar la resina, el patrón se transferirá al Ti por grabado seco y se retirará la resina. Antes de regresar al MBE, la muestra se limpiará y el diámetro de los agujeros se medirá por SEM, para comparar con el diseño. Ya en el MBE, el Ti se nitrida y las nanocolumnas crecen solo en las aberturas, de modo que el diámetro de cada agujero fija el diámetro de la columna y, con ello, su color.
+
+\subsection{Estructura}
+\label{sec:estructura}
+
+Con base en lo anterior, la estructura propuesta se muestra en la Figura~\ref{fig:pila}, y la Tabla~\ref{tab:capas} resume la función y el dopaje de cada capa. La zona activa son los pozos de InGaN de \SI{3}{nm} (capa 8). Como el diámetro de las nanocolumnas ($>\SI{75}{nm}$) es mucho mayor que el espesor del pozo, los portadores quedan confinados solo en la dirección $z$ y cada pozo se comporta como un pozo cuántico plano. Con un flujo de metales constante, columnas iguales darían una emisión uniforme. Sin embargo, como reportaron Sekiguchi et~al., al crecer sobre una máscara de Ti con agujeros en red triangular (capa 6) cada columna toma el diámetro de su agujero, y la incorporación de In depende de ese diámetro por la difusión de In y Ga en las paredes y el ángulo con que llega el haz~\cite{Sekiguchi2010}. Así, cada pozo emite en una longitud de onda distinta y se obtiene una variación de color a lo largo del píxel.
+
+Para ``activar'' solo una parte de los pozos se usa el canal de polarización (capa 3). El voltaje de umbral \Vth, a partir del cual el canal conduce y entrega electrones a las columnas, depende del espesor de AlGaN que queda bajo la compuerta. Nuestras simulaciones (S3) muestran que \Vth{} varía con $t^2$, de modo que un rebaje graduado a lo largo del píxel hace que cada voltaje de compuerta active una franja distinta de columnas.
+
+Ahora, para que los electrones del canal lleguen a las nanocolumnas se necesitan dos capas intermedias. Si el GaN creciera directamente sobre el AlGaN, el cambio abrupto de polarización en la interfaz dejaría una carga negativa de $\approx\SI{1.1e13}{cm^{-2}}$, que forma una barrera de \SI{1.25}{eV} entre el canal y las columnas e impide el paso de corriente (S2). Para evitarlo, después del canal se crece una bajada de AlGaN de \SI{30}{nm} en la que la fracción de Al regresa de 0.25 a 0 (capa 4). Así, la carga negativa ya no queda en una lámina sino repartida en el volumen, y se compensa dopando con Si a \SI{6e18}{cm^{-3}}, lo que reduce la barrera a \SI{0.04}{eV}. Encima se crece una capa de n-GaN:Si (capa 5), que cumple tres funciones: es la superficie sobre la que se deposita la máscara de Ti y crecen las nanocolumnas, como en los trabajos de Kishino y Sekiguchi~\cite{Kishino2009,Sekiguchi2010}; es el lado n de todas las columnas; y bajo la fuente sirve como contacto óhmico. Por último, debajo de las compuertas se retiran las capas 4 y 5, ya que su alta concentración de electrones no puede ser vaciada por la compuerta y el canal perdería el control.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{fig3_pila.png}
+  \caption{Pila epitaxial (esquema, no a escala). Las capas 1--5 son planas y comunes a todo el píxel; la máscara de Ti (capa 6) fija el diámetro $d(\xi)$ de cada nanocolumna. La línea roja punteada marca el canal de electrones; las cruces, el Si de la bajada (capa 4).}
+  \label{fig:pila}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Capas, función y dopaje. Espesores orientativos salvo los que fijan las simulaciones (capas 3, 4 y 8).}
+  \label{tab:capas}
+  \small
+  \begin{tabularx}{\linewidth}{@{}c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X l@{}}
+    \toprule
+    \# & Capa y dopaje & Función & Espesor \\
+    \midrule
+    1  & Sustrato GaN (0001) & Baja densidad de defectos & --- \\
+    2  & GaN no dopado & Aislante: el único camino es el canal & $\sim$\SI{1}{\micro m} \\
+    3  & Canal AlGaN graduado $\xAl = 0 \rightarrow 0.25$, sin dopar & Electrones por polarización; su rebaje fija \Vth{} (S3) & \SI{40}{nm} \\
+    4  & Bajada AlGaN $\xAl = 0.25 \rightarrow 0$, Si \SI{6e18}{cm^{-3}} & Anula la carga de polarización negativa; sin ella hay \SI{1.25}{eV} de barrera (S2) & \SI{30}{nm} \\
+    5  & n-GaN:Si (\SI{5e18}{cm^{-3}}) & Semilla de las nanocolumnas, unida al canal & 50--\SI{100}{nm} \\
+    6  & Máscara de Ti & Fija $d(\xi)$; periodo $a = \SI{400}{nm}$ fijo & 5--\SI{10}{nm} \\
+    7  & Nanocolumna n-GaN:Si & Crece sólo en las aberturas & 300--\SI{500}{nm} \\
+    8  & Pozo InGaN/GaN sin dopar, $\xIn(d)$ & Zona activa (S1) & $\Lw = \SI{3}{nm}$ \\
+    9  & p-AlGaN:Mg ($\sim 10^{19}$) + p-GaN:Mg + p$^{++}$ & Bloqueo de electrones y lado p & 100--\SI{200}{nm} \\
+    10 & Relleno dieléctrico + ITO & Planariza y une los extremos p & 100--\SI{200}{nm} \\
+    11 & Pad metálico & Contacto, fuera del área de emisión & --- \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Resultados esperados}
+\label{sec:resultados}
+
+\subsection{Modelo y método numérico Schrödinger--Poisson autoconsistente}
+\label{sec:modelo}
+
+A continuación, para obtener los valores esperados se realizó un código propio en Python que resuelve de forma autoconsistente las ecuaciones de Schrödinger y Poisson en una malla no uniforme~\cite{Tan1990}. Algorítmicamente, consiste en resolver el perfil de bandas de la heterounión: partimos de un potencial inicial para las capas que forman la heteroestructura presentada, junto con sus condiciones de frontera, y resolvemos la ecuación de Schrödinger~\eqref{eq:schrodinger}, con la condición de masa efectiva variable de BenDaniel y Duke~\cite{BenDaniel1966}, para obtener los estados y la densidad de electrones~\eqref{eq:densidad}. Además, consideramos la carga de polarización de los nitruros, $\rho_{pol}$, que se obtiene de la polarización espontánea y piezoeléctrica de cada capa (ecuación~\eqref{eq:polarizacion})~\cite{Bernardini1997,Ambacher2002} y entra en la ecuación de Poisson~\eqref{eq:poisson}; con esto resolvemos la ecuación de Poisson y encontramos el nuevo potencial $V + \Delta V$. Luego comparamos la fracción de cambio y, si no cumple cierto criterio, repetimos el proceso hasta la convergencia, mezclando el potencial nuevo con el anterior (amortiguamiento de 0.3). Los parámetros de material, tomados de la literatura, se muestran en la Tabla~\ref{tab:parametros}.
+%
+\begin{equation}
+  -\frac{\hbar^{2}}{2}\frac{d}{dz}\left[\frac{1}{m^{*}(z)}\frac{d\psi_{i}}{dz}\right] + V(z)\,\psi_{i} = E_{i}\,\psi_{i},
+  \qquad V(z) = \Delta E_{C}(z) - q\phi(z)
+  \label{eq:schrodinger}
+\end{equation}
+\begin{equation}
+  \frac{d}{dz}\left[\varepsilon(z)\frac{d\phi}{dz}\right] = -\left[q\left(N_{D}^{+}(z) - n(z)\right) + \rho_{pol}(z)\right]
+  \label{eq:poisson}
+\end{equation}
+\begin{equation}
+  n(z) = \frac{m^{*}k_{B}T}{\pi\hbar^{2}}\sum_{i}\left|\psi_{i}(z)\right|^{2}\ln\left[1 + \exp\left(\frac{E_{F} - E_{i}}{k_{B}T}\right)\right],
+  \qquad n_{s} = \int n(z)\,dz
+  \label{eq:densidad}
+\end{equation}
+\begin{equation}
+  P_{z} = P_{sp}(x) + 2\,\frac{a_{\mathrm{GaN}} - a(x)}{a(x)}\left(e_{31} - e_{33}\frac{C_{13}}{C_{33}}\right),
+  \qquad \rho_{pol} = -\frac{dP_{z}}{dz}
+  \label{eq:polarizacion}
+\end{equation}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Parámetros de los binarios usados en el código~\cite{Vurgaftman2003,Bernardini1997}. $E_g$ a \SI{300}{K} con la ecuación de Varshni.}
+  \label{tab:parametros}
+  \small
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Parámetro & GaN & AlN & InN \\
+    \midrule
+    $E_g$ (eV, \SI{300}{K})           & 3.438    & 6.158    & 0.756 \\
+    $a$ (\AA)              & 3.189    & 3.112    & 3.545 \\
+    $C_{13}$, $C_{33}$ (GPa)          & 106, 398 & 108, 373 & 92, 224 \\
+    $P_{sp}$ (\si{C/m^2})             & $-0.029$ & $-0.081$ & $-0.032$ \\
+    $e_{31}$ (\si{C/m^2})             & $-0.49$  & $-0.60$  & $-0.57$ \\
+    $e_{33}$ (\si{C/m^2})             & 0.73     & 1.46     & 0.97 \\
+    $m_e^*/m_0$, $m_{hh}^*/m_0$       & 0.20, 1.0 & 0.32, 3.5 & 0.07, 1.6 \\
+    $\varepsilon_r$                   & 10.4     & 8.5      & 15.3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Para trabajar con las aleaciones ternarias utilizamos la ley de Vegard, con un parámetro de curvatura $b$ para la brecha (ecuación~\eqref{eq:bowing})~\cite{Vurgaftman2003}, y también empleamos la ecuación de Varshni~\eqref{eq:varshni}~\cite{Varshni1967} para considerar el valor de la energía prohibida en función de la temperatura.
+%
+\begin{equation}
+  E_{g}(\mathrm{A}_{x}\mathrm{Ga}_{1-x}\mathrm{N}) = x\,E_{g}^{\mathrm{AN}} + (1 - x)\,E_{g}^{\mathrm{GaN}} - b\,x(1 - x),
+  \qquad b_{\mathrm{InGaN}} = \SI{1.4}{eV},\; b_{\mathrm{AlGaN}} = \SI{0.8}{eV}
+  \label{eq:bowing}
+\end{equation}
+\begin{equation}
+  E_{g}(T) = E_{g}(0) - \frac{\alpha T^{2}}{T + \beta}
+  \label{eq:varshni}
+\end{equation}
+
+\subsection{Color contra diámetro (S1)}
+\label{sec:S1}
+
+Acorde al proceso de litografía y a la fabricación de las semillas, se espera que las nanocolumnas crezcan en un arreglo triangular, cada una con el diámetro de su agujero, como se muestra en la Figura~\ref{fig:sekiguchi}, donde presentamos la figura 1 de Sekiguchi et~al.~\cite{Sekiguchi2010}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\linewidth]{fig4_sekiguchi.png}
+  \caption{Imágenes de fotoluminiscencia (arriba) y SEM (abajo) de nanocolumnas de InGaN/GaN crecidas por SAG con máscara de Ti, para distintos diámetros $D$; al aumentar $D$ la emisión pasa del azul al rojo. Tomada de la figura 1 de Sekiguchi et~al.~\cite{Sekiguchi2010}.}
+  \label{fig:sekiguchi}
+\end{figure}
+
+En el caso particular de nuestras muestras, técnicas como SEM permiten medir el diámetro de nuestras nanocolumnas y así tener un control de las muestras. Para predecir la concentración de In de cada columna utilizamos el modelo de incorporación~\eqref{eq:incorporacion}. En él consideramos que nuestras celdas están a cierto ángulo $\alpha$ respecto a la normal del sustrato, como se puede apreciar en la Figura~\ref{fig:mbe}, que representa el esquema de un MBE. Esto hace que el haz llegue inclinado, de modo que las paredes de las columnas también reciben átomos, que difunden hacia la punta~\cite{Dubrovskii2005}, y al ir creciendo las nanocolumnas vecinas hacen sombra~\cite{Sibirev2012}, por lo que no llega la misma concentración de In a cada columna. Por lo que el modelo considera el ángulo $\alpha$, la periodicidad de las columnas ($a$) y la longitud de difusión de cada átomo en las paredes ($\Lambda_{\mathrm{In}}$ y $\Lambda_{\mathrm{Ga}}$). Ahora, como primera aproximación, ajustamos el modelo a los datos de la figura 3a de Sekiguchi, ya que cantidades como la desorción del In no se conocen y quedan incluidas en los parámetros ajustados. El ajuste ($r = 0.79$, $\Lambda_{\mathrm{Ga}} = \SI{376}{nm}$ y $\Lambda_{\mathrm{In}} = \SI{48}{nm}$, con $a = \SI{400}{nm}$ y $\alpha = \ang{35}$ fijos) reproduce los 13 puntos con un error rms de 0.004 en \xIn.
+%
+\begin{equation}
+  x_{\mathrm{In}}(d) = \frac{r\,g_{\mathrm{In}}(d)}{r\,g_{\mathrm{In}}(d) + g_{\mathrm{Ga}}(d)},
+  \qquad g_{i}(d) = 1 + \frac{4\,\ell_{i}\tan\alpha}{\pi d},
+  \qquad \ell_{i} = \min\left(\Lambda_{i},\ \frac{a - d}{\tan\alpha}\right)
+  \label{eq:incorporacion}
+\end{equation}
+
+Con el modelo pudimos reproducir los valores que dan la curva y con ello obtuvimos las siguientes figuras (Figura~\ref{fig:S1}). Por un lado, presentamos la concentración de In en función del diámetro con el modelo de incorporación~\eqref{eq:incorporacion}. Mientras que en la otra figura, sabiendo cuál es la concentración de In de cada columna, pudimos utilizar nuestro código de Schrödinger--Poisson para calcular las transiciones de energía del pozo de cada nanocolumna~\eqref{eq:EPL}. Debemos aclarar que con la carga de polarización completa la emisión calculada sale más al rojo que la medida, debido al efecto Stark confinado~\cite{Takeuchi1997}, por lo que escalamos la carga de polarización del pozo con un factor $\fpol = 0.55$; esto es consistente con que en las nanocolumnas la deformación del pozo se relaja parcialmente y el campo piezoeléctrico es menor. Este factor es un parámetro ajustado con dos puntos y supone pozos de \SI{3}{nm}. Con él, la emisión calculada coincide con la medida a \SI{270}{nm} (631 contra \SI{632}{nm}) y queda \SI{17}{nm} al rojo a \SI{137}{nm} (496 contra \SI{479}{nm}). Las gráficas calculadas se contrastan con los puntos en negro, que son los datos que presenta Sekiguchi en sus figuras 3a y 4a.
+%
+\begin{equation}
+  E_{\mathrm{PL}} = E_{e1} - E_{hh1},
+  \qquad \lambda = \frac{hc}{E_{\mathrm{PL}}} = \frac{\SI{1239.84}{nm.eV}}{E_{\mathrm{PL}}}
+  \label{eq:EPL}
+\end{equation}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig5_S1.png}
+  \caption{Color contra diámetro (S1). (a) Fracción de In contra diámetro: datos digitalizados de la Fig.~3a de~\cite{Sekiguchi2010} y ajuste de~\eqref{eq:incorporacion}. (b) Longitud de onda del pozo de \SI{3}{nm} calculada con~\eqref{eq:EPL} y $\fpol = 0.55$, comparada con la emisión medida por~\cite{Sekiguchi2010}. La zona gris ($d < \SI{136}{nm}$) es extrapolación.}
+  \label{fig:S1}
+\end{figure}
+
+Notamos que con diámetros de aproximadamente 77 a \SI{270}{nm} la emisión va de $\approx 460$ a $\approx\SI{630}{nm}$, es decir, barremos el espectro visible del azul al naranja; los diámetros menores a \SI{136}{nm} son una extrapolación del modelo. Cabe mencionar que hay limitaciones técnicas de cómo el In se puede llegar a incorporar con altas concentraciones en la aleación de InGaN, por lo que no buscamos llegar al rojo.
+
+\subsection{Inyección vertical del canal a las nanocolumnas (S2)}
+\label{sec:S2}
+
+Aquí la pregunta es si los electrones del canal pueden pasar verticalmente a la semilla de n-GaN y de ahí a las nanocolumnas. Para responderla, resolvimos el Schrödinger--Poisson en equilibrio (\SI{300}{K}) para la unión entre el canal graduado y la semilla, comparando dos variantes: una interfaz abrupta de \ce{Al_{0.25}Ga_{0.75}N} a n-GaN (V0) y una bajada graduada de \SI{30}{nm} dopada con Si (V2). Como criterio pedimos que la barrera sea $\Phi < \SI{0.1}{eV}$.
+
+Con la interfaz abrupta, el cambio de polarización deja una carga negativa de $\approx\SI{1.1e13}{cm^{-2}}$ que forma una barrera de \SI{1.25}{eV} (Figura~\ref{fig:S2}a). Con la bajada graduada, esa carga se reparte en el volumen y el Si la compensa: la barrera cae a 0.20, 0.070 y \SI{0.042}{eV} con Si de 4, 5 y \SI{6e18}{cm^{-3}} (Figura~\ref{fig:S2}b, Tabla~\ref{tab:S2}). Traducido a corriente con la emisión termoiónica~\eqref{eq:JTE}~\cite{Sze2007}, con $m^* = 0.2\,m_0$, esto pasa de $\sim\SI{e-15}{A/cm^2}$ a $\sim\SI{e5}{A/cm^2}$.
+
+Por lo tanto, la variante V2 con Si $\geq \SI{5e18}{cm^{-3}}$ permite la inyección vertical, y es la que se usa en la pila de la Tabla~\ref{tab:capas}. Cabe aclarar que es un cálculo en equilibrio, sin deriva--difusión, por lo que la curva corriente--voltaje real deberá medirse (objetivo 1). Para ello, después del primer crecimiento (capas 1--5) y antes del SAG, se fabricará una estructura de prueba con un contacto óhmico sobre el canal y otro sobre la semilla de n-GaN, aislados por una mesa grabada hasta el canal, y se medirá la curva I--V entre ambos. Midiendo esta curva a distintas temperaturas ($\approx$ 80--\SI{400}{K}) y graficando $\ln(J/T^2)$ contra $1/T$, la pendiente da directamente la altura de la barrera $\Phi$ (ecuación~\eqref{eq:JTE}), que se compara con la calculada.
+%
+\begin{equation}
+  J_{TE} = A^{*}T^{2}\exp\left(-\frac{\Phi}{k_{B}T}\right),
+  \qquad A^{*} = \frac{4\pi q m^{*}k_{B}^{2}}{h^{3}} \approx \SI{24}{A.cm^{-2}.K^{-2}}
+  \label{eq:JTE}
+\end{equation}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig6_S2.png}
+  \caption{Inyección vertical (S2, \SI{300}{K}, equilibrio). (a) Banda de conducción entre la semilla n-GaN y el canal graduado: con interfaz abrupta (V0) queda una barrera de \SI{1.25}{eV}; con la bajada graduada dopada con Si \SI{6e18}{cm^{-3}} (V2) queda \SI{0.04}{eV}. (b) Altura de la barrera contra el Si de la bajada; la zona verde es el criterio $\Phi < \SI{0.1}{eV}$.}
+  \label{fig:S2}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Barrera canal--semilla y corriente termoiónica~\eqref{eq:JTE} a \SI{300}{K}.}
+  \label{tab:S2}
+  \small
+  \begin{tabular}{@{}llcc@{}}
+    \toprule
+    Variante & Interfaz canal--semilla & $\Phi$ (eV) & $J_{TE}$ (\si{A/cm^2}) \\
+    \midrule
+    V0 & \ce{Al_{0.25}Ga_{0.75}N} abrupto $\rightarrow$ n-GaN & 1.25  & \num{2e-15} \\
+    V2 & bajada \SI{30}{nm}, Si \SI{4e18}{cm^{-3}}            & 0.20  & \num{8e2} \\
+    V2 & bajada \SI{30}{nm}, Si \SI{5e18}{cm^{-3}}            & 0.070 & \num{1.4e5} \\
+    V2 & bajada \SI{30}{nm}, Si \SI{6e18}{cm^{-3}}            & 0.042 & \num{4.3e5} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Umbral de la compuerta contra el rebaje (S3)}
+\label{sec:S3}
+
+Ahora, la siguiente pregunta es qué voltaje de umbral \Vth{} da cada espesor $t$ de AlGaN que queda bajo la compuerta. Como se mencionó, el canal crece igual en toda la muestra y el espesor se fija después, al grabar, como en los transistores de compuerta rebajada~\cite{Saito2006}; al adelgazar el AlGaN graduado queda menos carga de polarización bajo la compuerta y, por tanto, cambia el voltaje necesario para que el canal conduzca. Para cuantificarlo, resolvimos el Schrödinger--Poisson para un AlGaN graduado con $\xAl = 0.25$ en la superficie original, adelgazado a espesores de 5 a \SI{40}{nm}, y calculamos la densidad superficial de electrones \ns{} en función de \VG. Como criterio de umbral tomamos $\ns = \SI{e11}{cm^{-2}}$. La Figura~\ref{fig:S3}a muestra que entre más grueso es el AlGaN, más negativo es el voltaje que hay que aplicar para vaciar el canal. Tomando de cada curva el voltaje al que $\ns = \SI{e11}{cm^{-2}}$, se obtiene \Vth{} en función del espesor (Figura~\ref{fig:S3}b): \Vth{} se vuelve más negativo aproximadamente con $t^2$, de modo que con $t$ de 15 a \SI{35}{nm} el umbral va de $\approx -0.3$ a $\approx \SI{-3.2}{V}$. Esta curva es la que define el perfil del rebaje a lo largo del píxel.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig7_S3.png}
+  \caption{Umbral de la compuerta (S3, \SI{300}{K}). (a) Densidad de electrones \ns{} contra \VG{} para espesores $t = 5$--\SI{40}{nm} bajo la compuerta; la línea punteada es el criterio de umbral, $\ns = \SI{e11}{cm^{-2}}$. (b) Umbral \Vth{} obtenido de (a) para cada espesor.}
+  \label{fig:S3}
+\end{figure}
+
+Para medir esta dependencia, sobre la escalera de grabado se fabricarán capacitores de compuerta Schottky (por ejemplo Ni/Au) de área conocida, uno en cada escalón, con un contacto óhmico al canal a un lado. El espesor de AlGaN de cada escalón se medirá por AFM antes de depositar las compuertas. Después, en cada capacitor se medirá la curva capacitancia--voltaje (C--V) a alta frecuencia ($\approx\SI{1}{MHz}$), barriendo \VG{} desde \SI{0}{V} hacia valores negativos. Mientras hay electrones en el canal la capacitancia es alta, y cae bruscamente cuando el canal se vacía, por lo que el voltaje de esa caída da \Vth. Además, integrando la curva se obtiene directamente la densidad de electrones, $\ns(\VG) = (1/qA)\int C\,d\VG$, que se compara con la Figura~\ref{fig:S3}a, y el \Vth{} de cada escalón contra su espesor medido por AFM se compara con la Figura~\ref{fig:S3}b. Como medida complementaria, en dedos del canal con fuente y drenador se medirá la corriente $I_D$ contra \VG, para confirmar que cada escalón deja de conducir en su umbral.
+
+\subsection{Color contra voltaje de compuerta (S4)}
+\label{sec:S4}
+
+Ahora, con el color de cada diámetro (S1) y el umbral de cada espesor (S3), la siguiente pregunta es qué espectro emite el píxel al aplicar cierto voltaje de compuerta. Al aplicar \VG, solo una franja de nanocolumnas recibe electrones, de aproximadamente \SI{4}{\micro m} de ancho, y el espectro del píxel es la suma de la emisión de las columnas de esa franja. Para calcularlo, a cada columna le asignamos la longitud de onda de su diámetro (S1) con una emisión gaussiana de \SI{45}{nm} de ancho (un valor optimista, ya que en LEDs de nanocolumnas se han medido 54--\SI{96}{nm}~\cite{Kishino2013}), y sumamos solo las columnas cuyo umbral (S3) permite que reciban electrones a ese \VG: el peso $w$ de la ecuación~\eqref{eq:peso} vale 1 dentro de la franja, donde \VG{} supera el umbral local en menos de $W = \SI{0.3}{V}$, y cae a 0 fuera de ella, y el espectro del píxel es la suma~\eqref{eq:espectro}, donde $\lambda_0(\xi)$ es la longitud de onda de la columna en la posición $\xi$ (S1) y $\sigma_\lambda = \Gamma/2.355$. Como se muestra en la Figura~\ref{fig:S4}, al hacer \VG{} más negativo, de $-0.3$ a \SI{-2.7}{V}, la franja se desliza a lo largo del píxel y el máximo del espectro se desplaza del azul ($\approx\SI{465}{nm}$) al naranja ($\approx\SI{600}{nm}$). Como las columnas son mucho más pequeñas que lo que el ojo puede resolver, el ojo no ve cada columna por separado sino la mezcla de la franja, por lo que para cada voltaje se percibe un solo color.
+%
+\begin{equation}
+  w(\xi;V_{G}) = \sigma\!\left(\frac{V_{G} - V_{\mathrm{th}}(\xi)}{s}\right)\sigma\!\left(\frac{V_{\mathrm{th}}(\xi) - V_{G} + W}{s}\right),
+  \qquad \sigma(u) = \frac{1}{1 + e^{-u}}
+  \label{eq:peso}
+\end{equation}
+\begin{equation}
+  S(\lambda;V_{G}) = \int_{0}^{L} w(\xi;V_{G})\,\exp\left[-\frac{\left(\lambda - \lambda_{0}(\xi)\right)^{2}}{2\sigma_{\lambda}^{2}}\right]d\xi,
+  \qquad \sigma_{\lambda} = \frac{\Gamma}{2.355}
+  \label{eq:espectro}
+\end{equation}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.62\linewidth]{fig8_S4.png}
+  \caption{Espectro del píxel contra el voltaje de compuerta (S4; pozo de \SI{3}{nm}, $\Gamma = \SI{45}{nm}$). Espectros normalizados para cinco valores de \VG{} entre $-0.3$ y \SI{-2.7}{V}: al hacer \VG{} más negativo, el máximo pasa del azul ($\approx\SI{465}{nm}$) al naranja ($\approx\SI{600}{nm}$).}
+  \label{fig:S4}
+\end{figure}
+
+Para verificarlo se usarán técnicas ópticas. Primero, antes de fabricar las compuertas, se medirá la fotoluminiscencia con un microscopio (micro-PL) a lo largo del píxel: el láser excita las columnas directamente, sin necesidad del canal, por lo que permite comprobar que el color cambia con el diámetro, como lo hicieron Sekiguchi et~al.\ (Figura~\ref{fig:sekiguchi}). Después, ya con el dispositivo terminado, se medirá la electroluminiscencia con un espectrómetro para cada valor de \VG{} a corriente fija, y los espectros medidos se compararán directamente con la Figura~\ref{fig:S4}. Al mismo tiempo, con una cámara a color en el microscopio se tomará la imagen del píxel para observar que la franja que emite se desplaza al cambiar \VG. Finalmente, para resolver con precisión qué columnas emiten, se usarán técnicas de alta resolución espacial como la catodoluminiscencia (CL) o la microscopía óptica de campo cercano (SNOM), que permiten ver la emisión de columnas individuales y medir el ancho real de la franja.
+
+\subsection{Color contra corriente (S5)}
+\label{sec:S5}
+
+Como se mencionó, una de las ventajas de este diseño es que el color lo fija la compuerta y el brillo la corriente. Sin embargo, en los LEDs de InGaN la emisión se corre al azul al aumentar la corriente, porque los portadores en el pozo apantallan el campo de polarización~\cite{DellaSala1999}. Por lo tanto, la pregunta es si, a \VG{} fija, el color se corre al subir la corriente. Para estimarlo, calculamos la densidad de portadores en el pozo con el modelo de recombinación ABC (ecuación~\eqref{eq:ABC}), que considera la recombinación por defectos ($A$), la radiativa ($B$) y la de Auger ($C$)~\cite{Piprek2010,Shen2007,Schubert2006}, con los valores $A = \SI{e7}{s^{-1}}$, $B = \SI{e-11}{cm^3/s}$ y $C = \SI{e-30}{cm^6/s}$. Esto da $n_{2D} \approx \SI{1.1e12}{cm^{-2}}$ a \SI{10}{A/cm^2} y \SI{3.0e12}{cm^{-2}} a \SI{100}{A/cm^2}. Suponemos que estos portadores se acomodan como láminas en los bordes del pozo y reducen la carga de polarización como en la ecuación~\eqref{eq:feff}; con ese factor $f_{\mathrm{eff}}$ recalculamos la transición con el Schrödinger--Poisson. Esta suposición da una cota superior del efecto.
+%
+\begin{equation}
+  \frac{J}{qL_{w}} = A\,n + B\,n^{2} + C\,n^{3},
+  \qquad n_{2D} = n\,L_{w}
+  \label{eq:ABC}
+\end{equation}
+\begin{equation}
+  f_{\mathrm{eff}}(J) = f_{\mathrm{pol}}\left(1 - \frac{n_{2D}(J)}{\sigma_{pol}}\right),
+  \qquad \sigma_{pol} = f_{\mathrm{pol}}\,\frac{\left|\Delta P(x_{\mathrm{In}})\right|}{q}
+  \label{eq:feff}
+\end{equation}
+
+Como se muestra en la Figura~\ref{fig:S5} y en la Tabla~\ref{tab:S5}, de 10 a \SI{100}{A/cm^2} la emisión del pozo de \SI{3}{nm} se corre al azul de 7 a \SI{10}{nm}, más que el criterio de \SI{6}{nm}, mientras que con pozos de \SI{2}{nm} el corrimiento baja a 3--\SI{4}{nm}, ya que en un pozo más delgado el efecto del campo de polarización es menor. Por lo tanto, en el diseño principal (pozo de \SI{3}{nm}) el brillo se controlará por modulación por ancho de pulso (PWM), a corriente fija, para no cambiar el color; el pozo de \SI{2}{nm} queda como mejora, ya que permitiría controlar el brillo directamente con la corriente, a cambio de requerir más In (\xIn{} de 0.245 a 0.35).
+
+Para verificarlo, a \VG{} fija se medirán los espectros de electroluminiscencia contra la densidad de corriente, de 10 a \SI{100}{A/cm^2}, en modo pulsado para evitar el calentamiento, y se medirá el corrimiento del máximo, $\Delta\lambda$, para compararlo con la Tabla~\ref{tab:S5}. Además, se comparará este control por corriente con el control por PWM, en el que la corriente de cada pulso es fija y solo cambia el ciclo de trabajo, por lo que el color no debería cambiar. Como medida complementaria, la fotoluminiscencia contra la potencia de excitación permite observar el apantallamiento sin el calentamiento del dispositivo.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\linewidth]{fig9_S5.png}
+  \caption{Corrimiento del color con la corriente (S5, \SI{300}{K}, $\fpol = 0.55$). Longitud de onda del pozo contra densidad de corriente para tres composiciones (azul, cian, verde) con pozo de \SI{3}{nm} (línea continua) y \SI{2}{nm} (discontinua). Con \SI{2}{nm} el corrimiento de 10 a \SI{100}{A/cm^2} baja de 7--\SI{10}{nm} a 3--\SI{4}{nm}.}
+  \label{fig:S5}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Longitud de onda a 10 y \SI{100}{A/cm^2} y corrimiento $\Delta\lambda$. Criterio: $|\Delta\lambda| \leq \SI{6}{nm}$.}
+  \label{tab:S5}
+  \small
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    \Lw & Color & \xIn & $\lambda_{10}$ (nm) & $\lambda_{100}$ (nm) & $\Delta\lambda$ (nm) \\
+    \midrule
+    \multirow{3}{*}{\SI{3}{nm}} & azul  & 0.187 & 455.6 & 448.2 & $-7.4$ \\
+                                & cian  & 0.224 & 483.7 & 475.1 & $-8.6$ \\
+                                & verde & 0.271 & 524.2 & 513.9 & $-10.3$ \\
+    \midrule
+    \multirow{3}{*}{\SI{2}{nm}} & azul  & 0.245 & 462.1 & 459.0 & $-3.1$ \\
+                                & cian  & 0.30  & 496.6 & 493.0 & $-3.6$ \\
+                                & verde & 0.35  & 531.8 & 527.6 & $-4.2$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Comparación con trabajos previos}
+\label{sec:comparacion}
+
+En la Tabla~\ref{tab:comparacion} se resumen las diferencias de esta propuesta con los trabajos más cercanos.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparación con trabajos previos.}
+  \label{tab:comparacion}
+  \small
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
+    \toprule
+    Trabajo & Cómo cambia el color & Diferencia con este trabajo \\
+    \midrule
+    \cite{Kishino2013}     & Un contacto por color & Una sola compuerta \\
+    \cite{Matsuda2023}     & Tres contactos p en facetas & Barrido continuo \\
+    \cite{ElGhoroury2016}  & Por corriente & Color y brillo desacoplados \\
+    \cite{Plessey2025}     & Compuerta, dos regiones & Gradiente continuo, un píxel \\
+    \cite{Zaumseil2006}    & Zona de recombinación movida por compuerta (orgánico) & Mueve también el color \\
+    \cite{Feldmeier2010}   & Transistor orgánico: la recombinación pasa de una capa a otra (verde a rojo) & Inorgánico y continuo \\
+    \cite{Pu2022}          & La recombinación se desliza sobre un gradiente de composición (monocapa TMD con electrolito, $\sim$590--\SI{730}{nm}) & InGaN epitaxial, compuerta de estado sólido, azul a naranja \\
+    \cite{Lu2026}          & Electrodo de efecto de campo en un micro-LED de InGaN: \SI{11}{nm} a corriente fija & $\sim$\SI{140}{nm} moviendo la franja, no el campo \\
+    \midrule
+    Este trabajo           & Compuerta mueve una franja sobre un gradiente de diámetro & --- \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Lo que sólo da la compuerta}
+\label{sec:compuerta}
+
+\begin{itemize}
+  \item \textbf{Color y brillo independientes:} en los LEDs de color variable el color se elige con la corriente~\cite{ElGhoroury2016}; aquí el color lo fija la compuerta y el brillo la corriente (con la salvedad de S5).
+  \item \textbf{Eficiencia adaptable por área:} angostar la franja a bajo brillo mantiene la densidad de corriente cerca del máximo de EQE.
+  \item \textbf{Bloqueo de color en lazo cerrado:} un fotodetector y un lazo corrigen \VG{} ante cambios de temperatura o corriente.
+  \item \textbf{Espectrómetro en el mismo chip:} en inversa, la compuerta elige qué tramo del gradiente colecta fotocorriente, como en los espectrómetros de un nanohilo graduado~\cite{Yang2019}, pero sin arreglo de electrodos.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+Se presentó la propuesta de un micro-LED de InGaN de un solo píxel cuyo color se barre con un voltaje de compuerta a corriente fija. Hasta donde sabemos (búsqueda de artículos y patentes, diciembre de 2026), éste es el primer diseño en nitruros del grupo III en que una compuerta de efecto de campo sobre un canal de polarización desplaza la franja que recibe electrones a lo largo de un gradiente de composición definido por litografía, para barrer el color de forma continua del azul al naranja. El principio de mover la zona de recombinación sobre un gradiente de composición ya se ha demostrado en otros materiales~\cite{Pu2022}, y una compuerta de efecto de campo ya corre el color de un micro-LED de InGaN~\cite{Lu2026}, aunque solo \SI{11}{nm}. Las simulaciones indican que cada parte del diseño es viable: el color por diámetro (S1), la inyección vertical (S2), el umbral graduado (S3) y el barrido del espectro con la compuerta (S4), mientras que el corrimiento con la corriente (S5) obliga a controlar el brillo por PWM o a usar pozos de \SI{2}{nm}. Al tratarse de una propuesta basada en simulaciones, el siguiente paso es crecer y caracterizar las estructuras de prueba descritas en cada sección.
+
+\section{Reproducibilidad}
+\label{sec:reproducibilidad}
+
+Los códigos y los datos de todas las simulaciones se encuentran en el repositorio \url{https://github.com/Edgaus/Physics} (carpeta \texttt{Rainbow LED}), de modo que cada figura de resultados puede reproducirse.
+
+% =====================================================================
+\bibliographystyle{unsrtnat-es}
+\bibliography{referencias}
+
+\end{document}

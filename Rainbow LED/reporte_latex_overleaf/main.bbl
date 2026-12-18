@@ -1,0 +1,277 @@
+\begin{thebibliography}{36}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Huang et~al.(2020)Huang, Hsiang, Deng y Wu]{Huang2020}
+Y.~Huang, E.-L. Hsiang, M.-Y. Deng y S.-T. Wu.
+\newblock {Mini-LED, Micro-LED and OLED displays: present status and future
+  perspectives}.
+\newblock \emph{Light: Science \& Applications}, 9:\penalty0 105, 2020.
+\newblock \doi{10.1038/s41377-020-0341-9}.
+
+\bibitem[Nakamura et~al.(1994)Nakamura, Mukai y Senoh]{Nakamura1994}
+S.~Nakamura, T.~Mukai y M.~Senoh.
+\newblock {Candela-class high-brightness InGaN/AlGaN double-heterostructure
+  blue-light-emitting diodes}.
+\newblock \emph{Applied Physics Letters}, 64\penalty0 (13):\penalty0
+  1687--1689, 1994.
+\newblock \doi{10.1063/1.111832}.
+
+\bibitem[Vurgaftman y Meyer(2003)]{Vurgaftman2003}
+I.~Vurgaftman y J.~R. Meyer.
+\newblock {Band parameters for nitrogen-containing semiconductors}.
+\newblock \emph{Journal of Applied Physics}, 94\penalty0 (6):\penalty0
+  3675--3696, 2003.
+\newblock \doi{10.1063/1.1600519}.
+
+\bibitem[Ambacher et~al.(2000)]{Ambacher2000}
+O.~Ambacher et~al.
+\newblock {Two dimensional electron gases induced by spontaneous and
+  piezoelectric polarization in undoped and doped AlGaN/GaN heterostructures}.
+\newblock \emph{Journal of Applied Physics}, 87\penalty0 (1):\penalty0
+  334--344, 2000.
+\newblock \doi{10.1063/1.371866}.
+
+\bibitem[Xiong et~al.(2021)Xiong, Hsiang, He, Zhan y Wu]{Xiong2021}
+J.~Xiong, E.-L. Hsiang, Z.~He, T.~Zhan y S.-T. Wu.
+\newblock {Augmented reality and virtual reality displays: emerging
+  technologies and future perspectives}.
+\newblock \emph{Light: Science \& Applications}, 10:\penalty0 216, 2021.
+\newblock \doi{10.1038/s41377-021-00658-8}.
+
+\bibitem[{Auf der Maur} et~al.(2016){Auf der Maur}, Pecchia, Penazzi, Rodrigues
+  y {Di Carlo}]{AufderMaur2016}
+M.~{Auf der Maur}, A.~Pecchia, G.~Penazzi, W.~Rodrigues y A.~{Di Carlo}.
+\newblock {Efficiency drop in green InGaN/GaN light emitting diodes: The role
+  of random alloy fluctuations}.
+\newblock \emph{Physical Review Letters}, 116:\penalty0 027401, 2016.
+\newblock \doi{10.1103/PhysRevLett.116.027401}.
+
+\bibitem[Li et~al.(2024)]{Li2024}
+P.~Li et~al.
+\newblock {Advances in InGaN-based RGB micro-light-emitting diodes for AR
+  applications: Status and perspective}.
+\newblock \emph{APL Materials}, 12\penalty0 (8):\penalty0 080901, 2024.
+\newblock \doi{10.1063/5.0222618}.
+
+\bibitem[{Della Sala} et~al.(1999)]{DellaSala1999}
+F.~{Della Sala} et~al.
+\newblock {Free-carrier screening of polarization fields in wurtzite GaN/InGaN
+  laser structures}.
+\newblock \emph{Applied Physics Letters}, 74\penalty0 (14):\penalty0
+  2002--2004, 1999.
+\newblock \doi{10.1063/1.123727}.
+
+\bibitem[Kishino et~al.(2009)Kishino, Sekiguchi y Kikuchi]{Kishino2009}
+K.~Kishino, H.~Sekiguchi y A.~Kikuchi.
+\newblock {Improved Ti-mask selective-area growth (SAG) by rf-plasma-assisted
+  molecular beam epitaxy demonstrating extremely uniform GaN nanocolumn
+  arrays}.
+\newblock \emph{Journal of Crystal Growth}, 311\penalty0 (7):\penalty0
+  2063--2068, 2009.
+\newblock \doi{10.1016/j.jcrysgro.2008.11.056}.
+
+\bibitem[Sekiguchi et~al.(2010)Sekiguchi, Kishino y Kikuchi]{Sekiguchi2010}
+H.~Sekiguchi, K.~Kishino y A.~Kikuchi.
+\newblock {Emission color control from blue to red with nanocolumn diameter of
+  InGaN/GaN nanocolumn arrays grown on same substrate}.
+\newblock \emph{Applied Physics Letters}, 96\penalty0 (23):\penalty0 231104,
+  2010.
+\newblock \doi{10.1063/1.3443734}.
+
+\bibitem[Zaumseil et~al.(2006)Zaumseil, Friend y Sirringhaus]{Zaumseil2006}
+J.~Zaumseil, R.~H. Friend y H.~Sirringhaus.
+\newblock {Spatial control of the recombination zone in an ambipolar
+  light-emitting organic transistor}.
+\newblock \emph{Nature Materials}, 5\penalty0 (1):\penalty0 69--74, 2006.
+\newblock \doi{10.1038/nmat1537}.
+
+\bibitem[Pu et~al.(2022)Pu, Ou, Yamada, Wada, Naito et~al.]{Pu2022}
+J.~Pu, H.~Ou, T.~Yamada, N.~Wada, H.~Naito et~al.
+\newblock {Continuous Color-Tunable Light-Emitting Devices Based on
+  Compositionally Graded Monolayer Transition Metal Dichalcogenide Alloys}.
+\newblock \emph{Advanced Materials}, 34\penalty0 (44):\penalty0 2203250, 2022.
+\newblock \doi{10.1002/adma.202203250}.
+
+\bibitem[Pinos et~al.(2025)Pinos, Tan y Mezouari]{Plessey2025}
+A.~Pinos, W.~S. Tan y S.~Mezouari.
+\newblock {Voltage-controllable monolithic native RGB arrays}.
+\newblock Patente US 12,471,432 B2, Plessey Semiconductors Ltd., 2025.
+\newblock URL
+  \url{https://patentsgazette.uspto.gov/week45/OG/html/1540-2/US12471432-20251111.html}.
+
+\bibitem[Lu et~al.(2026)Lu, Fu y Choi]{Lu2026}
+B.~Lu, W.~Y. Fu y H.~W. Choi.
+\newblock {Intensity-Stable Wavelength Tuning in InGaN/GaN Multiple Quantum
+  Wells}.
+\newblock \emph{ACS Photonics}, 13\penalty0 (16):\penalty0 4467, 2026.
+\newblock \doi{10.1021/acsphotonics.6c00015}.
+
+\bibitem[El-Ghoroury et~al.(2016)]{ElGhoroury2016}
+H.~S. El-Ghoroury et~al.
+\newblock {Growth of monolithic full-color GaN-based LED with intermediate
+  carrier blocking layers}.
+\newblock \emph{AIP Advances}, 6:\penalty0 075316, 2016.
+\newblock \doi{10.1063/1.4959897}.
+
+\bibitem[Jena et~al.(2002)Jena, Heikman, Green et~al.]{Jena2002}
+D.~Jena, S.~Heikman, D.~Green et~al.
+\newblock {Realization of wide electron slabs by polarization bulk doping in
+  graded III--V nitride semiconductor alloys}.
+\newblock \emph{Applied Physics Letters}, 81\penalty0 (23):\penalty0
+  4395--4397, 2002.
+\newblock \doi{10.1063/1.1526161}.
+
+\bibitem[Rajan et~al.(2004)Rajan, Xing, DenBaars, Mishra y Jena]{Rajan2004}
+S.~Rajan, H.~Xing, S.~DenBaars, U.~K. Mishra y D.~Jena.
+\newblock {AlGaN/GaN polarization-doped field-effect transistor for microwave
+  power applications}.
+\newblock \emph{Applied Physics Letters}, 84\penalty0 (9):\penalty0 1591--1593,
+  2004.
+\newblock \doi{10.1063/1.1652254}.
+
+\bibitem[Clinton et~al.(2019)Clinton, Vadiee, Tellekamp y
+  Doolittle]{Clinton2019}
+E.~A. Clinton, E.~Vadiee, M.~B. Tellekamp y W.~A. Doolittle.
+\newblock {Observation and mitigation of RF-plasma-induced damage to
+  III-nitrides grown by molecular beam epitaxy}.
+\newblock \emph{Journal of Applied Physics}, 126\penalty0 (1), 2019.
+\newblock \doi{10.1063/1.5097557}.
+
+\bibitem[Heying et~al.(2000)Heying, Averbeck, Chen, Haus, Riechert y
+  Speck]{Heying2000}
+B.~Heying, R.~Averbeck, L.~F. Chen, E.~Haus, H.~Riechert y J.~S. Speck.
+\newblock {Control of GaN surface morphologies using plasma-assisted molecular
+  beam epitaxy}.
+\newblock \emph{Journal of Applied Physics}, 88\penalty0 (4):\penalty0
+  1855--1860, 2000.
+\newblock \doi{10.1063/1.1305830}.
+
+\bibitem[Tan et~al.(1990)Tan, Snider, Chang y Hu]{Tan1990}
+I.-H. Tan, G.~L. Snider, L.~D. Chang y E.~L. Hu.
+\newblock {A self-consistent solution of Schr{\"o}dinger--Poisson equations
+  using a nonuniform mesh}.
+\newblock \emph{Journal of Applied Physics}, 68\penalty0 (8):\penalty0
+  4071--4076, 1990.
+\newblock \doi{10.1063/1.346245}.
+
+\bibitem[BenDaniel y Duke(1966)]{BenDaniel1966}
+D.~J. BenDaniel y C.~B. Duke.
+\newblock {Space-charge effects on electron tunneling}.
+\newblock \emph{Physical Review}, 152\penalty0 (2):\penalty0 683--692, 1966.
+\newblock \doi{10.1103/PhysRev.152.683}.
+
+\bibitem[Bernardini et~al.(1997)Bernardini, Fiorentini y
+  Vanderbilt]{Bernardini1997}
+F.~Bernardini, V.~Fiorentini y D.~Vanderbilt.
+\newblock {Spontaneous polarization and piezoelectric constants of III-V
+  nitrides}.
+\newblock \emph{Physical Review B}, 56\penalty0 (16):\penalty0 R10024, 1997.
+\newblock \doi{10.1103/PhysRevB.56.R10024}.
+
+\bibitem[Ambacher et~al.(2002)]{Ambacher2002}
+O.~Ambacher et~al.
+\newblock {Pyroelectric properties of Al(In)GaN/GaN hetero- and quantum well
+  structures}.
+\newblock \emph{Journal of Physics: Condensed Matter}, 14\penalty0
+  (13):\penalty0 3399--3434, 2002.
+\newblock \doi{10.1088/0953-8984/14/13/302}.
+
+\bibitem[Varshni(1967)]{Varshni1967}
+Y.~P. Varshni.
+\newblock {Temperature dependence of the energy gap in semiconductors}.
+\newblock \emph{Physica}, 34\penalty0 (1):\penalty0 149--154, 1967.
+\newblock \doi{10.1016/0031-8914(67)90062-6}.
+
+\bibitem[Dubrovskii et~al.(2005)]{Dubrovskii2005}
+V.~G. Dubrovskii et~al.
+\newblock {Diffusion-induced growth of GaAs nanowhiskers during molecular beam
+  epitaxy: Theory and experiment}.
+\newblock \emph{Physical Review B}, 71\penalty0 (20):\penalty0 205325, 2005.
+\newblock \doi{10.1103/PhysRevB.71.205325}.
+
+\bibitem[Sibirev et~al.(2012)Sibirev, Tchernycheva, Timofeeva, Harmand, Cirlin
+  y Dubrovskii]{Sibirev2012}
+N.~V. Sibirev, M.~Tchernycheva, M.~A. Timofeeva, J.-C. Harmand, G.~E. Cirlin y
+  V.~G. Dubrovskii.
+\newblock {Influence of shadow effect on the growth and shape of InAs
+  nanowires}.
+\newblock \emph{Journal of Applied Physics}, 111\penalty0 (10):\penalty0
+  104317, 2012.
+\newblock \doi{10.1063/1.4718434}.
+
+\bibitem[Takeuchi et~al.(1997)]{Takeuchi1997}
+T.~Takeuchi et~al.
+\newblock {Quantum-confined Stark effect due to piezoelectric fields in GaInN
+  strained quantum wells}.
+\newblock \emph{Japanese Journal of Applied Physics}, 36\penalty0
+  (4A):\penalty0 L382--L385, 1997.
+\newblock \doi{10.1143/JJAP.36.L382}.
+
+\bibitem[Sze y Ng(2007)]{Sze2007}
+S.~M. Sze y K.~K. Ng.
+\newblock \emph{{Physics of Semiconductor Devices}}.
+\newblock Wiley, Hoboken, NJ, 3a ed., 2007.
+
+\bibitem[Saito et~al.(2006)Saito, Takada, Kuraguchi, Tsuda y Omura]{Saito2006}
+W.~Saito, Y.~Takada, M.~Kuraguchi, K.~Tsuda y I.~Omura.
+\newblock {Recessed-gate structure approach toward normally off high-voltage
+  AlGaN/GaN HEMT for power electronics applications}.
+\newblock \emph{IEEE Transactions on Electron Devices}, 53\penalty0
+  (2):\penalty0 356--362, 2006.
+\newblock \doi{10.1109/TED.2005.862708}.
+
+\bibitem[Kishino et~al.(2013)Kishino, Nagashima y Yamano]{Kishino2013}
+K.~Kishino, K.~Nagashima y K.~Yamano.
+\newblock {Monolithic integration of InGaN-based nanocolumn light-emitting
+  diodes with different emission colors}.
+\newblock \emph{Applied Physics Express}, 6\penalty0 (1):\penalty0 012101,
+  2013.
+\newblock \doi{10.7567/APEX.6.012101}.
+
+\bibitem[Piprek(2010)]{Piprek2010}
+J.~Piprek.
+\newblock {Efficiency droop in nitride-based light-emitting diodes}.
+\newblock \emph{physica status solidi (a)}, 207\penalty0 (10):\penalty0
+  2217--2225, 2010.
+\newblock \doi{10.1002/pssa.201026149}.
+
+\bibitem[Shen et~al.(2007)Shen, Mueller, Watanabe, Gardner, Munkholm y
+  Krames]{Shen2007}
+Y.~C. Shen, G.~O. Mueller, S.~Watanabe, N.~F. Gardner, A.~Munkholm y M.~R.
+  Krames.
+\newblock {Auger recombination in InGaN measured by photoluminescence}.
+\newblock \emph{Applied Physics Letters}, 91\penalty0 (14):\penalty0 141101,
+  2007.
+\newblock \doi{10.1063/1.2785135}.
+
+\bibitem[Schubert(2006)]{Schubert2006}
+E.~F. Schubert.
+\newblock \emph{{Light-Emitting Diodes}}.
+\newblock Cambridge University Press, Cambridge, 2a ed., 2006.
+
+\bibitem[Matsuda et~al.(2023)Matsuda, Umemoto, Funato y Kawakami]{Matsuda2023}
+Y.~Matsuda, R.~Umemoto, M.~Funato y Y.~Kawakami.
+\newblock {Flexible topographical design of light-emitting diodes realizing
+  electrically controllable multi-wavelength spectra}.
+\newblock \emph{Scientific Reports}, 13:\penalty0 12665, 2023.
+\newblock \doi{10.1038/s41598-023-39791-2}.
+
+\bibitem[Feldmeier et~al.(2010)Feldmeier, Schidleja, Melzer y {von
+  Seggern}]{Feldmeier2010}
+E.~J. Feldmeier, M.~Schidleja, C.~Melzer y H.~{von Seggern}.
+\newblock {A Color-Tuneable Organic Light-Emitting Transistor}.
+\newblock \emph{Advanced Materials}, 22\penalty0 (32):\penalty0 3568--3572,
+  2010.
+\newblock \doi{10.1002/adma.201000980}.
+
+\bibitem[Yang et~al.(2019)Yang, Albrow-Owen, Cui et~al.]{Yang2019}
+Z.~Yang, T.~Albrow-Owen, H.~Cui et~al.
+\newblock {Single-nanowire spectrometers}.
+\newblock \emph{Science}, 365:\penalty0 1017--1020, 2019.
+\newblock \doi{10.1126/science.aax8814}.
+
+\end{thebibliography}

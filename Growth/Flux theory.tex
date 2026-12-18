@@ -1,0 +1,276 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,angles,quotes,calc,patterns}
+
+\newcommand{\uv}[1]{\hat{\boldsymbol{#1}}}
+\newcommand{\vb}{\vec{b}}
+\DeclareMathOperator{\sen}{sen}
+
+\title{Flujo de una celda de efusión sobre el sustrato}
+\author{Transcripción del cálculo de Edgar (\emph{Flujo Sim}, 17/12/2026), con correcciones}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Geometría}
+
+La celda tiene un orificio de diámetro $d$ cuyo eje apunta en la dirección
+$\uv{c}$. El eje corta el plano del sustrato a una distancia $L$ del orificio.
+Un punto del sustrato se describe por su distancia $\rho$, medida sobre el
+sustrato desde el pie del eje. Se trabaja en el plano $z$--$\rho$:
+$\uv{z}$ apunta de la celda hacia el sustrato, $\uv{s}=-\uv{z}$ es la normal del
+sustrato del lado de la celda y $\beta$ es la elevación de $\uv{c}$ medida desde
+el plano del sustrato.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.25,>={Stealth[length=2.6mm]}]
+  % coordenadas
+  \def\bet{50}
+  \def\L{4.5}
+  \def\rh{2.5}
+  \coordinate (O) at (0,0);
+  \coordinate (F) at ({\L*cos(\bet)},{\L*sin(\bet)});
+  \coordinate (P) at ({\L*cos(\bet)+\rh},{\L*sin(\bet)});
+  \coordinate (H) at (2,0);
+  % sustrato
+  \fill[pattern=north east lines,pattern color=gray!60] (-1.2,{\L*sin(\bet)}) rectangle (7.2,{\L*sin(\bet)+0.3});
+  \draw[very thick] (-1.2,{\L*sin(\bet)}) -- (7.2,{\L*sin(\bet)}) node[right]{sustrato};
+  % celda
+  \begin{scope}[rotate=\bet]
+    \draw[thick,fill=gray!20] (-1.4,-0.35) -- (0,-0.35) -- (0,0.35) -- (-1.4,0.35);
+    \draw[line width=2pt] (0,-0.12) -- (0,0.12);
+  \end{scope}
+  \node[below right=1pt] at (0.1,-0.15) {orificio, diámetro $d$};
+  % eje de la celda y L
+  \draw[dashed,red!70!black] (O) -- (F) node[midway,above left]{$L$};
+  \draw[->,very thick,green!50!black] (O) -- ($(O)!1.3cm!(F)$) node[left=2pt]{$\uv{c}$};
+  % vector b
+  \draw[->,very thick,blue!70!black] (O) -- (P) node[midway,below right]{$\vb$, \ $|\vb|=r$};
+  % rho
+  \draw[<->] ($(F)+(0,0.5)$) -- ($(P)+(0,0.5)$) node[midway,above]{$\rho$};
+  \draw[thin] (F) -- ++(0,0.6); \draw[thin] (P) -- ++(0,0.6);
+  \fill (F) circle (1.5pt);
+  \fill[red] (P) circle (2pt) node[above right=1pt]{$(\rho)$};
+  % rho hat
+  \draw[->,thick] ($(F)+(-0.4,-0.35)$) -- ++(-0.9,0) node[below]{$\uv{\rho}$};
+  % normal del sustrato
+  \draw[->,thick] (P) -- ++(0,-1.1) node[below]{$\uv{s}=-\uv{z}$};
+  % z hat
+  \draw[->,thick] (-1.0,0.6) -- ++(0,0.9) node[above]{$\uv{z}$};
+  % horizontal en el orificio
+  \draw[dotted] (O) -- (H);
+  % angulos
+  \pic[draw,"$\beta$",angle radius=1.0cm,angle eccentricity=1.3] {angle=H--O--F};
+  \pic[draw,"$\phi$",angle radius=2.1cm,angle eccentricity=1.12] {angle=P--O--F};
+  \coordinate (Sd) at ($(P)+(0,-1)$);
+  \pic[draw,"$\theta$",angle radius=0.8cm,angle eccentricity=1.35] {angle=O--P--Sd};
+\end{tikzpicture}
+\caption{Esquema en el plano $z$--$\rho$. $\phi$ es el ángulo entre el eje de
+la celda y la dirección al punto; $\theta$ es el ángulo de incidencia en el
+sustrato, respecto a la normal $\uv{s}$.}
+\end{figure}
+
+El haz sale muy direccionado, así que el flujo que llega al punto es el de una
+fuente de efusión (Knudsen) de área $\pi d^2/4$:
+\begin{equation}
+  J_s(r,\theta,\phi) \;=\; \frac{P}{\sqrt{2\pi m k_B T}}\,
+  \left(\frac{d}{2}\right)^{2}\frac{\cos\theta\,\cos\phi}{r^{2}},
+  \label{eq:Js}
+\end{equation}
+con $J_0=P/\sqrt{2\pi m k_B T}$ el flujo en el orificio y $r=|\vb|$ la distancia
+del orificio al punto. Los ángulos son
+\begin{equation}
+  \cos\phi = \uv{b}\cdot\uv{c},\qquad
+  \cos\theta = -\uv{b}\cdot\uv{s}=\uv{b}\cdot\uv{z},\qquad
+  \uv{b}=\frac{\vb}{|\vb|}=\frac{\vb}{r}.
+\end{equation}
+(Para $\theta$ se usa $-\uv{b}$, la dirección del punto hacia la fuente, de modo
+que $\cos\theta>0$.)
+
+\paragraph{Primera aproximación.} Como el haz sale de forma puntual, basta
+conectar $\rho$ con $\phi$ y $\theta$. $\phi$ y $\theta$ son en sí dos
+coordenadas, pero sobran: el haz debe quedar definido con un solo parámetro,
+$\rho$.
+
+\section{Dirección de la celda}
+
+Con $\beta$ la elevación de $\uv{c}$ desde el plano del sustrato,
+\begin{equation}
+  \uv{c} = -\uv{\rho}\cos\beta + \uv{z}\sen\beta .
+\end{equation}
+(En el manuscrito se usó primero $\alpha$, el ángulo entre $\uv{c}$ y $\uv{s}$,
+con $\uv{c}=-\uv{\rho}\sen\alpha+\uv{z}\cos\alpha$. El cambio es
+$\alpha=90^\circ+\beta$, de modo que $\sen\alpha=\cos\beta$ y
+$\cos\alpha=-\sen\beta$. Escribir $\uv{c}$ directamente con $\beta$ evita el
+signo negativo.)
+
+Productos que se necesitan:
+\begin{equation}
+  \uv{\rho}\cdot\uv{c} = -\cos\beta, \qquad \uv{c}\cdot\uv{z}=\sen\beta .
+\end{equation}
+
+\section{Vector del orificio al punto}
+
+Ahora $\uv{b}=\uv{b}(\rho)$:
+\begin{equation}
+  \vb = L\uv{c}-\rho\uv{\rho},\qquad
+  \uv{b}=\frac{L\uv{c}-\rho\uv{\rho}}{|L\uv{c}-\rho\uv{\rho}|}.
+\end{equation}
+
+\paragraph{Norma (corrección 3).} Lo que da el desarrollo es el cuadrado de la
+norma, no la norma:
+\begin{equation}
+  |\vb|^{2} = r^{2} = L^{2}+\rho^{2}-2L\rho\,\uv{c}\cdot\uv{\rho}
+  = L^{2}+\rho^{2}+2L\rho\cos\beta .
+\end{equation}
+
+\section{Ángulo $\phi$}
+
+\begin{equation}
+  \cos\phi=\frac{1}{|\vb|}\,\vb\cdot\uv{c}
+  =\frac{L-\rho\,\uv{\rho}\cdot\uv{c}}{r},
+  \qquad L-\rho(\uv{\rho}\cdot\uv{c}) = L+\rho\cos\beta ,
+\end{equation}
+luego
+\begin{equation}
+  \cos\phi=\frac{L+\rho\cos\beta}{\sqrt{L^{2}+\rho^{2}+2L\rho\cos\beta}} .
+\end{equation}
+
+\section{Ángulo $\theta$ (corrección 1)}
+
+$\uv{b}$ es unitario, así que hay que dividir entre $r$:
+\begin{equation}
+  \cos\theta=\uv{b}\cdot\uv{z}
+  =\frac{(L\uv{c}-\rho\uv{\rho})\cdot\uv{z}}{r}
+  =\frac{L\,\uv{c}\cdot\uv{z}}{r}
+  =\frac{L\sen\beta}{\sqrt{L^{2}+\rho^{2}+2L\rho\cos\beta}} .
+\end{equation}
+Sin el factor $1/r$, $\cos\theta$ tendría unidades de longitud.
+
+\section{Flujo sobre el sustrato (corrección 2)}
+
+El factor geométrico de la ecuación~\eqref{eq:Js} es $(d/2)^2/r^2$: la distancia
+que entra es $r(\rho)$, la del orificio al punto (no $L$), y $d$ va en el
+numerador. Sustituyendo $\cos\theta$ y $\cos\phi$, el denominador queda
+$r\cdot r\cdot r^{2}=r^{4}$:
+\begin{equation}
+  \boxed{\;
+  J(\rho)=\frac{P}{\sqrt{2\pi m k_B T}}\;\frac{d^{2}}{4}\;
+  \frac{L\sen\beta\,\bigl(L+\rho\cos\beta\bigr)}
+       {\bigl(L^{2}+\rho^{2}+2L\rho\cos\beta\bigr)^{2}}
+  \;}
+\end{equation}
+
+\paragraph{Comprobación.} Con la celda perpendicular al sustrato
+($\beta=90^\circ$) y en el pie del eje ($\rho=0$):
+\begin{equation}
+  J(0)\big|_{\beta=90^\circ}=J_0\,\frac{d^{2}}{4}\,\frac{L\cdot L}{L^{4}}
+  =J_0\,\frac{d^{2}}{4L^{2}},
+\end{equation}
+que es el resultado conocido para el flujo en el eje a distancia $L$. Con
+$\beta=90^\circ$ y $\rho$ cualquiera se recupera además la ley
+$J=J_0\,(d^2/4)\,L^{2}/(L^{2}+\rho^{2})^{2}=J_0\,(d^2/4)\cos^{2}\theta/r^{2}$.
+
+\section{Extensión 2D: punto fuera del plano de la celda}
+
+La función $J(\rho)$ describe solo la línea del sustrato contenida en el plano
+que forman $\uv{c}$ y $\uv{z}$ (línea verde en la vista superior). Para un punto
+cualquiera del sustrato se usan coordenadas cartesianas $(x,y)$ con origen en el
+pie del eje: $\uv{x}$ es la proyección horizontal de $\uv{c}$ (es decir,
+$\uv{x}=-\uv{\rho}$) y $\uv{y}$ es perpendicular a ella en el plano del sustrato.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.0,>={Stealth[length=2.4mm]}]
+  % sustrato (vista superior)
+  \draw[thick,fill=gray!8] (-2.2,-2.2) rectangle (2.2,2.2);
+  \node[above right] at (-2.2,2.2) {sustrato (vista superior)};
+  % celda proyectada
+  \draw[thick,fill=gray!20] (-5.3,-0.35) rectangle (-4.3,0.35);
+  \node[below] at (-4.8,-0.4) {celda};
+  % eje proyectado (linea verde)
+  \draw[dashed,green!50!black,very thick] (-4.3,0) -- (2.8,0) node[right]{$J(\rho)$, $y=0$};
+  % pie del eje
+  \fill[red] (0,0) circle (2pt) node[below left]{$(0,0)$};
+  % punto general
+  \coordinate (Q) at (1.4,1.3);
+  \fill[red] (Q) circle (2pt) node[above right]{$(x,y)$};
+  \draw[->,thick] (0,0) -- (Q) node[midway,above left]{$\vec{p}$};
+  % rayo desde la celda (proyeccion)
+  \draw[dashed,yellow!70!black,very thick] (-4.3,0) -- (Q) node[pos=0.45,above]{$\vb$};
+  % ejes
+  \draw[->,thick] (0.9,-1.9) -- ++(0.8,0) node[right]{$\uv{x}$};
+  \draw[->,thick] (0.9,-1.9) -- ++(0,0.8) node[above]{$\uv{y}$};
+  % L cos beta
+  \draw[<->] (-4.3,-0.8) -- (0,-0.8) node[midway,below]{$L\cos\beta$};
+\end{tikzpicture}
+\caption{Vista superior. El orificio se proyecta sobre el plano del sustrato a una
+distancia $L\cos\beta$ del pie del eje, sobre la línea $y=0$.}
+\end{figure}
+
+\paragraph{Vectores.}
+\begin{equation}
+  \uv{c}=\uv{x}\cos\beta+\uv{z}\sen\beta,\qquad
+  \vec{p}=x\uv{x}+y\uv{y},\qquad
+  \vb=\vec{p}+L\uv{c}=x\uv{x}+y\uv{y}+L\uv{c}.
+\end{equation}
+
+\paragraph{Ángulo $\phi$.} Como $\uv{y}\cdot\uv{c}=0$, la coordenada $y$ no
+entra en el numerador:
+\begin{equation}
+  \cos\phi=\frac{\vb\cdot\uv{c}}{r}
+  =\frac{x\,\uv{x}\cdot\uv{c}+y\,\uv{y}\cdot\uv{c}+L}{r}
+  =\frac{L+x\cos\beta}{r}.
+\end{equation}
+
+\paragraph{Ángulo $\theta$.} Tampoco cambia el numerador, y la $L$ se conserva:
+\begin{equation}
+  \cos\theta=\frac{\vb\cdot\uv{z}}{r}=\frac{L\,\uv{c}\cdot\uv{z}}{r}
+  =\frac{L\sen\beta}{r}.
+\end{equation}
+
+\paragraph{Norma.} Solo aquí aparece $y$:
+\begin{equation}
+  r^{2}=|\vb|^{2}=|\vec{p}|^{2}+L^{2}+2L\,\vec{p}\cdot\uv{c}
+  =x^{2}+y^{2}+L^{2}+2Lx\cos\beta .
+\end{equation}
+
+\paragraph{Flujo.} Con el factor geométrico $(d/2)^2/r^2$ y el denominador
+$r\cdot r\cdot r^{2}=r^{4}$:
+\begin{equation}
+  \boxed{\;
+  J(x,y)=\frac{P}{\sqrt{2\pi m k_B T}}\;\frac{d^{2}}{4}\;
+  \frac{L\sen\beta\,\bigl(L+x\cos\beta\bigr)}
+       {\bigl(x^{2}+y^{2}+L^{2}+2Lx\cos\beta\bigr)^{2}}
+  \;}
+\end{equation}
+
+\paragraph{En coordenadas cilíndricas.} Con $x=\zeta\cos\Omega$,
+$y=\zeta\sen\Omega$ y $x^{2}+y^{2}=\zeta^{2}$:
+\begin{equation}
+  J(\zeta,\Omega)=\frac{P}{\sqrt{2\pi m k_B T}}\;\frac{d^{2}}{4}\;
+  \frac{L\sen\beta\,\bigl(L+\zeta\cos\Omega\cos\beta\bigr)}
+       {\bigl(\zeta^{2}+L^{2}+2L\zeta\cos\Omega\cos\beta\bigr)^{2}} .
+\end{equation}
+
+\paragraph{Comprobaciones.}
+\begin{itemize}
+  \item Con $y=0$ se recupera $J(\rho)$ de la sección anterior, con $x=\rho$.
+  \item El factor que corrige un punto fuera de la línea verde es
+  \begin{equation}
+    \frac{J(x,y)}{J(x,0)}=\left(\frac{r_0^{2}}{r_0^{2}+y^{2}}\right)^{2},
+    \qquad r_0^{2}=x^{2}+L^{2}+2Lx\cos\beta ,
+  \end{equation}
+  que vale 1 en $y=0$ y decae al alejarse de la línea.
+  \item Con $\beta=90^\circ$: $J=J_0\,(d^{2}/4)\,L^{2}/(L^{2}+\zeta^{2})^{2}$,
+  independiente de $\Omega$, como debe ser para la celda perpendicular.
+\end{itemize}
+
+\end{document}

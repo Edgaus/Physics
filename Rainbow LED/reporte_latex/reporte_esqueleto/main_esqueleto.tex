@@ -1,57 +1,5 @@
-e se% =====================================================================
-%  main_esqueleto.tex  --  Esqueleto del reporte "LED arcoíris"
-%  Armado el 14-dic-2026 a partir de tu main.tex y de los resultados S1--S6a.
-%
-%  CÓMO USARLO
-%   1. Úsalo como tu nuevo main.tex (o copia secciones al tuyo).
-%   2. Copia referencias_nuevas.bib junto a tu referencias.bib (el .tex
-%      ya lee los dos archivos; no hay claves repetidas).
-%   3. Copia la carpeta figuras/ (trae las figuras nuevas y los esquemas A-D
-%      ya corregidos al diseño final).s
-%   4. Compila: pdflatex -> bibtex -> pdflatex -> pdflatex.
-%   5. Las cajas grises "Guía" dicen qué escribir en cada lugar. Cuando
-%      termines, bórralas o pon \guiasfalse (línea ~75) para ocultarlas.
-%      Un recuadro "Falta la figura" es una figura que te toca generar.
-%
-%  CONSEJOS GENERALES (léelos antes de escribir)
-%   (1) UN SOLO DISEÑO PRINCIPAL. Aquí es el "arcoíris": pozo de 3 nm,
-%       d = 77 -> 269 nm en L = 40 um, rebaje t = 15 -> 35 nm, brillo por PWM.
-%       La variante de pozo de 2 nm aparece sólo como optimización (S6a) y en
-%       la discusión. Todo número del texto debe salir de ese diseño.
-%   (2) ORDEN PARA ESCRIBIR: figuras y pies -> método -> resultados ->
-%       discusión -> introducción -> resumen y conclusiones (al final).
-%   (3) CADA SUBSECCIÓN DE RESULTADOS: pregunta -> figura -> número ->
-%       criterio -> respuesta (pasa / no pasa y por qué). Una idea por párrafo.
-%   (4) DI DE DÓNDE SALE CADA NÚMERO: "calculado" (Schrödinger-Poisson),
-%       "ajustado" (f_pol, r, Lambda_i), "supuesto" (Gamma, A, B, C, Phi_B) o
-%       "extrapolado" (d < 136 nm). Usa esas palabras.
-%   (5) PIES DE FIGURA AUTOSUFICIENTES: qué se grafica, en qué condiciones
-%       (T, L_w, f_pol, Gamma) y de dónde salen los datos experimentales
-%       ("digitalizados de la Fig. 3a de [Sekiguchi2010]").
-%   (6) NOTACIÓN: xi = posición a lo largo del píxel; z = profundidad
-%       (dirección de crecimiento). No uses x para posición: x es composición.
-%       lambda sólo para longitud de onda; las longitudes de difusión son Lambda.
-%   (7) SIGNOS: z apunta en [0001] (del sustrato a la superficie) y
-%       rho_pol = -dP/dz. En tu código el eje va de la superficie al sustrato,
-%       por eso allí aparece +dP/dx. Dilo una vez en el método.
-%   (8) UNIDADES: el código usa Å; el texto, nm. Todo número con unidad va
-%       con siunitx (\SI, \si). Dos o tres cifras significativas.
-%   (9) NO EXAGERES: "las simulaciones indican", "en el modelo 1D". La
-%       novedad es el barrido CONTINUO de color con una compuerta en UN píxel
-%       de nanocolumnas de InGaN; no digas "primer LED de color por compuerta"
-%       ni "primer barrido continuo": Plessey (compuerta, dos regiones),
-%       Pu 2022 (recombinación que se desliza sobre un gradiente, TMD) y
-%       Lu 2026 (compuerta de campo en InGaN, 11 nm) ya existen.
-%  (10) Define cada símbolo la primera vez. Numera sólo las ecuaciones que
-%       citas. Refiere con \cref{...}. Flotantes con [htbp], no [H].
-%  (11) COMA DECIMAL: babel en español cambia "." por "," dentro de $...$.
-%       Ya puse es-nodecimaldot para que todo use punto, igual que siunitx.
-%  (12) CITAS: \citep -> [n]; \citet -> "Autor et al. [n]". Cita la fuente
-%       de cada parámetro y de cada dato experimental con el que comparas.
-% =====================================================================
 \documentclass[11pt,a4paper]{article}
 
-% ---------- Idioma y codificación ----------
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish,es-noquoting,es-tabla,es-nodecimaldot]{babel}

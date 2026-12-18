@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex 2024.5.4)  14 DEC 2026 12:35
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex 2024.5.4)  14 DEC 2026 22:20
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -6,22 +6,6 @@ entering extended mode
 (main_esqueleto.tex
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-04>
-
-! LaTeX Error: Missing \begin{document}.
-
-See the LaTeX manual or LaTeX Companion for explanation.
-Type  H <return>  for immediate help.
- ...                                              
-                                                  
-l.1 e
-      se% =====================================================================
-
-You're in trouble here.  Try typing  <return>  to proceed.
-If that doesn't work, type  X <return>  to quit.
-
-Missing character: There is no e in font nullfont!
-Missing character: There is no s in font nullfont!
-Missing character: There is no e in font nullfont!
 (C:\Users\edgau\AppData\Local\Programs\MiKTeX\tex/latex/base\article.cls
 Document Class: article 2023/05/17 v1.4n Standard LaTeX document class
 (C:\Users\edgau\AppData\Local\Programs\MiKTeX\tex/latex/base\size11.clo
@@ -33,17 +17,12 @@ File: size11.clo 2023/05/17 v1.4n Standard LaTeX file (size option)
 \c@subsubsection=\count190
 \c@paragraph=\count191
 \c@subparagraph=\count192
-
-Overfull \hbox (20.0pt too wide) in paragraph at lines 1--274
-[]
- []
-
 \c@figure=\count193
 \c@table=\count194
 \abovecaptionskip=\skip48
 \belowcaptionskip=\skip49
 \bibindent=\dimen140
-[1{C:/Users/edgau/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}])
+)
 (C:\Users\edgau\AppData\Local\Programs\MiKTeX\tex/latex/base\inputenc.sty
 Package: inputenc 2021/02/14 v1.3d Input encoding file
 \inpenc@prehook=\toks17
@@ -1057,101 +1036,102 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 \tf@toc=\write4
 \openout4 = `main_esqueleto.toc'.
 
- [2
+ [1
 
-{C:/Users/edgau/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ec.enc}{C:/
-Users/edgau/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}{C:/
-Users/edgau/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-rm.enc}{C:/User
-s/edgau/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathsy.enc}]
+{C:/Users/edgau/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/edga
+u/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ec.enc}{C:/Users/edgau/Ap
+pData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}{C:/Users/edgau/Ap
+pData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-rm.enc}{C:/Users/edgau/AppDat
+a/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathsy.enc}]
 
-Package natbib Warning: Citation `Kishino2013' on page 3 undefined on input lin
+Package natbib Warning: Citation `Kishino2013' on page 2 undefined on input lin
 e 170.
 
 
-Package natbib Warning: Citation `Kishino2015' on page 3 undefined on input lin
+Package natbib Warning: Citation `Kishino2015' on page 2 undefined on input lin
 e 170.
 
 
-Package natbib Warning: Citation `Kishino2020' on page 3 undefined on input lin
+Package natbib Warning: Citation `Kishino2020' on page 2 undefined on input lin
 e 170.
 
 
-Package natbib Warning: Citation `Ra2016' on page 3 undefined on input line 170
+Package natbib Warning: Citation `Ra2016' on page 2 undefined on input line 170
 .
 
 
-Package natbib Warning: Citation `ElGhoroury2016' on page 3 undefined on input 
+Package natbib Warning: Citation `ElGhoroury2016' on page 2 undefined on input 
 line 170.
 
 
-Package natbib Warning: Citation `Wang2014' on page 3 undefined on input line 1
+Package natbib Warning: Citation `Wang2014' on page 2 undefined on input line 1
 70.
 
 
-Package natbib Warning: Citation `Funato2008' on page 3 undefined on input line
+Package natbib Warning: Citation `Funato2008' on page 2 undefined on input line
  170.
 
 
-Package natbib Warning: Citation `Xiong2021' on page 3 undefined on input line 
+Package natbib Warning: Citation `Xiong2021' on page 2 undefined on input line 
 170.
 
 
-Package natbib Warning: Citation `Huang2020' on page 3 undefined on input line 
+Package natbib Warning: Citation `Huang2020' on page 2 undefined on input line 
 170.
 
 
-Package natbib Warning: Citation `Li2024' on page 3 undefined on input line 170
+Package natbib Warning: Citation `Li2024' on page 2 undefined on input line 170
 .
 
 
-Package natbib Warning: Citation `Lin2020' on page 3 undefined on input line 17
+Package natbib Warning: Citation `Lin2020' on page 2 undefined on input line 17
 0.
 
 
-Package natbib Warning: Citation `AufderMaur2016' on page 3 undefined on input 
+Package natbib Warning: Citation `AufderMaur2016' on page 2 undefined on input 
 line 170.
 
 
-Package natbib Warning: Citation `Sekiguchi2010' on page 3 undefined on input l
+Package natbib Warning: Citation `Sekiguchi2010' on page 2 undefined on input l
 ine 170.
 
 
-Package natbib Warning: Citation `Kishino2009' on page 3 undefined on input lin
+Package natbib Warning: Citation `Kishino2009' on page 2 undefined on input lin
 e 170.
 
 
-Package natbib Warning: Citation `Plessey2025' on page 3 undefined on input lin
+Package natbib Warning: Citation `Plessey2025' on page 2 undefined on input lin
 e 170.
 
 
-Package natbib Warning: Citation `Zaumseil2006' on page 3 undefined on input li
+Package natbib Warning: Citation `Zaumseil2006' on page 2 undefined on input li
 ne 170.
 
 
-Package natbib Warning: Citation `LiuLau2014EDL' on page 3 undefined on input l
+Package natbib Warning: Citation `LiuLau2014EDL' on page 2 undefined on input l
 ine 170.
 
 
-Package natbib Warning: Citation `Liu2014APL' on page 3 undefined on input line
+Package natbib Warning: Citation `Liu2014APL' on page 2 undefined on input line
  170.
 
 
-Package natbib Warning: Citation `Liu2015' on page 3 undefined on input line 17
+Package natbib Warning: Citation `Liu2015' on page 2 undefined on input line 17
 0.
 
 
-Package natbib Warning: Citation `Liu2018' on page 3 undefined on input line 17
+Package natbib Warning: Citation `Liu2018' on page 2 undefined on input line 17
 0.
 
 
-Package natbib Warning: Citation `Hartensveld2019' on page 3 undefined on input
+Package natbib Warning: Citation `Hartensveld2019' on page 2 undefined on input
  line 170.
 
 
-Package natbib Warning: Citation `Bharadwaj2020' on page 3 undefined on input l
+Package natbib Warning: Citation `Bharadwaj2020' on page 2 undefined on input l
 ine 170.
 
-<figuras/figD_ventana_movil.png, id=27, 937.904pt x 342.4795pt>
+<figuras/figD_ventana_movil.png, id=23, 937.904pt x 342.4795pt>
 File: figuras/figD_ventana_movil.png Graphic file (type png)
 <use figuras/figD_ventana_movil.png>
 Package pdftex.def Info: figuras/figD_ventana_movil.png  used on input line 174
@@ -1399,13 +1379,13 @@ misspelled it (e.g., `\hobx'), type `I' and the correct
 spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
-<figuras/figC_vista_superior.png, id=30, 798.5835pt x 189.9095pt>
+<figuras/figC_vista_superior.png, id=26, 798.5835pt x 189.9095pt>
 File: figuras/figC_vista_superior.png Graphic file (type png)
 <use figuras/figC_vista_superior.png>
 Package pdftex.def Info: figuras/figC_vista_superior.png  used on input line 20
 5.
 (pdftex.def)             Requested size: 418.82375pt x 99.59966pt.
-<figuras/figA_corte_transversal.png, id=31, 854.59274pt x 412.30035pt>
+<figuras/figA_corte_transversal.png, id=27, 854.59274pt x 412.30035pt>
 File: figuras/figA_corte_transversal.png Graphic file (type png)
 <use figuras/figA_corte_transversal.png>
 Package pdftex.def Info: figuras/figA_corte_transversal.png  used on input line
@@ -1722,20 +1702,20 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-Package natbib Warning: Citation `Jena2002' on page 3 undefined on input line 2
+Package natbib Warning: Citation `Jena2002' on page 2 undefined on input line 2
 26.
 
 
-Package natbib Warning: Citation `Rajan2004' on page 3 undefined on input line 
+Package natbib Warning: Citation `Rajan2004' on page 2 undefined on input line 
 226.
 
 
-Package natbib Warning: Citation `Simon2010' on page 3 undefined on input line 
+Package natbib Warning: Citation `Simon2010' on page 2 undefined on input line 
 226.
 
-[3 <./figuras/figD_ventana_movil.png>] [4 <./figuras/figC_vista_superior.png> <
+[2 <./figuras/figD_ventana_movil.png>] [3 <./figuras/figC_vista_superior.png> <
 ./figuras/figA_corte_transversal.png>]
-<figuras/figB_pila_epitaxial.png, id=53, 770.3982pt x 426.03165pt>
+<figuras/figB_pila_epitaxial.png, id=49, 770.3982pt x 426.03165pt>
 File: figuras/figB_pila_epitaxial.png Graphic file (type png)
 <use figuras/figB_pila_epitaxial.png>
 Package pdftex.def Info: figuras/figB_pila_epitaxial.png  used on input line 23
@@ -3789,28 +3769,28 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-Package natbib Warning: Citation `Kishino2009' on page 5 undefined on input lin
+Package natbib Warning: Citation `Kishino2009' on page 4 undefined on input lin
 e 268.
 
 
-Package natbib Warning: Citation `Sekiguchi2010' on page 5 undefined on input l
+Package natbib Warning: Citation `Sekiguchi2010' on page 4 undefined on input l
 ine 268.
 
 
-Package natbib Warning: Citation `Ibbetson2000' on page 5 undefined on input li
+Package natbib Warning: Citation `Ibbetson2000' on page 4 undefined on input li
 ne 268.
 
 
-Package natbib Warning: Citation `Saito2006' on page 5 undefined on input line 
+Package natbib Warning: Citation `Saito2006' on page 4 undefined on input line 
 268.
 
-[5 <./figuras/figB_pila_epitaxial.png>]
+[4 <./figuras/figB_pila_epitaxial.png>]
 
-Package natbib Warning: Citation `Tan1990' on page 6 undefined on input line 27
+Package natbib Warning: Citation `Tan1990' on page 5 undefined on input line 27
 8.
 
 
-Package natbib Warning: Citation `BenDaniel1966' on page 6 undefined on input l
+Package natbib Warning: Citation `BenDaniel1966' on page 5 undefined on input l
 ine 299.
 
 ! Undefined control sequence.
@@ -3858,15 +3838,15 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-Package natbib Warning: Citation `Vurgaftman2003' on page 6 undefined on input 
+Package natbib Warning: Citation `Vurgaftman2003' on page 5 undefined on input 
 line 307.
 
 
-Package natbib Warning: Citation `Bernardini1997' on page 6 undefined on input 
+Package natbib Warning: Citation `Bernardini1997' on page 5 undefined on input 
 line 307.
 
 
-Package natbib Warning: Citation `Ambacher2002' on page 6 undefined on input li
+Package natbib Warning: Citation `Ambacher2002' on page 5 undefined on input li
 ne 307.
 
 LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 3
@@ -3875,11 +3855,11 @@ LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 3
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 
-Package natbib Warning: Citation `Vurgaftman2003' on page 6 undefined on input 
+Package natbib Warning: Citation `Vurgaftman2003' on page 5 undefined on input 
 line 313.
 
 
-Package natbib Warning: Citation `Bernardini1997' on page 6 undefined on input 
+Package natbib Warning: Citation `Bernardini1997' on page 5 undefined on input 
 line 313.
 
 ! Undefined control sequence.
@@ -3927,11 +3907,11 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-Package natbib Warning: Citation `Vurgaftman2003' on page 6 undefined on input 
+Package natbib Warning: Citation `Vurgaftman2003' on page 5 undefined on input 
 line 313.
 
 
-Package natbib Warning: Citation `Bernardini1997' on page 6 undefined on input 
+Package natbib Warning: Citation `Bernardini1997' on page 5 undefined on input 
 line 313.
 
 ! Undefined control sequence.
@@ -4590,10 +4570,10 @@ misspelled it (e.g., `\hobx'), type `I' and the correct
 spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
-[6{C:/Users/edgau/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathex.en
+[5{C:/Users/edgau/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathex.en
 c}]
 
-Package natbib Warning: Citation `Varshni1967' on page 7 undefined on input lin
+Package natbib Warning: Citation `Varshni1967' on page 6 undefined on input lin
 e 351.
 
 ! Undefined control sequence.
@@ -4773,7 +4753,7 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-Package natbib Warning: Citation `Tan1990' on page 7 undefined on input line 37
+Package natbib Warning: Citation `Tan1990' on page 6 undefined on input line 37
 2.
 
 ! Undefined control sequence.
@@ -4865,7 +4845,7 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-Package natbib Warning: Citation `Smorchkova1999' on page 7 undefined on input 
+Package natbib Warning: Citation `Smorchkova1999' on page 6 undefined on input 
 line 372.
 
 ! Undefined control sequence.
@@ -5281,7 +5261,7 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-Package natbib Warning: Citation `Rajan2004' on page 7 undefined on input line 
+Package natbib Warning: Citation `Rajan2004' on page 6 undefined on input line 
 372.
 
 ! Undefined control sequence.
@@ -5417,7 +5397,7 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-Package natbib Warning: Citation `Ambacher2000' on page 7 undefined on input li
+Package natbib Warning: Citation `Ambacher2000' on page 6 undefined on input li
 ne 372.
 
 ! Undefined control sequence.
@@ -5553,11 +5533,11 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-Package natbib Warning: Citation `Smorchkova1999' on page 7 undefined on input 
+Package natbib Warning: Citation `Smorchkova1999' on page 6 undefined on input 
 line 381.
 
 
-Package natbib Warning: Citation `Rajan2004' on page 7 undefined on input line 
+Package natbib Warning: Citation `Rajan2004' on page 6 undefined on input line 
 381.
 
 ! Undefined control sequence.
@@ -5693,11 +5673,11 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-Package natbib Warning: Citation `Smorchkova1999' on page 7 undefined on input 
+Package natbib Warning: Citation `Smorchkova1999' on page 6 undefined on input 
 line 381.
 
 
-Package natbib Warning: Citation `Rajan2004' on page 7 undefined on input line 
+Package natbib Warning: Citation `Rajan2004' on page 6 undefined on input line 
 381.
 
 ! Undefined control sequence.
@@ -6051,7 +6031,7 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-LaTeX Warning: Reference `eq:TE' on page 7 undefined on input line 404.
+LaTeX Warning: Reference `eq:TE' on page 6 undefined on input line 404.
 
 ! Undefined control sequence.
 <argument> ...\l_siunitx_quantity_prefix_mode_str 
@@ -6141,7 +6121,7 @@ misspelled it (e.g., `\hobx'), type `I' and the correct
 spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
-[7]
+[6]
 ! Undefined control sequence.
 <argument> ...\l_siunitx_quantity_prefix_mode_str 
                                                   :n
@@ -6253,13 +6233,13 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-Package natbib Warning: Citation `Sze2007' on page 8 undefined on input line 41
+Package natbib Warning: Citation `Sze2007' on page 7 undefined on input line 41
 2.
 
 
-LaTeX Warning: Reference `eq:TE' on page 8 undefined on input line 412.
+LaTeX Warning: Reference `eq:TE' on page 7 undefined on input line 412.
 
-<figuras/fig_S2_cierre.png, id=105, 700.2963pt x 297.0297pt>
+<figuras/fig_S2_cierre.png, id=100, 700.2963pt x 297.0297pt>
 File: figuras/fig_S2_cierre.png Graphic file (type png)
 <use figuras/fig_S2_cierre.png>
 Package pdftex.def Info: figuras/fig_S2_cierre.png  used on input line 416.
@@ -6793,7 +6773,7 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-LaTeX Warning: Reference `eq:TE' on page 8 undefined on input line 427.
+LaTeX Warning: Reference `eq:TE' on page 7 undefined on input line 427.
 
 ! Undefined control sequence.
 <argument> ...\l_siunitx_quantity_prefix_mode_str 
@@ -6840,7 +6820,7 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-LaTeX Warning: Reference `eq:TE' on page 8 undefined on input line 427.
+LaTeX Warning: Reference `eq:TE' on page 7 undefined on input line 427.
 
 ! Undefined control sequence.
 <argument> ...\l_siunitx_quantity_prefix_mode_str 
@@ -6950,84 +6930,4 @@ If that doesn't work, type  X <return>  to quit.
                 $
 l.431 ...E}}$ (\si{\ampere\per\square\centi\meter}
                                                   ) \\
-I've inserted a begin-math/end-math symbol since I think
-you left one out. Proceed, with fingers crossed.
-
-! Extra }, or forgotten $.
-\__siunitx_print_unit:n ...x_unit_mode_str :n}{#1}
-                                                  
-l.431 ...E}}$ (\si{\ampere\per\square\centi\meter}
-                                                  ) \\
-I've deleted a group-closing symbol because it seems to be
-spurious, as in `$x}$'. But perhaps the } is legitimate and
-you forgot something else, as in `\hbox{$x}'. In such cases
-the way to recover is to insert both the forgotten and the
-deleted material, e.g., by typing `I$}'.
-
-! Missing $ inserted.
-<inserted text> 
-                $
-l.431 ...E}}$ (\si{\ampere\per\square\centi\meter}
-                                                  ) \\
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-! Missing } inserted.
-<inserted text> 
-                }
-l.431 ...E}}$ (\si{\ampere\per\square\centi\meter}
-                                                  ) \\
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-! Undefined control sequence.
-<argument> \l__siunitx_number_exponent_mode_str 
-                                                
-l.433 ...$\rightarrow$ n-\GaN & 1.25 & \num{2e-15}
-                                                   \\
-The control sequence at the end of the top line
-of your error message was never \def'ed. If you have
-misspelled it (e.g., `\hobx'), type `I' and the correct
-spelling (e.g., `I\hbox'). Otherwise just continue,
-and I'll forget about whatever was undefined.
-
-! Undefined control sequence.
-<argument> ...l__siunitx_number_exponent_mode_str 
-                                                  :nnnnnnn
-l.433 ...$\rightarrow$ n-\GaN & 1.25 & \num{2e-15}
-                                                   \\
-The control sequence at the end of the top line
-of your error message was never \def'ed. If you have
-misspelled it (e.g., `\hobx'), type `I' and the correct
-spelling (e.g., `I\hbox'). Otherwise just continue,
-and I'll forget about whatever was undefined.
-
-! Undefined control sequence.
-<argument> \l__siunitx_number_exponent_mode_str 
-                                                
-l.433 ...$\rightarrow$ n-\GaN & 1.25 & \num{2e-15}
-                                                   \\
-The control sequence at the end of the top line
-of your error message was never \def'ed. If you have
-misspelled it (e.g., `\hobx'), type `I' and the correct
-spelling (e.g., `I\hbox'). Otherwise just continue,
-and I'll forget about whatever was undefined.
-
-! Undefined control sequence.
-<argument> \l__siunitx_number_round_mode_str 
-                                             
-l.433 ...$\rightarrow$ n-\GaN & 1.25 & \num{2e-15}
-                                                   \\
-The control sequence at the end of the top line
-of your error message was never \def'ed. If you have
-misspelled it (e.g., `\hobx'), type `I' and the correct
-spelling (e.g., `I\hbox'). Otherwise just continue,
-and I'll forget about whatever was undefined.
-
-! Undefined control sequence.
+I'v
