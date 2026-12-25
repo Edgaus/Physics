@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schrödinger-Poisson</title>
+<style>
+:root {
+  color-scheme: light;
+  --fondo:#f4f5f7; --panel:#ffffff; --tinta:#191919; --gris:#5f6368; --linea:#dfe1e5; --malla:#ececef;
+  --campo:#f7f8fa; --capa:25,25,25; --acento:#1f6fd0; --acento-tinta:#ffffff; --aviso:#8a5a00; --aviso-f:#fff6e0;
+  --error:#b3261e; --error-f:#fdecea; --bien:#1b7a34;
+  --s0:#257de0; --s1:#f47230; --s2:#00b894; --s3:#f2a600; --s4:#ee7fac; --s5:#008a17; --n:#6a4ce2;
+}
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --fondo:#111213; --panel:#191919; --tinta:#efefef; --gris:#a2a5aa; --linea:#34363a; --malla:#26282b;
+  --campo:#222426; --capa:255,255,255; --acento:#4b9bf2; --acento-tinta:#0c1420; --aviso:#f0c265; --aviso-f:#33290f;
+  --error:#f2a29b; --error-f:#3a1c1a; --bien:#5fcb7c;
+  --s0:#338ced; --s1:#e76624; --s2:#00a888; --s3:#d28e05; --s4:#e24d8b; --s5:#0aac23; --n:#9887ef;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--fondo); color:var(--tinta); font:14px/1.45 system-ui,"Segoe UI",sans-serif }
+button,input,select { font:inherit; color:inherit }
+button { cursor:pointer; border:1px solid var(--linea); background:var(--panel); border-radius:7px; padding:6px 11px }
+button:hover:not(:disabled) { border-color:var(--gris) }
+button:disabled { opacity:.35; cursor:default }
+button.principal { background:var(--acento); border-color:var(--acento); color:var(--acento-tinta); font-weight:600 }
+button.mini { border:0; background:none; padding:2px 6px; color:var(--gris); border-radius:5px }
+button.mini:hover:not(:disabled) { background:var(--malla); color:var(--tinta) }
+:focus-visible { outline:2px solid var(--acento); outline-offset:1px }
+input,select { width:100%; min-width:0; background:var(--campo); border:1px solid var(--linea); border-radius:6px; padding:5px 7px }
+input.mal { border-color:var(--error); background:var(--error-f) }
+input[type=range] { padding:0; border:0; background:none; accent-color:var(--acento) }
+input[type=checkbox] { width:auto; accent-color:var(--acento) }
+.num { font-variant-numeric:tabular-nums }
+
+header { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:12px 20px; border-bottom:1px solid var(--linea); background:var(--panel) }
+h1 { font-size:17px; margin:0; font-weight:650 }
+header .estado { color:var(--gris); margin-left:auto; text-align:right }
+main { display:grid; grid-template-columns:392px minmax(0,1fr); gap:16px; padding:16px 20px; align-items:start }
+section { background:var(--panel); border:1px solid var(--linea); border-radius:11px; padding:14px 16px }
+#izq { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; min-width:0 }
+h2 { font-size:14px; margin:0 0 10px; font-weight:650 }
+label { color:var(--gris); font-size:12.5px; display:block }
+.fila { display:grid; gap:10px; grid-template-columns:1fr 1fr }
+.fila + .fila, .fila + .control, .control + .control, .control + .fila { margin-top:12px }
+
+.capa { border:1px solid var(--linea); border-radius:8px; padding:8px 10px; margin-bottom:8px }
+.capa.activa { border-color:var(--acento) }
+.capa .arriba { display:flex; align-items:center; gap:4px; margin-bottom:6px }
+.capa .arriba select { width:auto; font-weight:600; margin-right:auto }
+.capa .muestra { width:14px; height:14px; border-radius:4px; border:1px solid var(--linea); margin-right:4px; flex:none }
+.capa .datos { display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:8px }
+.capa .par { display:flex; align-items:center; gap:4px }
+.control .cab { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:3px }
+.control .cab input { width:86px; text-align:right }
+.marca { display:flex; gap:8px; align-items:flex-start; color:var(--tinta); font-size:13.5px; margin-top:10px }
+.marca input { margin-top:3px }
+.marca small { color:var(--gris); display:block }
+details summary { cursor:pointer; font-weight:650 }
+details[open] summary { margin-bottom:10px }
+
+#der { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; min-width:0 }
+#cifras { display:grid; grid-template-columns:repeat(4,1fr); gap:0; padding:0 }
+#cifras div { padding:12px 16px; border-left:1px solid var(--linea) }
+#cifras div:first-child { border-left:0 }
+#cifras b { display:block; font-size:21px; font-weight:620; white-space:nowrap }
+#cifras span { color:var(--gris); font-size:12.5px }
+#mensaje { border-radius:9px; padding:10px 14px; background:var(--aviso-f); color:var(--aviso); display:flex; gap:12px; align-items:center }
+#mensaje.error { background:var(--error-f); color:var(--error) }
+#mensaje button { margin-left:auto; flex:none; color:var(--tinta) }
+[hidden] { display:none !important }
+nav { display:flex; gap:4px; border-bottom:1px solid var(--linea); margin:-4px -16px 12px; padding:0 12px; overflow-x:auto }
+nav button { border:0; background:none; border-radius:0; padding:8px 10px; color:var(--gris); border-bottom:2px solid transparent; white-space:nowrap }
+nav button[aria-selected=true] { color:var(--tinta); border-color:var(--acento); font-weight:600 }
+.barra { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px }
+.barra label { display:flex; gap:6px; align-items:center; color:var(--tinta); font-size:13px }
+.barra .lado { margin-left:auto; display:flex; gap:8px }
+.barra select { width:auto }
+svg { display:block; width:100%; user-select:none; touch-action:pan-y }
+svg text { fill:var(--gris); font-size:12px; font-family:inherit }
+svg text.t { fill:var(--tinta) }
+.calculando #graficas { opacity:.55; transition:opacity .15s .25s }
+#globo { position:fixed; pointer-events:none; background:var(--panel); border:1px solid var(--linea); border-radius:8px; padding:8px 11px; font-size:12.5px; box-shadow:0 4px 16px rgba(0,0,0,.16); z-index:5; white-space:nowrap }
+#globo i { display:inline-block; width:10px; height:3px; border-radius:2px; margin-right:7px; vertical-align:middle }
+#globo td:last-child { text-align:right; padding-left:14px }
+table { border-collapse:collapse }
+.tabla { width:100% }
+.tabla th { text-align:right; font-weight:500; color:var(--gris); font-size:12.5px }
+.tabla td, .tabla th { padding:7px 10px; border-bottom:1px solid var(--linea); text-align:right }
+.tabla th:first-child, .tabla td:first-child { text-align:left }
+.punto { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:8px }
+pre { margin:0; padding:14px; background:var(--campo); border-radius:8px; overflow:auto; max-height:560px; font:12.5px/1.5 Consolas,ui-monospace,monospace }
+p.nota { color:var(--gris); font-size:12.5px; margin:8px 0 0; max-width:75ch }
+.campos { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-bottom:12px }
+.campos label { width:110px } .campos label.ancho { width:230px }
+#figura img { max-width:100%; background:#fff; border-radius:8px }
+@media (max-width:1000px) { main { grid-template-columns:minmax(0,1fr) } #cifras { grid-template-columns:1fr 1fr } #cifras b { font-size:18px } #cifras div:nth-child(3) { border-left:0 } #cifras div:nth-child(n+3) { border-top:1px solid var(--linea) } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Schrödinger-Poisson</h1>
+  <span class="estado num" id="estado" role="status"></span>
+  <button id="calcular" class="principal">Calcular</button>
+  <button id="tema" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
+</header>
+<main>
+  <div id="izq">
+    <section>
+      <div class="fila">
+        <label>Ejemplo <select id="ejemplo"></select></label>
+        <label>Sustrato (red a) <select id="sustrato"></select></label>
+      </div>
+    </section>
+    <section>
+      <h2>Capas, de la superficie al sustrato</h2>
+      <div id="capas"></div>
+      <button id="agregar">Agregar capa</button>
+    </section>
+    <section>
+      <h2>Condiciones</h2>
+      <div id="condiciones"></div>
+      <label class="marca"><input type="checkbox" id="poisson"><span>Resolver Poisson
+        <small>Sin esto solo se resuelve Schrödinger en banda plana.</small></span></label>
+    </section>
+    <section>
+      <details>
+        <summary>Numérico</summary>
+        <div class="fila">
+          <label>Paso de malla (Å) <input id="h" class="num"></label>
+          <label>Escalones por gradiente <input id="pasos" class="num"></label>
+        </div>
+        <label class="marca"><input type="checkbox" id="todos"><span>Usar todos los estados ocupados
+          <small>Quítalo para el comportamiento exacto de main.py, que pasa solo 20 estados a Poisson y a veces no converge.</small></span></label>
+        <label class="marca"><input type="checkbox" id="auto"><span>Recalcular al cambiar algo</span></label>
+      </details>
+    </section>
+  </div>
+  <div id="der">
+    <div id="mensaje" hidden><span></span><button hidden>Usar todos los estados ocupados</button></div>
+    <section id="cifras" class="num"></section>
+    <section>
+      <nav role="tablist" id="pestanas"></nav>
+      <div data-hoja="bandas">
+        <div class="barra">
+          <label><input type="checkbox" id="verEv"> Banda de valencia</label>
+          <label><input type="checkbox" id="logN"> Densidad en escala log</label>
+          <label>Estados <select id="nEst"><option>1<option>2<option>3<option>4<option>5<option>6</select></label>
+          <span class="lado"><button id="zona">Zona activa</button><button id="todo">Ver todo</button><button id="csv">Bajar CSV</button></span>
+        </div>
+        <div id="graficas"></div>
+        <p class="nota">Arrastra sobre la gráfica para acercarte. Arrastra una interfaz en la franja de capas para cambiar el espesor.</p>
+      </div>
+      <div data-hoja="estados" hidden><div id="tablaEstados"></div></div>
+      <div data-hoja="barrido" hidden>
+        <div class="campos">
+          <label class="ancho">Variable <select id="bVar"></select></label>
+          <label>Desde <input id="bDe" class="num"></label>
+          <label>Hasta <input id="bA" class="num"></label>
+          <label>Puntos <input id="bN" class="num"></label>
+          <button id="barrer" class="principal">Barrer</button>
+          <button id="bCsv" disabled>Bajar CSV</button>
+        </div>
+        <div class="barra"><label><input type="checkbox" id="bLog"> <span>n<sub>s</sub> en escala log</span></label><span id="bEstado" class="num" style="color:var(--gris)"></span></div>
+        <div id="gBarrido"></div>
+      </div>
+      <div data-hoja="convergencia" hidden><div id="gConv"></div></div>
+      <div data-hoja="figura" hidden>
+        <p class="nota" style="margin:0 0 10px">La figura que dibuja tu graficas.py con el resultado actual.</p>
+        <div id="figura"></div>
+      </div>
+      <div data-hoja="codigo" hidden>
+        <div class="barra"><span style="color:var(--gris)">La misma llamada, para correrla sin la interfaz.</span><span class="lado"><button id="copiar">Copiar</button></span></div>
+        <pre id="codigo"></pre>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="globo" class="num" hidden></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const COLOR = k => `var(--s${k})`;
+const capa = (material, espesor, x0 = 0, x1 = x0, Nd = 0) => ({ material, espesor, x0, x1, Nd });
+const base = { sustrato: 'GaN', barrera: 1, VG: 0, T: 300, h: 2, pasos: 20, poisson: true, todos: true };
+
+const EJEMPLOS = {
+  'HEMT AlGaN/GaN': { ...base, barrera: 1.42, capas: [capa('AlGaN', 250, 0.27), capa('GaN', 3000)] },
+  'Canal de AlGaN graduado (PolFET)': { ...base, barrera: 0.9,
+    capas: [capa('GaN', 50), capa('AlGaN', 1000, 0.3, 0), capa('GaN', 3000)] },
+  'Heterounión GaAs/AlGaAs (Tan 1990)': { ...base, sustrato: 'GaAs', barrera: 0.75, T: 4,
+    capas: [capa('GaAs', 150, 0, 0, 1e18), capa('AlGaAs', 200, 0.3, 0.3, 1e18), capa('AlGaAs', 50, 0.3), capa('GaAs', 4100)] },
+  'Pozo InGaN/GaN': { ...base, barrera: 0.5, h: 1,
+    capas: [capa('GaN', 300, 0, 0, 1e18), capa('InGaN', 30, 0.2), capa('GaN', 1000, 0, 0, 1e18)] },
+  'Pozo cuadrado AlGaAs/GaAs (sin Poisson)': { ...base, sustrato: 'GaAs', h: 1, poisson: false, barrera: 0,
+    capas: [capa('AlGaAs', 200, 0.3), capa('GaAs', 56), capa('AlGaAs', 200, 0.3)] },
+};
+const CONDICIONES = [
+  { id: 'VG', nombre: 'Voltaje de compuerta V_G (V)', min: -10, max: 3, paso: 0.05 },
+  { id: 'barrera', nombre: 'Barrera Schottky Φ_B (eV)', min: 0, max: 3, paso: 0.01 },
+  { id: 'T', nombre: 'Temperatura (K)', min: 4, max: 500, paso: 1 },
+];
+const HOJAS = { bandas: 'Bandas', estados: 'Subbandas', barrido: 'Barrido', convergencia: 'Convergencia', figura: 'Figura original', codigo: 'Código' };
+
+let M, D, R = null, delta = [], vista = null, reloj, cancelar = null, barrido = null, hoja = 'bandas';
+const V = { Ev: false, log: true, est: 2, auto: true, tema: matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro' };
+
+/* ---------- utilidades ---------- */
+const clon = o => JSON.parse(JSON.stringify(o));
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+const sup = n => String(n).replace(/./g, c => SUP[c]);
+const cient = (v, d = 2) => { if (!v) return '0'; const [m, e] = v.toExponential(d).split('e'); return `${m} × 10${sup(+e)}`; };
+const fijo = (v, d) => v.toFixed(d).replace('-', '−');
+const numero = t => { const v = Number(String(t).trim().replace(',', '.').replace('−', '-')); return String(t).trim() === '' ? NaN : v; };
+const texto = v => v !== 0 && (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3) ? v.toExponential().replace('e+', 'e') : String(+v.toFixed(6));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const bajar = (nombre, contenido) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenido], { type: 'text/csv' })); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e3); };
+const guardar = () => { try { localStorage.setItem('sp', JSON.stringify({ D, V })); } catch {} };
+const cation = m => ({ AlGaN: 'Al', InGaN: 'In', AlInN: 'Al', AlGaAs: 'Al', InGaAs: 'In', AlInAs: 'Al' }[m] || 'x');
+const nombreCapa = c => { if (!M.ternarios[c.material]) return c.material; const p = v => +(v * 100).toFixed(1); return `${c.material} ${p(c.x0)}${c.x0 !== c.x1 ? '→' + p(c.x1) : ''}%`; };
+const gap = c => { const t = M.ternarios[c.material], x = (c.x0 + c.x1) / 2; return t ? x * M.Eg[t[0]] + (1 - x) * M.Eg[t[1]] : M.Eg[c.material]; };
+function tono(c) {                       // más oscuro = mayor gap, relativo a la estructura
+  const g = D.capas.map(gap), lo = Math.min(...g), hi = Math.max(...g);
+  return `rgba(var(--capa),${(0.03 + (hi > lo ? 0.13 * (gap(c) - lo) / (hi - lo) : 0)).toFixed(3)})`;
+}
+
+/* ---------- panel de entrada ---------- */
+function campo(input, objeto, llave, valido, al) {
+  input.value = texto(objeto[llave]);
+  input.oninput = () => {
+    const v = numero(input.value), ok = Number.isFinite(v) && valido(v);
+    input.classList.toggle('mal', !ok);
+    if (ok) { objeto[llave] = v; al && al(v); cambio(); }
+  };
+  input.onblur = () => { if (input.classList.contains('mal')) { input.value = texto(objeto[llave]); input.classList.remove('mal'); } };
+}
+
+function pintarCapas() {
+  const caja = $('capas'); caja.innerHTML = '';
+  const familia = M.nitruros.includes(D.capas[0].material) ? 'nitruros' : 'arsenuros';
+  const opciones = m => ['nitruros', 'arsenuros'].map(f => `<optgroup label="${f === 'nitruros' ? 'Nitruros' : 'Arsenuros'}">${M[f].map(o => `<option${o === m ? ' selected' : ''}>${o}</option>`).join('')}</optgroup>`).join('');
+  D.capas.forEach((c, i) => {
+    const ter = !!M.ternarios[c.material], e = document.createElement('div');
+    e.className = 'capa';
+    e.innerHTML = `<div class="arriba"><span class="muestra"></span><select aria-label="Material de la capa ${i + 1}">${opciones(c.material)}</select>
+      <button class="mini" title="Subir" aria-label="Subir capa ${i + 1}" ${i ? '' : 'disabled'}>↑</button>
+      <button class="mini" title="Bajar" aria-label="Bajar capa ${i + 1}" ${i < D.capas.length - 1 ? '' : 'disabled'}>↓</button>
+      <button class="mini" title="Duplicar" aria-label="Duplicar capa ${i + 1}">⧉</button>
+      <button class="mini" title="Quitar" aria-label="Quitar capa ${i + 1}" ${D.capas.length > 1 ? '' : 'disabled'}>✕</button></div>
+      <div class="datos"><label>${ter ? `x de ${cation(c.material)}, inicio → fin` : 'Composición'}<span class="par">${ter
+        ? `<input class="num" aria-label="x inicial, capa ${i + 1}">→<input class="num" aria-label="x final, capa ${i + 1}">` : '<input disabled value="binario">'}</span></label>
+      <label>Espesor (Å)<input class="num espesor"></label><label>N_D (cm⁻³)<input class="num"></label></div>`;
+    const [sel, arr, aba, dup, qui] = e.querySelectorAll('.arriba select, .arriba button'), inp = [...e.querySelectorAll('.datos input')];
+    const muestra = () => caja.querySelectorAll('.muestra').forEach((m, k) => m.style.background = tono(D.capas[k]));
+    sel.onchange = () => {
+      const nueva = M.nitruros.includes(sel.value) ? 'nitruros' : 'arsenuros';
+      c.material = sel.value;
+      if (M.ternarios[c.material]) { if (!ter) c.x0 = c.x1 = 0.2; } else c.x0 = c.x1 = 0;
+      if (nueva !== familia) {           // main.py usa una sola familia: las demás capas la siguen
+        const eq = nueva === 'nitruros' ? { GaAs: 'GaN', AlAs: 'AlN', InAs: 'InN', AlGaAs: 'AlGaN', InGaAs: 'InGaN', AlInAs: 'AlInN' }
+                                        : { GaN: 'GaAs', AlN: 'AlAs', InN: 'InAs', AlGaN: 'AlGaAs', InGaN: 'InGaAs', AlInN: 'AlInAs' };
+        D.capas.forEach(o => { if (o !== c) o.material = eq[o.material] || o.material; });
+        D.sustrato = nueva === 'nitruros' ? 'GaN' : 'GaAs'; $('sustrato').value = D.sustrato;
+      }
+      pintarCapas(); cambio();
+    };
+    const mover = d => { D.capas.splice(i + d, 0, D.capas.splice(i, 1)[0]); pintarCapas(); cambio(); };
+    arr.onclick = () => mover(-1); aba.onclick = () => mover(1);
+    dup.onclick = () => { D.capas.splice(i, 0, clon(c)); pintarCapas(); cambio(); };
+    qui.onclick = () => { D.capas.splice(i, 1); pintarCapas(); cambio(); };
+    if (ter) {
+      const frac = v => v >= 0 && v <= 1;
+      campo(inp[0], c, 'x0', frac, v => { if (inp[1].dataset.igual) { c.x1 = v; inp[1].value = texto(v); } muestra(); });
+      campo(inp[1], c, 'x1', frac, muestra);
+      const marcar = () => c.x0 === c.x1 ? inp[1].dataset.igual = 1 : delete inp[1].dataset.igual;
+      marcar(); inp[1].addEventListener('input', marcar);   // si eran iguales, la composición uniforme se mantiene
+    }
+    campo(e.querySelector('.espesor'), c, 'espesor', v => v > 0);
+    campo(inp[inp.length - 1], c, 'Nd', v => v >= 0);
+    caja.append(e); if (i === D.capas.length - 1) muestra();
+  });
+  opcionesBarrido();
+}
+
+function pintarEntrada() {
+  $('sustrato').innerHTML = M.sustratos.map(s => `<option>${s}</option>`).join(''); $('sustrato').value = D.sustrato;
+  $('condiciones').innerHTML = CONDICIONES.map(c => `<div class="control"><div class="cab"><label for="r${c.id}">${c.nombre}</label><input class="num" id="n${c.id}" aria-label="${c.nombre}"></div><input type="range" id="r${c.id}" min="${c.min}" max="${c.max}" step="${c.paso}"></div>`).join('');
+  CONDICIONES.forEach(c => {
+    const r = $('r' + c.id), n = $('n' + c.id); r.value = D[c.id];
+    campo(n, D, c.id, v => c.id !== 'T' || v >= 1, v => r.value = v);
+    r.oninput = () => { D[c.id] = +r.value; n.value = texto(D[c.id]); n.classList.remove('mal'); cambio(); };
+  });
+  campo($('h'), D, 'h', v => v >= 0.1 && v <= 20);
+  campo($('pasos'), D, 'pasos', v => v >= 1 && v <= 200 && Number.isInteger(v));
+  for (const k of ['poisson', 'todos']) { $(k).checked = D[k]; $(k).onchange = () => { D[k] = $(k).checked; cambio(); }; }
+  pintarCapas();
+}
+
+function cambio() {
+  guardar(); clearTimeout(reloj); $('ejemplo').value = '';
+  if (V.auto) reloj = setTimeout(calcular, 450);
+  else $('estado').textContent = 'Hay cambios sin calcular';
+}
+
+/* ---------- cálculo ---------- */
+async function pedir(datos, alIterar, señal) {
+  const r = await fetch('/resolver', { method: 'POST', body: JSON.stringify(datos), signal: señal });
+  const lector = r.body.pipeThrough(new TextDecoderStream()).getReader();
+  let resto = '', fin = null;
+  for (;;) {
+    const { value, done } = await lector.read(); if (done) break;
+    const partes = (resto + value).split('\n'); resto = partes.pop();
+    for (const p of partes) { const m = JSON.parse(p.replace(/\b(NaN|-?Infinity)\b/g, 'null')); m.tipo === 'iteracion' ? alIterar && alIterar(m) : fin = m; }
+  }
+  if (!fin) throw new Error('El servidor cerró la conexión.');
+  if (fin.tipo === 'error') throw new Error(fin.mensaje);
+  return fin;
+}
+
+function mensaje(t, clase = '', boton = false) {
+  const m = $('mensaje'); m.hidden = !t; m.className = clase; m.firstChild.textContent = t || ''; m.lastChild.hidden = !boton;
+}
+const ocupado = si => { document.body.classList.toggle('calculando', si); $('calcular').textContent = si ? 'Detener' : 'Calcular'; };
+const sinServidor = e => e instanceof TypeError ? 'No hay conexión con UI.py. Revisa que siga corriendo en la terminal.' : e.message;
+
+async function calcular() {
+  clearTimeout(reloj);
+  if (cancelar) cancelar.abort();
+  const yo = cancelar = new AbortController(), t0 = performance.now(); delta = [];
+  ocupado(true); $('estado').textContent = 'Calculando…';
+  try {
+    const envio = clon(D), r = await pedir(envio, m => {
+      if (yo !== cancelar) return;
+      delta.push(m.delta); $('estado').textContent = `Iteración ${m.i}, máx |ΔΦ| = ${m.delta == null ? '∞' : m.delta.toExponential(1)} V`;
+      if (hoja === 'convergencia') dibujarConv();
+    }, yo.signal);
+    if (yo !== cancelar) return;
+    const s = ((performance.now() - t0) / 1000).toFixed(1);
+    if (!r.convergio) {
+      $('estado').textContent = `No convergió en ${r.iteraciones} iteraciones`;
+      mensaje(`No convergió en ${r.iteraciones} iteraciones. ${R ? 'Las gráficas siguen mostrando el último resultado que sí convergió. ' : ''}${D.todos ? 'Prueba con menos dopaje, un paso de malla menor o capas más delgadas.' : 'Suele pasar cuando hay más de 20 estados ocupados.'}`, '', !D.todos);
+    } else {
+      const antes = R && R.bordes.join(); R = r; R.capas = envio.capas; R.poisson = envio.poisson; R.todos = envio.todos;
+      if (!vista || antes !== r.bordes.join()) vista = zonaActiva();
+      $('estado').textContent = `${D.poisson ? `Convergió en ${r.iteraciones} iteraciones, ` : ''}${s} s, ${r.x.length} nodos`;
+      mensaje(r.faltan ? 'Convergió, pero el estado 20 todavía está ocupado: main.py deja fuera parte de los electrones y n_s puede salir bajo.' : '', '', r.faltan);
+    }
+    pintarResultado();
+  } catch (e) {
+    if (yo !== cancelar) return;
+    if (e.name === 'AbortError') $('estado').textContent = 'Detenido';
+    else { $('estado').textContent = 'Sin resultado nuevo'; mensaje(sinServidor(e), 'error', !D.todos && delta.length > 0); }
+  }
+  if (yo === cancelar) { cancelar = null; ocupado(false); }
+}
+
+function zonaActiva() {
+  const b = R.bordes, fin = b[b.length - 1], u = b[b.length - 2];
+  return [0, Math.min(fin, u + Math.max(300, 0.4 * u))];
+}
+
+/* ---------- gráficas (SVG) ---------- */
+const MI = 66, MD = 58;                 // márgenes izquierdo y derecho, iguales en todas
+function marcas(a, b, n) {
+  const p = 10 ** Math.floor(Math.log10((b - a) / n)), f = [1, 2, 5, 10].find(k => (b - a) / (k * p) <= n) * p, r = [];
+  for (let i = Math.ceil(a / f - 1e-9); i * f <= b + f * 1e-6; i++) r.push(+(i * f).toPrecision(12));
+  return r;
+}
+const decimales = t => t.length < 2 ? 2 : Math.max(0, -Math.floor(Math.log10(t[1] - t[0]) + 1e-9));
+function ruta(x, y, X, Y, i0 = 0, i1 = x.length - 1) {
+  let s = ''; for (let i = i0; i <= i1; i++) if (y[i] != null) s += (s ? 'L' : 'M') + X(x[i]).toFixed(1) + ' ' + Y(y[i]).toFixed(1); return s;
+}
+/* marco común: ejes, malla y títulos. devuelve [svg, Y] */
+function marco(W, H, ar, ab, X, tx, y0, y1, log, titY, titX) {
+  const Y = v => log ? H - ab - (Math.log10(Math.max(v, 1e-300)) - y0) / (y1 - y0) * (H - ab - ar) : H - ab - (v - y0) / (y1 - y0) * (H - ab - ar);
+  let s = '';
+  const ty = log ? marcas(y0, y1, 6).filter(Number.isInteger).map(e => 10 ** e) : marcas(y0, y1, 7), d = decimales(ty);
+  for (const v of ty) s += `<line x1="${MI}" x2="${W - MD}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--malla)"/><text x="${MI - 8}" y="${Y(v) + 4}" text-anchor="end">${log ? '10' + sup(Math.round(Math.log10(v))) : fijo(v, d)}</text>`;
+  const dx = decimales(tx);
+  if (titX) for (const v of tx) s += `<text x="${X(v)}" y="${H - ab + 18}" text-anchor="middle">${fijo(v, dx)}</text>`;
+  s += `<line x1="${MI}" x2="${W - MD}" y1="${H - ab}" y2="${H - ab}" stroke="var(--linea)"/>`;
+  s += `<text class="t" transform="translate(14 ${(ar + H - ab) / 2}) rotate(-90)" text-anchor="middle">${titY}</text>`;
+  if (titX) s += `<text class="t" x="${(MI + W - MD) / 2}" y="${H - 4}" text-anchor="middle">${titX}</text>`;
+  return [s, Y];
+}
+const svg = (W, H, s, extra = '') => `<svg viewBox="0 0 ${W} ${H}" height="${H}" ${extra}>${s}</svg>`;
+
+function separar(ys, minimo) {           // evita que las etiquetas directas se encimen
+  const o = ys.map((y, i) => [y, i]).sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < o.length; i++) o[i][0] = Math.max(o[i][0], o[i - 1][0] + minimo);
+  const r = []; o.forEach(([y, i]) => r[i] = y); return r;
+}
+
+function dibujar() {
+  const caja = $('graficas'); if (!R || hoja !== 'bandas') return;
+  const W = Math.max(caja.clientWidth, 300), [a, b] = vista, X = z => MI + (z - a) / (b - a) * (W - MI - MD);
+  const x = R.x; let i0 = x.findIndex(v => v >= a), i1 = x.length - 1; while (x[i1] > b) i1--;
+  i0 = Math.max(i0 - 1, 0); i1 = Math.min(i1 + 1, x.length - 1);
+  const tx = marcas(a, b, 8), nE = Math.min(V.est, R.E.length), id = 'recorte';
+  const clip = (H, ar, ab) => `<clipPath id="${id}${H}"><rect x="${MI}" y="${ar}" width="${W - MI - MD}" height="${H - ar - ab}"/></clipPath>`;
+  const bandas = (H, ar, ab) => R.capas.map((c, i) => { const p = Math.max(R.bordes[i], a), q = Math.min(R.bordes[i + 1], b); return q > p ? `<rect x="${X(p)}" y="${ar}" width="${X(q) - X(p)}" height="${H - ar - ab}" fill="${tono(c)}"/>` : ''; }).join('');
+
+  // franja de capas
+  let f = '';
+  R.capas.forEach((c, i) => {
+    const p = Math.max(R.bordes[i], a), q = Math.min(R.bordes[i + 1], b); if (q <= p) return;
+    const w = X(q) - X(p), t = nombreCapa(c);
+    f += `<rect x="${X(p)}" y="4" width="${w}" height="30" fill="${tono(c)}" stroke="var(--linea)"/>`;
+    if (w > t.length * 7 + 8) f += `<text class="t" x="${X(p) + w / 2}" y="23" text-anchor="middle">${t}</text>`;
+    else f += `<title>${t}</title>`;
+  });
+  R.capas.forEach((c, i) => { const q = R.bordes[i + 1]; if (q >= a && q <= b) f += `<g class="borde" data-i="${i}" style="cursor:ew-resize"><rect x="${X(q) - 7}" y="0" width="14" height="38" fill="transparent"/><rect x="${X(q) - 2}" y="9" width="4" height="20" rx="2" fill="var(--gris)"/><title>Arrastra para cambiar el espesor de ${nombreCapa(c)}</title></g>`; });
+
+  // (a) bandas y estados
+  let lo = 0, hi = 0; for (let i = i0; i <= i1; i++) { lo = Math.min(lo, R.Ec[i]); hi = Math.max(hi, R.Ec[i]); if (V.Ev) lo = Math.min(lo, R.Ev[i]); }
+  for (let k = 0; k < nE; k++) { lo = Math.min(lo, R.E[k]); hi = Math.max(hi, R.E[k]); }
+  const mar = 0.06 * (hi - lo) || 0.1; lo -= mar; hi += mar;
+  const H1 = 400; let [s, Y] = marco(W, H1, 6, 8, X, tx, lo, hi, false, 'Energía (eV)');
+  let g = bandas(H1, 6, 8), pmax = 0; for (let k = 0; k < nE; k++) for (const v of R.psi2[k]) pmax = Math.max(pmax, v);
+  const alto = 0.2 * (hi - lo) / pmax;
+  for (let k = nE - 1; k >= 0; k--) {
+    const p = R.psi2[k], y = p.map(v => R.E[k] + v * alto);
+    let j0 = i0, j1 = i1; while (j0 < j1 && p[j0] * alto < 0.003 * (hi - lo)) j0++; while (j1 > j0 && p[j1] * alto < 0.003 * (hi - lo)) j1--;
+    g += `<line x1="${MI}" x2="${W - MD}" y1="${Y(R.E[k])}" y2="${Y(R.E[k])}" stroke="${COLOR(k)}" stroke-width="1" opacity=".55"/>`;
+    if (j1 > j0) { const d = ruta(x, y, X, Y, j0, j1); g += `<path d="${d}L${X(x[j1])} ${Y(R.E[k])}L${X(x[j0])} ${Y(R.E[k])}Z" fill="${COLOR(k)}" opacity=".22"/><path d="${d}" fill="none" stroke="${COLOR(k)}" stroke-width="2"/>`; }
+  }
+  if (R.poisson) g += `<line x1="${MI}" x2="${W - MD}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--gris)" stroke-dasharray="2 4" stroke-width="1.5"/>`;
+  g += `<path d="${ruta(x, R.Ec, X, Y, i0, i1)}" fill="none" stroke="var(--tinta)" stroke-width="2"/>`;
+  if (V.Ev) g += `<path d="${ruta(x, R.Ev, X, Y, i0, i1)}" fill="none" stroke="var(--gris)" stroke-width="2"/>`;
+  const et = [['E_c', R.Ec[i1], 'var(--tinta)'], ...(V.Ev ? [['E_v', R.Ev[i1], 'var(--gris)']] : []), ...(R.poisson ? [['E_F', 0, 'var(--gris)']] : []), ...R.E.slice(0, nE).map((e, k) => ['E_' + k, e, COLOR(k)])];
+  const ye = separar(et.map(e => Y(e[1])), 14), sobra = Math.max(0, Math.max(...ye) - (H1 - 10));
+  et.forEach(([t, v, c], i) => g += `</g><g><line x1="${W - MD + 2}" x2="${W - MD + 12}" y1="${Y(v)}" y2="${ye[i] - sobra}" stroke="${c}" stroke-width="2"/><text class="t" x="${W - MD + 16}" y="${ye[i] - sobra + 4}">${t[0]}<tspan font-size="9" dy="3">${t.slice(2)}</tspan></text>`);
+  s = clip(H1, 6, 8) + s + `<g clip-path="url(#${id}${H1})">` + g + '</g>';
+
+  // (b) densidades
+  const H2 = 222; let nmax = 0; for (let i = i0; i <= i1; i++) nmax = Math.max(nmax, R.n[i], R.Nd[i]);
+  if (!nmax) nmax = 1e18;
+  const e1 = Math.ceil(Math.log10(nmax * 1.3)), y0 = V.log ? e1 - 6 : 0, y1 = V.log ? e1 : nmax * 1.08;
+  const ex = Math.floor(Math.log10(nmax)), u = V.log ? 1 : 10 ** ex;
+  const [m2, Y2] = marco(W, H2, 10, 40, X, tx, y0, V.log ? y1 : y1 / u, V.log, V.log ? 'Densidad (cm⁻³)' : `Densidad (10${sup(ex)} cm⁻³)`, 'z (Å)');
+  const nn = R.n.map(v => v / u), dd = R.Nd.map(v => v / u);
+  let q = clip(H2, 10, 40) + m2 + `<g clip-path="url(#${id}${H2})">${bandas(H2, 10, 40)}<path d="${ruta(x, dd, X, Y2, i0, i1)}" fill="none" stroke="var(--gris)" stroke-width="1.5" stroke-dasharray="5 4"/><path d="${ruta(x, nn, X, Y2, i0, i1)}" fill="none" stroke="var(--n)" stroke-width="2"/></g>`;
+  q += `<g transform="translate(${W - MD - 172} 24)"><line x2="18" stroke="var(--n)" stroke-width="2"/><text class="t" x="24" y="4">electrones</text><line x1="100" x2="118" stroke="var(--gris)" stroke-width="1.5" stroke-dasharray="5 4"/><text class="t" x="124" y="4">N<tspan font-size="9" dy="3">D</tspan></text></g>`;
+  const cruz = H => `<line class="cruz" y1="6" y2="${H}" stroke="var(--gris)" visibility="hidden"/><rect class="lupa" y="6" height="${H - 6}" fill="var(--acento)" opacity=".15" visibility="hidden"/>`;
+  caja.innerHTML = svg(W, 38, f) + svg(W, H1, s + cruz(H1 - 8), 'class="traza" style="cursor:crosshair" role="img" aria-label="Diagrama de bandas"') + svg(W, H2, q + cruz(H2 - 40), 'class="traza" style="cursor:crosshair" role="img" aria-label="Densidad de electrones"');
+  interactuar(caja, W, X, nE);
+}
+
+function interactuar(caja, W, X, nE) {
+  const [a, b] = vista, trazas = caja.querySelectorAll('.traza');
+  const aZ = e => { const r = trazas[0].getBoundingClientRect(); return Math.min(b, Math.max(a, a + ((e.clientX - r.left) * W / r.width - MI) / (W - MI - MD) * (b - a))); };
+  let desde = null;
+  trazas.forEach(t => {
+    t.onpointerdown = e => { if (e.button) return; desde = aZ(e); t.setPointerCapture(e.pointerId); };
+    t.onpointermove = e => {
+      const z = aZ(e), x = R.x; let i = 0, j = x.length - 1; while (j - i > 1) { const m = (i + j) >> 1; x[m] < z ? i = m : j = m; }
+      if (z - x[i] > x[j] - z) i = j;
+      caja.querySelectorAll('.cruz').forEach(c => { c.setAttribute('x1', X(x[i])); c.setAttribute('x2', X(x[i])); c.setAttribute('visibility', 'visible'); });
+      caja.querySelectorAll('.lupa').forEach(l => { if (desde == null) return; l.setAttribute('x', X(Math.min(desde, z))); l.setAttribute('width', Math.abs(X(z) - X(desde))); l.setAttribute('visibility', 'visible'); });
+      const fila = (c, n, v) => `<tr><td><i style="background:${c}"></i>${n}</td><td>${v}</td></tr>`;
+      const k = Math.max(0, R.bordes.findIndex(q => q >= x[i] - 1e-6) - 1);
+      globo(e, `<b>z = ${fijo(x[i], 1)} Å</b>, ${nombreCapa(R.capas[k])}<table>` + fila('var(--tinta)', 'E<sub>c</sub>', fijo(R.Ec[i], 4) + ' eV') + (V.Ev ? fila('var(--gris)', 'E<sub>v</sub>', fijo(R.Ev[i], 4) + ' eV') : '')
+        + R.E.slice(0, nE).map((E, q) => fila(COLOR(q), `|ψ<sub>${q}</sub>|²`, cient(R.psi2[q][i]) + ' Å⁻¹')).join('') + fila('var(--n)', 'n', cient(R.n[i]) + ' cm⁻³') + fila('var(--gris)', 'N<sub>D</sub>', cient(R.Nd[i]) + ' cm⁻³') + '</table>');
+    };
+    t.onpointerup = e => { const z = aZ(e), d = desde; desde = null; if (d != null && Math.abs(X(z) - X(d)) > 8) { vista = [Math.min(d, z), Math.max(d, z)]; $('globo').hidden = true; } dibujar(); };
+    t.onpointerleave = () => { if (desde != null) return; $('globo').hidden = true; caja.querySelectorAll('.cruz').forEach(c => c.setAttribute('visibility', 'hidden')); };
+    t.ondblclick = () => { vista = zonaActiva(); dibujar(); };
+  });
+  caja.querySelectorAll('.borde').forEach(g => g.onpointerdown = e => {
+    const i = +g.dataset.i, c = D.capas[i]; if (!c || D.capas.length !== R.capas.length) return;
+    const z0 = aZ(e), t0 = c.espesor, input = document.querySelectorAll('#capas .espesor')[i]; g.setPointerCapture(e.pointerId); input.closest('.capa').classList.add('activa');
+    g.onpointermove = m => { const d = aZ(m) - z0, p = t0 < 100 ? 1 : 5; c.espesor = Math.max(p, Math.round((t0 + d) / p) * p); input.value = texto(c.espesor); g.setAttribute('transform', `translate(${X(z0 + c.espesor - t0) - X(z0)})`); globo(m, `<b>${nombreCapa(c)}</b>: ${texto(c.espesor)} Å`); };
+    g.onpointerup = () => { g.onpointermove = null; $('globo').hidden = true; input.closest('.capa').classList.remove('activa'); if (c.espesor !== t0) cambio(); };
+  });
+}
+
+function globo(e, html) {
+  const g = $('globo'); g.innerHTML = html; g.hidden = false;
+  const w = g.offsetWidth, h = g.offsetHeight; g.style.left = (e.clientX + 16 + w > innerWidth ? e.clientX - w - 16 : e.clientX + 16) + 'px'; g.style.top = Math.max(6, Math.min(e.clientY + 14, innerHeight - h - 6)) + 'px';
+}
+
+function dibujarConv() {
+  const d = delta.map(v => v == null ? null : Math.max(v, 1e-12)), W = Math.max($('gConv').clientWidth, 300), H = 340;
+  if (!d.length) { $('gConv').innerHTML = '<p class="nota">Sin Poisson no hay iteraciones.</p>'; return; }
+  const v = d.filter(q => q != null), n = Math.max(d.length, 10), X = i => MI + (i - 1) / (n - 1) * (W - MI - MD);
+  const lo = Math.min(-6, Math.floor(Math.log10(Math.min(...v)))), hi = Math.max(1, Math.ceil(Math.log10(Math.max(...v))));
+  const [s, Y] = marco(W, H, 12, 40, X, marcas(1, n, 8).filter(Number.isInteger), lo, hi, true, 'máx |ΔΦ| (V)', 'Iteración');
+  $('gConv').innerHTML = svg(W, H, s + `<line x1="${MI}" x2="${W - MD}" y1="${Y(M.tol)}" y2="${Y(M.tol)}" stroke="var(--gris)" stroke-dasharray="5 4"/><text class="t" x="${W - MD}" y="${Y(M.tol) - 6}" text-anchor="end">tolerancia de main.py</text><path d="${ruta(d.map((_, i) => i + 1), d, X, Y)}" fill="none" stroke="var(--s0)" stroke-width="2"/>`, 'role="img" aria-label="Convergencia"');
+}
+
+function pintarResultado() {
+  if (R) {
+    const n = Math.max(...R.n), cifra = (t, v) => `<div><span>${t}</span><b>${v}</b></div>`;
+    $('cifras').innerHTML = cifra('Densidad n<sub>s</sub> (cm⁻²)', cient(R.ns)) + cifra('Estado base E<sub>0</sub> (meV)', fijo(R.E[0] * 1e3, 2)) + cifra('E<sub>1</sub> − E<sub>0</sub> (meV)', fijo((R.E[1] - R.E[0]) * 1e3, 2)) + cifra('Pico de n (cm⁻³)', cient(n));
+    $('tablaEstados').innerHTML = `<table class="tabla num"><tr><th>Estado</th><th>E (meV)</th><th>E − E<sub>0</sub> (meV)</th><th>Posición media (Å)</th><th>Población (cm⁻²)</th><th>% de n<sub>s</sub></th></tr>` + R.E.map((E, k) => {
+      let z = 0, w = 0; R.psi2[k].forEach((p, i) => { const l = ((R.x[i + 1] ?? R.x[i]) - (R.x[i - 1] ?? R.x[i])) / 2; z += p * l * R.x[i]; w += p * l; });
+      return `<tr><td><span class="punto" style="background:${COLOR(k)}"></span>E<sub>${k}</sub></td><td>${fijo(E * 1e3, 2)}</td><td>${fijo((E - R.E[0]) * 1e3, 2)}</td><td>${fijo(z / w, 1)}</td><td>${cient(R.ns_k[k])}</td><td>${R.ns ? (100 * R.ns_k[k] / R.ns).toFixed(1) : '0'}</td></tr>`; }).join('') + `</table><p class="nota">Las energías se miden desde ${R.poisson ? 'el nivel de Fermi' : 'el fondo de la banda de conducción'}.</p>`;
+    codigo();
+  }
+  pintarHoja();
+}
+
+function pintarHoja() {
+  if (hoja === 'bandas') dibujar();
+  if (hoja === 'convergencia') dibujarConv();
+  if (hoja === 'barrido') dibujarBarrido();
+  if (hoja === 'figura') $('figura').innerHTML = R ? `<img alt="Figura de graficas.py" src="/figura?${Date.now()}">` : '';
+}
+
+function codigo() {
+  const q = R.llamada, lista = v => '[' + v.map(e => typeof e === 'string' ? `"${e}"` : Array.isArray(e) ? lista(e) : String(+(+e).toPrecision(12))).join(', ') + ']';
+  $('codigo').textContent = `import main as sp
+
+structure   = ${lista(q.structure)}
+composition = ${lista(q.composition)}
+thickness   = ${lista(q.thickness)}
+Nd          = ${lista(q.Nd)}
+mesh        = ${lista(q.mesh_array)}
+
+sp.calculator_Schordinger(structure, "${q.substrate}", composition, thickness, mesh, Nd=Nd,
+                          Poisson=${q.Poisson ? 'True' : 'False'}, Phi_B=${+q.Phi_B.toPrecision(8)}, T=${q.T})` + (R.todos && q.Poisson ? '\n\n# Ojo: este resultado usa todos los estados ocupados. main.py solo pasa 20 a Poisson\n# (m = 20), así que esta llamada directa puede dar distinto o no converger.' : '');
+}
+
+/* ---------- barrido ---------- */
+function opcionesBarrido() {
+  const s = $('bVar'), antes = s.value; let o = '<option value="VG">Voltaje de compuerta (V)</option><option value="T">Temperatura (K)</option>';
+  D.capas.forEach((c, i) => { const n = `capa ${i + 1}, ${c.material}`; o += `<option value="espesor:${i}">Espesor de ${n} (Å)</option>`; if (M.ternarios[c.material]) o += c.x0 === c.x1 ? `<option value="x:${i}">Composición de ${n}</option>` : `<option value="x0:${i}">x inicial de ${n}</option><option value="x1:${i}">x final de ${n}</option>`; o += `<option value="Nd:${i}">N_D de ${n} (cm⁻³)</option>`; });
+  s.innerHTML = o; if ([...s.options].some(q => q.value === antes)) s.value = antes; else rangoBarrido();
+}
+function rangoBarrido() {
+  const [k, i] = $('bVar').value.split(':'), v = k === 'VG' ? 0 : k === 'T' ? 300 : D.capas[i][k === 'x' ? 'x0' : k];
+  const [a, b] = k === 'VG' ? [-6, 1] : k === 'T' ? [10, 400] : k === 'Nd' ? [0, v || 1e18] : k === 'espesor' ? [Math.max(D.h, v / 5), v * 1.5] : [0.05, 0.4];
+  $('bDe').value = texto(a); $('bA').value = texto(b); $('bN').value = $('bN').value || 8;
+}
+let paraBarrido = null;
+async function barrer() {
+  if (paraBarrido) return paraBarrido.abort();
+  const a = numero($('bDe').value), b = numero($('bA').value), n = numero($('bN').value), [k, i] = $('bVar').value.split(':');
+  const mal = !Number.isFinite(a) || !Number.isFinite(b) || a === b ? 'Desde y Hasta deben ser números distintos.' : !Number.isInteger(n) || n < 2 || n > 100 ? 'Puntos debe ser un entero entre 2 y 100.' : '';
+  if (mal) { $('bEstado').textContent = mal; return; }
+  const datos = clon(D); datos.barrido = true; paraBarrido = new AbortController(); $('barrer').textContent = 'Detener';
+  barrido = { k, nombre: $('bVar').selectedOptions[0].text, puntos: [], a, b, fallos: 0 };
+  try {
+    for (let j = 0; j < n; j++) {
+      const v = +(a + (b - a) * j / (n - 1)).toPrecision(8);
+      $('bEstado').textContent = `Punto ${j + 1} de ${n}`;
+      if (i === undefined) datos[k] = v; else if (k === 'x') datos.capas[i].x0 = datos.capas[i].x1 = v; else datos.capas[i][k] = v;
+      let r = null, falla = '';
+      try { r = await pedir(datos, null, paraBarrido.signal); } catch (e) { if (e.name === 'AbortError' || e instanceof TypeError) throw e; falla = e.message; }
+      const ok = r && r.convergio; if (!ok) { barrido.fallos++; barrido.falla = falla || 'no convergió'; }
+      barrido.puntos.push({ v, ns: ok ? r.ns : null, E0: ok ? r.E[0] * 1e3 : null, E1: ok ? r.E[1] * 1e3 : null }); dibujarBarrido();
+    }
+    $('bEstado').textContent = resumenBarrido();
+  } catch (e) { $('bEstado').textContent = e.name === 'AbortError' ? 'Detenido' : sinServidor(e); }
+  paraBarrido = null; $('barrer').textContent = 'Barrer'; $('bCsv').disabled = !barrido.puntos.length;
+}
+function resumenBarrido() {
+  const p = barrido.puntos.filter(q => q.ns != null); let t = '';
+  if (barrido.k === 'VG') for (let i = 1; i < p.length; i++) if ((p[i - 1].ns - 1e11) * (p[i].ns - 1e11) < 0) { t = `V_th ≈ ${fijo(p[i - 1].v + (1e11 - p[i - 1].ns) / (p[i].ns - p[i - 1].ns) * (p[i].v - p[i - 1].v), 2)} V (n_s = 10¹¹ cm⁻²). `; break; }
+  if (barrido.fallos) t += `${barrido.fallos} de ${barrido.puntos.length} puntos sin resultado (${barrido.falla}).${D.todos ? '' : ' Prueba "Usar todos los estados ocupados".'}`;
+  return t || 'Listo';
+}
+function dibujarBarrido() {
+  const caja = $('gBarrido'); if (!barrido) { caja.innerHTML = '<p class="nota">Elige una variable y su rango. Cada punto es un cálculo completo con la estructura actual.</p>'; return; }
+  const B = barrido, p = B.puntos.filter(q => q.ns != null); if (!p.length) { caja.innerHTML = ''; return; }
+  const W = Math.max(caja.clientWidth, 300), a = Math.min(B.a, B.b), b = Math.max(B.a, B.b), X = v => MI + (v - a) / (b - a) * (W - MI - MD), xs = p.map(q => q.v), tx = marcas(a, b, 8);
+  const linea = (ys, Y, c) => `<path d="${ruta(xs, ys, X, Y)}" fill="none" stroke="${c}" stroke-width="2"/>` + ys.map((y, i) => `<circle cx="${X(xs[i])}" cy="${Y(y)}" r="4.5" fill="${c}" stroke="var(--panel)" stroke-width="2"/>`).join('');
+  const nm = Math.max(...p.map(q => q.ns)) || 1e12, ex = Math.floor(Math.log10(nm)), u = 10 ** ex, log = $('bLog').checked, e1 = Math.ceil(Math.log10(nm * 1.2));
+  const [m1, Y1] = log ? marco(W, 280, 12, 8, X, tx, e1 - 6, e1, true, 'n_s (cm⁻²)') : marco(W, 280, 12, 8, X, tx, 0, nm / u * 1.1, false, `n_s (10${sup(ex)} cm⁻²)`);
+  const piso = 10 ** (e1 - 6), t = p.flatMap(q => [q.E0, q.E1]), lo = Math.min(...t), hi = Math.max(...t), m = 0.1 * (hi - lo) || 5;
+  const [m2, Y2] = marco(W, 260, 12, 40, X, tx, lo - m, hi + m, false, 'Energía (meV)', B.nombre);
+  const u2 = p[p.length - 1], ye = separar([Y2(u2.E0), Y2(u2.E1)], 14), lado = X(u2.v);
+  const zona = H => `<line class="cruz" y1="8" y2="${H}" stroke="var(--gris)" visibility="hidden"/><rect x="${MI}" y="0" width="${W - MI - MD}" height="${H}" fill="transparent" class="zona"/>`;
+  caja.innerHTML = svg(W, 280, m1 + linea(p.map(q => log ? Math.max(q.ns, piso) : q.ns / u), Y1, 'var(--n)') + zona(272), 'role="img" aria-label="Densidad contra variable"')
+    + svg(W, 260, m2 + linea(p.map(q => q.E0), Y2, COLOR(0)) + linea(p.map(q => q.E1), Y2, COLOR(1)) + [0, 1].map(k => `<text class="t" x="${lado + 10}" y="${ye[k] + 4}">E<tspan font-size="9" dy="3">${k}</tspan></text>`).join('') + zona(220), 'role="img" aria-label="Energías contra variable"');
+  caja.querySelectorAll('.zona').forEach(z => {
+    z.onpointermove = e => { const r = z.getBoundingClientRect(), v = a + (e.clientX - r.left) / r.width * (b - a), q = p.reduce((s, o) => Math.abs(o.v - v) < Math.abs(s.v - v) ? o : s);
+      caja.querySelectorAll('.cruz').forEach(c => { c.setAttribute('x1', X(q.v)); c.setAttribute('x2', X(q.v)); c.setAttribute('visibility', 'visible'); });
+      globo(e, `<b>${esc(B.nombre)}: ${texto(q.v)}</b><table><tr><td><i style="background:var(--n)"></i>n<sub>s</sub></td><td>${cient(q.ns)} cm⁻²</td></tr><tr><td><i style="background:${COLOR(0)}"></i>E<sub>0</sub></td><td>${fijo(q.E0, 2)} meV</td></tr><tr><td><i style="background:${COLOR(1)}"></i>E<sub>1</sub></td><td>${fijo(q.E1, 2)} meV</td></tr></table>`); };
+    z.onpointerleave = () => { $('globo').hidden = true; caja.querySelectorAll('.cruz').forEach(c => c.setAttribute('visibility', 'hidden')); };
+  });
+}
+
+/* ---------- arranque ---------- */
+function ponerTema() { document.documentElement.dataset.tema = V.tema; }
+(async () => {
+  M = await (await fetch('/materiales')).json();
+  let g = null; try { g = JSON.parse(localStorage.getItem('sp')); } catch {}
+  D = clon(Object.values(EJEMPLOS)[0]); if (g && g.D && g.D.capas) { D = { ...D, ...g.D }; Object.assign(V, g.V); }
+  ponerTema();
+  $('ejemplo').innerHTML = '<option value="">Elegir…</option>' + Object.keys(EJEMPLOS).map(e => `<option>${e}</option>`).join('');
+  if (!g) $('ejemplo').selectedIndex = 1;
+  $('ejemplo').onchange = () => { const n = $('ejemplo').value; if (!n) return; D = clon(EJEMPLOS[n]); pintarEntrada(); guardar(); calcular(); };
+  $('sustrato').onchange = () => { D.sustrato = $('sustrato').value; cambio(); };
+  $('agregar').onclick = () => { const u = D.capas[D.capas.length - 1]; D.capas.push({ ...clon(u), espesor: 100 }); pintarCapas(); cambio(); };
+  $('calcular').onclick = () => cancelar ? cancelar.abort() : calcular();
+  $('mensaje').lastChild.onclick = () => { D.todos = true; $('todos').checked = true; guardar(); calcular(); };
+  $('tema').onclick = () => { V.tema = V.tema === 'oscuro' ? 'claro' : 'oscuro'; ponerTema(); guardar(); };
+  $('auto').checked = V.auto; $('auto').onchange = () => { V.auto = $('auto').checked; guardar(); };
+  $('verEv').checked = V.Ev; $('verEv').onchange = () => { V.Ev = $('verEv').checked; guardar(); dibujar(); };
+  $('logN').checked = V.log; $('logN').onchange = () => { V.log = $('logN').checked; guardar(); dibujar(); };
+  $('nEst').value = V.est; $('nEst').onchange = () => { V.est = +$('nEst').value; guardar(); dibujar(); };
+  $('zona').onclick = () => { if (R) { vista = zonaActiva(); dibujar(); } };
+  $('todo').onclick = () => { if (R) { vista = [0, R.bordes[R.bordes.length - 1]]; dibujar(); } };
+  $('csv').onclick = () => { if (R) bajar('schrodinger_poisson.csv', ['z_A,Ec_eV,Ev_eV,n_cm-3,Nd_cm-3,' + R.E.map((_, k) => `psi2_${k}_1/A`).join(), ...R.x.map((x, i) => [x, R.Ec[i], R.Ev[i], R.n[i], R.Nd[i], ...R.psi2.map(p => p[i])].join())].join('\n')); };
+  $('pestanas').innerHTML = Object.entries(HOJAS).map(([k, t]) => `<button role="tab" data-k="${k}" aria-selected="${k === hoja}">${t}</button>`).join('');
+  $('pestanas').onclick = e => { const k = e.target.dataset.k; if (!k) return; hoja = k; document.querySelectorAll('nav button').forEach(q => q.setAttribute('aria-selected', q.dataset.k === k)); document.querySelectorAll('[data-hoja]').forEach(q => q.hidden = q.dataset.hoja !== k); pintarHoja(); };
+  $('bVar').onchange = rangoBarrido; $('barrer').onclick = barrer; $('bLog').onchange = dibujarBarrido;
+  $('bCsv').onclick = () => bajar('barrido.csv', [`"${barrido.nombre}",ns_cm-2,E0_meV,E1_meV`, ...barrido.puntos.map(q => [q.v, q.ns ?? '', q.E0 ?? '', q.E1 ?? ''].join())].join('\n'));
+  $('copiar').onclick = async () => { await navigator.clipboard.writeText($('codigo').textContent); $('copiar').textContent = 'Copiado'; setTimeout(() => $('copiar').textContent = 'Copiar', 1500); };
+  let ancho = innerWidth; addEventListener('resize', () => { if (innerWidth !== ancho) { ancho = innerWidth; pintarHoja(); } });
+  pintarEntrada(); calcular();
+})();
+</script>
+</body>
+</html>
