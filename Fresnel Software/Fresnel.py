@@ -3,7 +3,7 @@ from tkinter import ttk, filedialog, messagebox
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import numpy as np
-from scipy.interpolate import interp1d as interp1 
+from scipy.interpolate import PchipInterpolator
 from pathlib import Path # CORREGIDO
 import json 
 import ComplexFresnelMatrix as cfm 
@@ -84,6 +84,7 @@ class LayerStackApp(tk.Tk):
         self.sim_data = None
         self.exp_data = None
         self.file_name = None
+        self.sim_amplitude = None # Amplitud aplicada a sim_data (None si es una simulación sin ajuste)
 
         # Simulation Variables
         self.lambda_start = tk.DoubleVar(value=300.0)
@@ -97,6 +98,8 @@ class LayerStackApp(tk.Tk):
         self.opt_method = tk.StringVar(value="differential_evolution") 
         self.opt_lam_start = tk.DoubleVar(value=350.0)
         self.opt_lam_end = tk.DoubleVar(value=1000.0)
+        self.opt_amp_limit = tk.DoubleVar(value=fe.DEFAULT_AMP_LIMIT)
+        self.opt_amplitude = tk.StringVar(value="—")
         
         self.setup_styles()
         self.setup_layout()
@@ -143,7 +146,7 @@ class LayerStackApp(tk.Tk):
         layer_box = ttk.LabelFrame(left, text="Multilayer Structure", labelanchor='n', style="SubTitle.TLabelframe", padding=10)
         layer_box.grid(row=0, column=0, sticky="nsew", pady=15)
         
-        self.layer_canvas = tk.Canvas(layer_box, bg="#121212", highlightthickness=0, height=300, width=420)
+        self.layer_canvas = tk.Canvas(layer_box, bg="#121212", highlightthickness=0, height=230, width=420)
         self.layer_scrollbar = ttk.Scrollbar(layer_box, orient="vertical", command=self.layer_canvas.yview)
         
         self.scrollable_frame = ttk.Frame(self.layer_canvas)
@@ -207,6 +210,15 @@ class LayerStackApp(tk.Tk):
         self.opt_spin_end = ttk.Spinbox(opt_inner, textvariable=self.opt_lam_end, from_=200, to=2000, increment=1.0, width=20, state="disabled")
         self.opt_spin_end.grid(row=3, column=1, padx=(30, 0), pady=5)
 
+        # Amplitud: factor que multiplica la curva simulada, libre solo entre 1 - límite y 1 + límite
+        ttk.Label(opt_inner, text="Límite de amplitud (±)").grid(row=4, column=0, pady=(15, 0))
+        self.opt_spin_amp = ttk.Spinbox(opt_inner, textvariable=self.opt_amp_limit, from_=0.0, to=0.5, increment=0.01, format="%.2f", width=14, state="disabled")
+        self.opt_spin_amp.grid(row=5, column=0, pady=5)
+
+        ttk.Label(opt_inner, text="Amplitud ajustada").grid(row=4, column=1, padx=(30, 0), pady=(15, 0))
+        self.amp_label = ttk.Label(opt_inner, textvariable=self.opt_amplitude, foreground="#2ecc71", font=("Segoe UI", 10, "bold"))
+        self.amp_label.grid(row=5, column=1, padx=(30, 0), pady=5)
+
         # ================= ROW 3: Action Buttons =================
         action_box = ttk.Frame(left)
         action_box.grid(row=3, column=0, sticky="ew", pady=10) 
@@ -232,6 +244,11 @@ class LayerStackApp(tk.Tk):
         
         self.coord_label = tk.Label(right, text="λ: -- nm   |   Respuesta: --", bg="#121212", fg="#888888", font=("Segoe UI", 10, "bold"))
         self.coord_label.pack(side="top", anchor="ne", pady=(0, 5))
+
+        # Avisos del último cálculo: rango recortado, amplitud o espesores en su límite
+        self.notice_label = tk.Label(right, text="", bg="#121212", fg="#f5b041", font=("Segoe UI", 10), justify="left", anchor="w", wraplength=600)
+        self.notice_label.pack(side="top", fill="x")
+        self.notice_label.bind("<Configure>", lambda e: self.notice_label.config(wraplength=e.width))
         
         plt.style.use('dark_background')
         self.fig, self.ax = plt.subplots(figsize=(6, 8), facecolor='#121212') 
@@ -313,11 +330,11 @@ class LayerStackApp(tk.Tk):
     def sync_opt_ui(self):
         if self.opt_active.get():
             self.opt_toggle_btn.config(text="🟢 Optimization: ON", bg="#2ecc71", fg="#121212")
-            for w in [self.opt_cb_target, self.opt_cb_method, self.opt_spin_start, self.opt_spin_end]:
+            for w in [self.opt_cb_target, self.opt_cb_method, self.opt_spin_start, self.opt_spin_end, self.opt_spin_amp]:
                 w.config(state=("readonly" if isinstance(w, ttk.Combobox) else "normal"))
         else:
             self.opt_toggle_btn.config(text="🔴 Optimization: OFF", bg="#333333", fg="white")
-            for w in [self.opt_cb_target, self.opt_cb_method, self.opt_spin_start, self.opt_spin_end]:
+            for w in [self.opt_cb_target, self.opt_cb_method, self.opt_spin_start, self.opt_spin_end, self.opt_spin_amp]:
                 w.config(state="disabled")
         self.Main_layers()
 
@@ -360,6 +377,9 @@ class LayerStackApp(tk.Tk):
                     opt = layer["opt_thickness"].get()
                     header_text += f"Layer {i}: {mat} | Input: {guess:.2f} nm | Optimized: {opt:.2f} nm\n"
             
+            if self.sim_amplitude is not None:
+                header_text += f"Amplitude: {self.sim_amplitude:.4f} (already applied to the response)\n"
+            
             header_text += "\nWavelength(nm)\tResponse"
 
             data_to_save = np.column_stack((self.sim_data[0], self.sim_data[1]))
@@ -381,7 +401,8 @@ class LayerStackApp(tk.Tk):
                 "opt_target": self.opt_target.get(),
                 "opt_method": self.opt_method.get(),
                 "opt_lam_start": self.opt_lam_start.get(),
-                "opt_lam_end": self.opt_lam_end.get()
+                "opt_lam_end": self.opt_lam_end.get(),
+                "opt_amp_limit": self.opt_amp_limit.get()
             },
             "layers": [
                 {
@@ -428,6 +449,8 @@ class LayerStackApp(tk.Tk):
             self.opt_method.set(state["opt_vars"]["opt_method"])
             self.opt_lam_start.set(state["opt_vars"]["opt_lam_start"])
             self.opt_lam_end.set(state["opt_vars"]["opt_lam_end"])
+            self.opt_amp_limit.set(state["opt_vars"].get("opt_amp_limit", fe.DEFAULT_AMP_LIMIT)) # Las sesiones viejas no lo traen
+            self.show_amplitude("—")
             self.sync_opt_ui()
 
             self.layers.clear()
@@ -450,6 +473,7 @@ class LayerStackApp(tk.Tk):
                 self.file_name = None
 
             self.sim_data = None
+            self.notice_label.config(text="")
             self.update_plot()
             messagebox.showinfo("Success", "State configuration loaded successfully!")
 
@@ -474,47 +498,71 @@ class LayerStackApp(tk.Tk):
             self.ax.legend()
         self.canvas.draw_idle()
 
+    def show_amplitude(self, text, at_limit=False):
+        self.opt_amplitude.set(text)
+        self.amp_label.config(foreground="#f5b041" if at_limit else "#2ecc71")
+
     # ================= MATH CALCULATION (ARREGLADO) =================
-    def get_n_array(self, material_name, wave_m):
+    def load_index_table(self, material_name):
+        """Devuelve n(λ), k(λ) y el rango en nm que cubren las dos tablas del material."""
         if "Air" in material_name:
-            return np.ones_like(wave_m) * 1.0 + 0j
-        else:
-            # --- ARREGLO DE LA GRÁFICA PLANA ---
-            # Quitamos "Fresnel/" de la ruta. Ahora buscará directo en la carpeta Data
-            ruta_n = resource_path(f"Data/{material_name}_n.txt")
-            ruta_k = resource_path(f"Data/{material_name}_k.txt")
-            
+            return np.ones_like, np.zeros_like, (0, np.inf)
+
+        curves, ranges = [], []
+        for letter in ("n", "k"):
+            path = resource_path(f"Data/{material_name}_{letter}.txt")
             try:
-                data_n = np.loadtxt(ruta_n, delimiter="\t", skiprows=1)
-                data_k = np.loadtxt(ruta_k, delimiter="\t", skiprows=1)
-                
-                f_n = interp1(data_n[:, 0], data_n[:, 1], kind='cubic', fill_value="extrapolate")
-                f_k = interp1(data_k[:, 0], data_k[:, 1], kind='cubic', fill_value="extrapolate")
-                
-                return f_n(wave_m) - 1j * f_k(wave_m)
-                
+                table = np.loadtxt(path, delimiter="\t", skiprows=1)
+                table = table[np.argsort(table[:, 0])]
+                # PCHIP nunca se sale de los valores vecinos de la tabla. Un spline cúbico sí: en los
+                # huecos sin puntos da picos falsos y hasta k negativa.
+                curves.append(PchipInterpolator(table[:, 0], table[:, 1], extrapolate=False))
             except Exception as e:
-                # Si falla, ahora te avisará en lugar de hacer una gráfica en cero
-                print(f"Error cargando: {e}")
-                messagebox.showerror("Error de Material", f"Falta el archivo:\n{ruta_n}")
-                return np.ones_like(wave_m) * 1.0 + 0j
+                raise ValueError(f"No se pudo leer el índice de {material_name}:\n{path}\n\n{e}")
+            ranges.append((table[0, 0], table[-1, 0]))
+
+        return curves[0], curves[1], (max(r[0] for r in ranges), min(r[1] for r in ranges))
+
+    def usable_range(self, lam_i, lam_f, coverage):
+        """
+        Recorta el rango pedido a lo que cubren todas las tablas, para no inventar índices ni datos.
+        coverage: {nombre: (λ mínima, λ máxima)}. Devuelve las λ (nm enteros) y el aviso, si hubo recorte.
+        """
+        lam_i, lam_f = np.ceil(lam_i), np.floor(lam_f)
+        coverage = {name: (np.ceil(low), np.floor(high)) for name, (low, high) in coverage.items()}
+        short = [f"{name} ({low:.0f} a {high:.0f} nm)" for name, (low, high) in coverage.items() if low > lam_i or high < lam_f]
+
+        start = max([lam_i] + [low for low, high in coverage.values()])
+        end = min([lam_f] + [high for low, high in coverage.values()])
+        if start > end:
+            raise ValueError(f"No hay datos para calcular de {lam_i:.0f} a {lam_f:.0f} nm.\nLo que cubre cada tabla: {', '.join(short)}")
+
+        notice = f"Calculado solo de {start:.0f} a {end:.0f} nm. No cubren todo el rango pedido: {', '.join(short)}." if short else ""
+        return np.arange(start, end + 1, 1), notice
 
     def calculate(self):
         try:
             theta_radians = float(self.theta_inc.get()) * np.pi / 180.0
+            fitting = self.opt_active.get() == True
             
-            if self.opt_active.get() == True:
+            if fitting:
+                if self.exp_data is None:
+                    messagebox.showwarning("Warning", "Please load experimental data to optimize.")
+                    return
                 lam_i, lam_f = self.opt_lam_start.get(), self.opt_lam_end.get()
             else:
                 lam_i, lam_f = self.lambda_start.get(), self.lambda_end.get()
 
-            wave = np.arange(lam_i, lam_f + 1, 1)
-            index_refraction, thicknesses, bounds = [], [], []
+            names = [layer["material"].get() for layer in self.layers]
+            tables = [self.load_index_table(name) for name in names]
+            coverage = {name: table[2] for name, table in zip(names, tables)}
+            if fitting:
+                coverage[f"datos de {self.file_name}"] = (self.exp_data[0].min(), self.exp_data[0].max())
+            wave, notice = self.usable_range(lam_i, lam_f, coverage)
+            notices = [notice] if notice else []
 
+            thicknesses, bounds, free_names = [], [], []
             for layer in self.layers:
-                n_array = self.get_n_array(layer["material"].get(), wave)
-                index_refraction.append(n_array)
-
                 if not layer["fixed"]:
                     current_thick = float(layer["thickness"].get())
                     range_val = float(layer["bound_thickness"].get())
@@ -524,24 +572,22 @@ class LayerStackApp(tk.Tk):
                     
                     thicknesses.append(current_thick)
                     bounds.append((low, high)) 
+                    free_names.append(layer["material"].get())
 
-            n_stack = np.vstack(index_refraction)
+            n_stack = np.vstack([n(wave) - 1j * k(wave) for n, k, _ in tables])
             thickness_arr = np.array(thicknesses)
             
-            if self.opt_active.get() == True:
-                if self.exp_data is None:
-                    messagebox.showwarning("Warning", "Please load experimental data to optimize.")
-                    return
-
+            if fitting:
                 initial_conditions = {
                     'index_refr': n_stack,
                     'thick_guess': thickness_arr,
                     'theta': theta_radians, 
                     'polar': self.polarization.get(),
-                    'bounds': bounds
+                    'bounds': bounds,
+                    'amp_limit': self.opt_amp_limit.get()
                 }
                 
-                opt_range = [lam_i, lam_f]
+                opt_range = [wave[0], wave[-1]]
                 
                 optmized = fe.FresnelOptimizer(opt_range, self.exp_data[0], self.exp_data[1], initial_conditions, target_function=self.opt_target.get(), method_fit=self.opt_method.get())
                 best_param_fit, best_plot_fit = optmized.fit()
@@ -552,13 +598,30 @@ class LayerStackApp(tk.Tk):
                         layer["opt_thickness"].set(round(best_param_fit[opt_idx], 2))
                         opt_idx += 1
 
+                for name, thickness, at_limit in zip(free_names, best_param_fit, optmized.at_limit):
+                    if at_limit:
+                        notices.append(f"El espesor de {name} quedó en su límite ({thickness:.1f} nm). Amplía ese límite y vuelve a ajustar.")
+
+                amplitude = optmized.best_amplitude
+                amp_at_limit = optmized.fit_amplitude and optmized.at_limit[-1]
+                if amp_at_limit:
+                    notices.append(f"La amplitud quedó en su límite ({amplitude:.3f}). La altura de la curva no cuadra con el modelo: revisa la calibración, los índices o las capas.")
+                self.show_amplitude(f"{amplitude:.3f}" if optmized.fit_amplitude else "1 (fija)", amp_at_limit)
+
+                self.sim_amplitude = amplitude
+                self.notice_label.config(text="\n".join(notices))
                 self.update_plot(wave, best_plot_fit)
-                messagebox.showinfo("Success", "Optimization complete!")
+                if notices:
+                    messagebox.showwarning("Ajuste terminado con avisos", "\n\n".join(notices))
+                else:
+                    messagebox.showinfo("Success", "Optimization complete!")
                 
             else:
                 Matrix_complex = cfm.ComplexFresnelMatrix(wave, n_stack, thickness_arr, theta_radians, self.polarization.get())
                 Matrix_complex.spectra()
                 y = np.squeeze(Matrix_complex.spectrum) 
+                self.sim_amplitude = None
+                self.notice_label.config(text="\n".join(notices))
                 self.update_plot(wave, y)
                 
         except Exception as e:

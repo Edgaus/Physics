@@ -4,19 +4,23 @@ from scipy.signal import find_peaks
 from scipy.optimize import minimize, least_squares, differential_evolution
 import ComplexFresnelMatrix as cfm
 
+# Half-width of the default amplitude limit: the simulated curve may be scaled by 0.90 to 1.10
+DEFAULT_AMP_LIMIT = 0.10
+
 class FresnelOptimizer:
     def __init__(self, range_of_fit, exp_x, exp_y, initial_conditions, target_function, method_fit):
         """
         range_of_fit: [lambda_start, lambda_end]
         initial_conditions: Dictionary containing {'index_refr': matrix, 'thick_guess': array, 'theta': float, 'polar': str}
+            optional: 'bounds': [(low, high), ...] one per layer, 'amp_limit': float (0 keeps the amplitude at 1)
         """
         self.lam_start, self.lam_end = range_of_fit[0], range_of_fit[1]
         self.sim_wave = np.arange(self.lam_start, self.lam_end + 1, 1)
         
-        # Align Experimental Data
+        # Align Experimental Data (raises an error if the data do not cover the range of the fit)
         exp_x_flat = np.asarray(exp_x).flatten()
         exp_y_flat = np.asarray(exp_y).flatten()
-        f_interp = interp1d(exp_x_flat, exp_y_flat, kind='cubic', fill_value="extrapolate")
+        f_interp = interp1d(exp_x_flat, exp_y_flat, kind='cubic')
         self.exp_y_aligned = f_interp(self.sim_wave)
 
         # Physics Conditions
@@ -28,20 +32,21 @@ class FresnelOptimizer:
         # Optimizer Settings
         self.target = target_function
         self.method_fit = method_fit
-        self.bounds = initial_conditions.get('bounds', None)
-        
-# --- OFFSET LOGIC: Apply to EVERYTHING except extrema_x ---
-        self.fit_offset = (self.target != 'extrema_x')
-        
-        if self.fit_offset:
-            self.initial_guess = np.append(self.initial_guess, 0.0)
-            if self.bounds is not None:
-                self.bounds = list(self.bounds)
-                
-                # --- CHANGE THIS LINE ---
-                # Old code: self.bounds.append((-0.5, 0.5))
-                # New code: Allow a massive shift of up to +/- 100 units
-                self.bounds.append((-25.0, 25.0))
+        bounds = initial_conditions.get('bounds', None)
+        self.bounds = [(-np.inf, np.inf)] * len(self.initial_guess) if bounds is None else list(bounds)
+
+        # --- AMPLITUDE LOGIC: the simulated curve is MULTIPLIED by one free factor ---
+        # It stands for lost light or a reference that is off by a few percent, so it has to stay
+        # within 1 +/- amp_limit. extrema_x only looks at where the peaks are, and a factor does
+        # not move them, so there the amplitude stays at 1.
+        self.amp_limit = float(initial_conditions.get('amp_limit', DEFAULT_AMP_LIMIT))
+        if not 0 <= self.amp_limit < 1:
+            raise ValueError("The amplitude limit must be between 0 and 1.")
+        self.fit_amplitude = (self.target != 'extrema_x') and self.amp_limit > 0
+
+        if self.fit_amplitude:
+            self.initial_guess = np.append(self.initial_guess, 1.0)
+            self.bounds.append((1 - self.amp_limit, 1 + self.amp_limit))
 
         # Pre-calculate Peaks for extrema matching
         if 'extrema' in self.target:
@@ -51,6 +56,8 @@ class FresnelOptimizer:
 
         # Results
         self.best_params = None
+        self.best_amplitude = None
+        self.at_limit = None
         self.best_fit_spectrum = None
 
     def _run_physics_model(self, trial_thicknesses):
@@ -64,17 +71,17 @@ class FresnelOptimizer:
         model.spectra()
         return model
 
+    def _split_params(self, params):
+        """Separates the thicknesses from the amplitude (1 when it is not being fitted)."""
+        if self.fit_amplitude:
+            return params[:-1], params[-1]
+        return params, 1.0
+
     def target_function_residuals(self, trial_params):
-        # Unpack the offset if it exists
-        if self.fit_offset:
-            trial_thicknesses = trial_params[:-1]
-            trial_offset = trial_params[-1]
-        else:
-            trial_thicknesses = trial_params
-            trial_offset = 0.0
+        trial_thicknesses, trial_amplitude = self._split_params(trial_params)
 
         model = self._run_physics_model(trial_thicknesses)
-        sim_spectrum = np.real(model.spectrum).astype(np.float64).flatten() + trial_offset
+        sim_spectrum = trial_amplitude * np.real(model.spectrum).astype(np.float64).flatten()
 
         # ================= TARGET ROUTING =================
         if self.target == 'spectra': 
@@ -102,8 +109,8 @@ class FresnelOptimizer:
             
         elif self.target == 'extrema_xy':
             model.extract_extrema()
-            # Pass the offset into the extrema error function to adjust the peak heights!
-            residuals = self._error_extrema(model, use_y=True, offset=trial_offset)
+            # Pass the amplitude into the extrema error function to adjust the peak heights!
+            residuals = self._error_extrema(model, use_y=True, amplitude=trial_amplitude)
             
         else:
             raise ValueError(f"Unknown target: {self.target}")
@@ -114,7 +121,7 @@ class FresnelOptimizer:
         relative_residuals = self.target_function_residuals(trial_params)
         return np.mean(relative_residuals**2)
 
-    def _error_extrema(self, model, use_y=False, offset=0.0):
+    def _error_extrema(self, model, use_y=False, amplitude=1.0):
         error_list = []
         if len(model.x_maxima) == 0:
             return np.array([9999.0] * len(self.exp_x_maxima)) 
@@ -125,9 +132,9 @@ class FresnelOptimizer:
             error_list.append(sim_x - exp_x)
             
             if use_y:
-                # Add the offset to the simulated peak height before comparing!
-                sim_y_shifted = model.y_maxima[closest_idx] + offset
-                error_list.append(sim_y_shifted - self.exp_y_maxima[i])
+                # Scale the simulated peak height before comparing!
+                sim_y_scaled = amplitude * model.y_maxima[closest_idx]
+                error_list.append(sim_y_scaled - self.exp_y_maxima[i])
                 
         return np.array(error_list)
 
@@ -135,7 +142,7 @@ class FresnelOptimizer:
         print(f"Running {self.method_fit} optimization for {self.target}...")
 
         if self.method_fit == 'least_squares':
-            bnds = ([-np.inf]*len(self.initial_guess), [np.inf]*len(self.initial_guess)) if self.bounds is None else ([b[0] for b in self.bounds], [b[1] for b in self.bounds])
+            bnds = ([b[0] for b in self.bounds], [b[1] for b in self.bounds])
             res = least_squares(self.target_function_residuals, x0=self.initial_guess, bounds=bnds)
             self.best_params = res.x
             
@@ -158,16 +165,16 @@ class FresnelOptimizer:
         else:
             raise ValueError(f"Unknown method selected: '{self.method_fit}'. Please check the UI dropdown.")
 
-        # Separate the offset from the thicknesses to send back to the UI
-        if self.fit_offset:
-            final_thicknesses = self.best_params[:-1]
-            final_offset = self.best_params[-1]
-            print(f"Calculated Baseline Offset: {final_offset:.4f}")
-        else:
-            final_thicknesses = self.best_params
-            final_offset = 0.0
+        # Separate the amplitude from the thicknesses to send back to the UI
+        final_thicknesses, self.best_amplitude = self._split_params(self.best_params)
+        print(f"Fitted amplitude: {self.best_amplitude:.4f}")
+
+        # Parameters that ended against their limit (within 1 % of its width): their value is
+        # where the search was stopped, not a result
+        self.at_limit = [bool(0 < high - low < np.inf and min(p - low, high - p) <= 0.01 * (high - low))
+                         for p, (low, high) in zip(self.best_params, self.bounds)]
 
         best_model = self._run_physics_model(final_thicknesses)
-        self.best_fit_spectrum = np.real(best_model.spectrum).flatten() + final_offset
+        self.best_fit_spectrum = self.best_amplitude * np.real(best_model.spectrum).flatten()
 
         return final_thicknesses, self.best_fit_spectrum

@@ -90,7 +90,7 @@ class ComplexFresnelMatrix:
         elif self.polar == 'P-Polarized': R = np.abs(r_P)**2
         else: R = 0.5*(np.abs(r_P)**2 + np.abs(r_S)**2)
 
-        # FIX: Apply offset, amplitude, AND scale to 100 before making the spline
+        # Reflectance in percent. The fitted amplitude is applied later, in fresnel_engine.py
         self.spectrum = 100 * R
 
 
