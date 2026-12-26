@@ -1,17 +1,14 @@
 # Define the layers that define my structure
 import Grid as gr
-from matplotlib import pyplot as plt
-from scipy.interpolate import interp1d
 import numpy as np
 import finite_differencess_mod as mfd
-import Poisson_differences_methods as pfd
 import Poisson_modified as pm
 import graficas
 import parameters as par
 
 
 
-def calculator_Schordinger(structure, substrate, composition, thickness, mesh_array, mode='variable', Schordinger = True, Poisson = True, Nd = [0], Phi_B = 0.0, T = 300):
+def calculator_Schordinger(structure, substrate, composition, thickness, mesh_array,  Nd = [0], Phi_B = 0.0, T = 300):
     
     Band_Edge_Potential = []
     mass_e = []
@@ -102,54 +99,48 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
         rho_polar = np.gradient(polar, x*1E-10)
 
 
-    if Poisson:
+   
 # Inicializamos el potencial inducido en cero
-        Fermi_E = 0.0
-        inf_sheet_grid = np.full_like(x, -Phi_B)
-        Nd_grid                  =      grider.grid_propertie( Nd,          "step"  )
-        m = 20
+    Fermi_E = 0.0
+    inf_sheet_grid = np.full_like(x, -Phi_B)
+    Nd_grid                  =      grider.grid_propertie( Nd,          "step"  )
+    m = 20
 
-        print("Iniciando convergencia Poisson-Schrödinger...")
-        i=0
+    print("Iniciando convergencia Poisson-Schrödinger...")
+    i=0
 
-        delta_phi =  1.0
-        while (np.max(np.abs(delta_phi)) > 1e-5) and (i<200):
+    delta_phi =  1.0
+    while (np.max(np.abs(delta_phi)) > 1e-5) and (i<200):
 
     # 1. Potencial Total
-            V_total = Band_Edge_Potential_grid - inf_sheet_grid    
+        V_total = Band_Edge_Potential_grid - inf_sheet_grid    
     
     #  Schrödinger con el nuevo pozo
-            values, funct = mfd.finite_differences_mod( V_total , mass_e_grid , diff, L )
+        values, funct = mfd.finite_differences_mod( V_total , mass_e_grid , diff, L )
     
-            print(f'Iteración {i:02d} | Energía del estado base es: {values[0]*1000:.4f} meV')
-            print(f'Iteración {i:02d} | Energía del estado exitado es: {values[1]*1000:.4f} meV')
+        print(f'Iteración {i:02d} | Energía del estado base es: {values[0]*1000:.4f} meV')
+        print(f'Iteración {i:02d} | Energía del estado exitado es: {values[1]*1000:.4f} meV')
     
     # Poisson
-            delta_phi, n3d = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, Fermi_E, values[0:m], funct[:,0:m], diff, L, x, T, -Phi_B, rho_polar )
+        delta_phi, n3d = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, Fermi_E, values[0:m], funct[:,0:m], diff, L, x, T, -Phi_B, rho_polar )
     
-            print( np.max(np.abs(delta_phi)) )
+        print( np.max(np.abs(delta_phi)) )
 
-            inf_sheet_grid = inf_sheet_grid +  0.3*delta_phi
-            i +=1
-        if i == 200:
-            print('No convergió')
+        inf_sheet_grid = inf_sheet_grid +  0.3*delta_phi
+        i +=1
+
+    if i == 200:
+        print('No convergió')
 # --- (Opcional) Graficar el resultado final ---
 
-    else:
-        Nd_grid = grider.grid_propertie(Nd, "step")
-        inf_sheet_grid = np.zeros_like(x)
-        n3d = n3d = np.zeros_like(x)
-        V_total = Band_Edge_Potential_grid
 
-
-        values, funct = mfd.finite_differences_mod( V_total , mass_e_grid , diff, L )
-        print(f' Energía del estado base es: {values[0]*1000:.4f} meV')
-        print(f' Energía del estado exitado es: {values[1]*1000:.4f} meV')
+    values, funct = mfd.finite_differences_mod( V_total , mass_e_grid , diff, L )
+    print(f' Energía del estado base es: {values[0]*1000:.4f} meV')
+    print(f' Energía del estado exitado es: {values[1]*1000:.4f} meV')
 # --- (Opcional) Graficar el resultado final
 
     V_total = Band_Edge_Potential_grid - inf_sheet_grid
-    graficas.plot_resultados(x, V_total, values, funct, n3d, Nd_grid, thickness,
-                        structure, archivo='heterounion.png', Eg_grid=Eg_grid)
+    
 
 
 def polarization_field( e31_grid, e33_grid, C13_grid, C33_grid, strain_grid, dielec_grid, Psp_grid, REF = 0.0):
