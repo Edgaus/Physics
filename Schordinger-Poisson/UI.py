@@ -206,7 +206,8 @@ def figura():
 
 
 # ---------------------------------------------------------------------------
-# Plan de crecimiento en Word, con la tabla de los planes del laboratorio
+# Plan de crecimiento en Word, con la tabla de los planes del laboratorio.
+# Lo pide la receta de UI.html, que por ahora está apagada (RECETA = false)
 # ---------------------------------------------------------------------------
 def parrafo(texto, pt=8.5, lado="left", estilo="", color="000000", aire=2):
     """Párrafo en Arial. Entre ** va en negritas azules y entre ~ como subíndice; estilo: "b" negrita, "u" subrayado."""
