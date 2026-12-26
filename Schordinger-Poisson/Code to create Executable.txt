@@ -1,0 +1,7 @@
+Una sola vez:
+pip install pyinstaller PySide6
+
+Code:
+pyinstaller --noconsole --name "Schrodinger-Poisson" --icon=gato.ico --add-data "UI.html;." --add-data "gato.ico;." App.py
+
+El programa queda en dist\Schrodinger-Poisson. La carpeta _internal tiene que ir siempre junto al .exe

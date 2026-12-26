@@ -7,15 +7,20 @@ Usa main.py, Poisson_modified.py, finite_differencess_mod.py, Grid.py, graficas.
 y parameters.py tal cual: aquí solo se arma la entrada, se llama a
 main.calculator_Schordinger y se recoge lo que main le pasa a graficas.
 La parte visual está en UI.html. No necesita nada fuera de numpy, scipy y matplotlib.
+App.py abre esta misma interfaz en su propia ventana (de ahí sale el ejecutable).
 """
 import json
 import os
+import re
 import sys
 import threading
 import webbrowser
+import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from pathlib import Path
+from socketserver import TCPServer
+from xml.sax.saxutils import escape
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")   # con matrices de este tamaño, un hilo es más rápido
 import matplotlib
@@ -26,7 +31,6 @@ import numpy as np
 import main                           # <- el solver, sin modificar
 par = main.par
 
-PUERTO = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 MAX_NODOS = 2000
 MAX_ITER = 200                        # límite que usa main.py
 TOL = 1e-5                            # tolerancia que usa main.py
@@ -105,8 +109,8 @@ def armar(datos):
 # ---------------------------------------------------------------------------
 # Observadores: llaman a las funciones originales y guardan lo que pasa por ellas
 # ---------------------------------------------------------------------------
-schrodinger, poisson, plot_resultados = (
-    main.mfd.finite_differences_mod, main.pm.poisson, main.graficas.plot_resultados)
+schrodinger, poisson, polarizacion, plot_resultados = (
+    main.mfd.finite_differences_mod, main.pm.poisson, main.polarization_field, main.graficas.plot_resultados)
 paso = {}          # estado del cálculo en curso
 ultimo = {}        # último resultado, para la figura de graficas.py
 candado = threading.Lock()
@@ -129,12 +133,17 @@ def ver_poisson(phi, Nd, eps, Mass, Fermi_E, E, psi, *resto):
     return delta, n3d
 
 
+def ver_polarizacion(*args, **kw):     # sin polarización: nitruros cúbicos (001)
+    return polarizacion(*args, **kw) * paso["polar"]
+
+
 def ver_graficas(x, V_total, values, funct, n3d, Nd_grid, thickness, nombres, archivo=None, **kw):
     paso["salida"] = dict(x=x, V_total=V_total, values=values, funct=funct, n3d=n3d, Nd_grid=Nd_grid, **kw)
 
 
 main.mfd.finite_differences_mod = ver_schrodinger
 main.pm.poisson = ver_poisson
+main.polarization_field = ver_polarizacion
 main.graficas.plot_resultados = ver_graficas
 
 
@@ -142,7 +151,7 @@ def resolver(datos, avisar):
     kw, bordes = armar(datos)
     with candado:
         paso.clear()
-        paso.update(delta=[], avisar=avisar, todos=bool(datos["todos"]))
+        paso.update(delta=[], avisar=avisar, todos=bool(datos["todos"]), polar=bool(datos.get("polar", True)))
         main.calculator_Schordinger(**kw)
         s, delta = paso["salida"], paso["delta"]
         x, E, psi, n3d = s["x"], s["values"], s["funct"], s["n3d"]
@@ -187,8 +196,79 @@ def figura():
 
 
 # ---------------------------------------------------------------------------
+# Plan de crecimiento en Word, con la tabla de los planes del laboratorio
+# ---------------------------------------------------------------------------
+def parrafo(texto, pt=8.5, lado="left", estilo="", color="000000", aire=2):
+    """Párrafo en Arial. Entre ** va en negritas azules y entre ~ como subíndice; estilo: "b" negrita, "u" subrayado."""
+    r = ""
+    for i, parte in enumerate(texto.split("**")):
+        negrita, tinta = ("<w:b/>", "0070C0") if i % 2 else ("<w:b/>"*("b" in estilo), color)
+        raya = '<w:u w:val="single"/>'*("u" in estilo)
+        for j, t in enumerate(re.split(r"~(\w+)~", parte)):
+            sub = '<w:vertAlign w:val="subscript"/>'*(j % 2)
+            r += (f'<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>{negrita}<w:color w:val="{tinta}"/>'
+                  f'<w:sz w:val="{round(2*pt)}"/>{raya}{sub}</w:rPr><w:t xml:space="preserve">{escape(t)}</w:t></w:r>')
+    return f'<w:p><w:pPr><w:spacing w:before="0" w:after="{20*aire}"/><w:jc w:val="{lado}"/></w:pPr>{r}</w:p>'
+
+
+def tabla(filas, anchos, borde="", alto=0, margen=(40, 60)):
+    """filas: lista de renglones; cada celda es (contenido, fondo, alineación vertical). Anchos y alto en puntos."""
+    lados = "".join(f'<w:{l} w:val="single" w:sz="4" w:space="0" w:color="{borde}"/>'
+                    for l in ("top", "left", "bottom", "right", "insideH", "insideV") if borde)
+    x = (f'<w:tbl><w:tblPr><w:tblW w:w="{20*sum(anchos)}" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>{lados}</w:tblBorders>'
+         f'<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="{margen[0]}" w:type="dxa"/><w:left w:w="{margen[1]}" w:type="dxa"/>'
+         f'<w:bottom w:w="{margen[0]}" w:type="dxa"/><w:right w:w="{margen[1]}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'
+         + "".join(f'<w:gridCol w:w="{20*a}"/>' for a in anchos) + "</w:tblGrid>")
+    for f in filas:
+        x += f'<w:tr><w:trPr><w:cantSplit/>{f"""<w:trHeight w:val="{20*alto}" w:hRule="exact"/>""" if alto else ""}</w:trPr>'
+        for (dentro, fondo, vertical), a in zip(f, anchos):
+            x += (f'<w:tc><w:tcPr><w:tcW w:w="{20*a}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="{fondo}"/>'
+                  f'<w:vAlign w:val="{vertical}"/></w:tcPr>{dentro}</w:tc>')
+        x += "</w:tr>"
+    return x + "</w:tbl>"
+
+
+def plan_word(plan):
+    filas = []
+    for k, f in enumerate(plan["filas"]):           # la última etapa va arriba, como crece la muestra
+        fondo = "F2F2F2" if k % 2 else "FFFFFF"
+        alto, pt = (12, 6.5) if len(f["pila"]) < 14 else (8, 5)
+        pila = [[(parrafo(t, pt, "center", color="FFFFFF", aire=0), c.lstrip("#"), "center")] for t, c in f["pila"]]
+        dibujo = (tabla(pila, [88], alto=alto, margen=(0, 0)) if pila else "") + parrafo("", 2, aire=0)
+        filas.append([(parrafo(str(f["n"]), lado="center"), fondo, "center"), (parrafo(f["nombre"], lado="center"), fondo, "center"),
+                      ("".join(map(parrafo, f["texto"])) or parrafo(""), fondo, "center"), (dibujo, fondo, "center")])
+    cuerpo = parrafo(plan["titulo"].upper() or "PLAN DE CRECIMIENTO", 13, "center", "bu", "7030A0", 10)
+    for nombre, lado in ("objetivo", "center"), ("integrantes", "left"):
+        if plan[nombre].strip():
+            cuerpo += parrafo(nombre.capitalize(), 10, lado, "bu") + "".join(parrafo(t, 9.5, lado) for t in plan[nombre].strip().split("\n")) + parrafo("", 5)
+    cuerpo += tabla(filas, [22, 92, 310, 96], "A6A6A6") + parrafo("")
+    w = "http://schemas.openxmlformats.org/"
+    xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    partes = {
+        "[Content_Types].xml": f'<Types xmlns="{w}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+        "_rels/.rels": f'<Relationships xmlns="{w}package/2006/relationships"><Relationship Id="r1" Type="{w}officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+        "word/document.xml": f'<w:document xmlns:w="{w}wordprocessingml/2006/main"><w:body>{cuerpo}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/>'
+            '<w:pgMar w:top="1200" w:right="920" w:bottom="1000" w:left="920" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>'}
+    salida = BytesIO()
+    with zipfile.ZipFile(salida, "w", zipfile.ZIP_DEFLATED) as z:
+        for nombre, texto in partes.items():
+            z.writestr(nombre, xml + texto)
+    return salida.getvalue()
+
+
+# ---------------------------------------------------------------------------
 # Servidor local
 # ---------------------------------------------------------------------------
+class Escucha(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = os.name != "nt"           # en Windows dejaría dos programas en el mismo puerto
+
+    def server_bind(self):                          # el de HTTPServer busca el nombre de la máquina en la red, y puede tardar
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
+
+
 class Servidor(BaseHTTPRequestHandler):
     def responder(self, cuerpo, tipo, codigo=200):
         self.send_response(codigo)
@@ -206,6 +286,8 @@ class Servidor(BaseHTTPRequestHandler):
             self.responder(json.dumps(dict(
                 nitruros=par.Nitruros, arsenuros=par.Arsenuros, ternarios=par.TERNARIOS, Eg=Eg,
                 sustratos=list(par.substrate), max_iter=MAX_ITER, tol=TOL)).encode(), "application/json")
+        elif ruta == "/favicon.ico":
+            self.responder(Path(__file__).with_name("gato.ico").read_bytes(), "image/x-icon")
         elif ruta == "/figura":
             try:
                 self.responder(figura(), "image/png")
@@ -215,9 +297,14 @@ class Servidor(BaseHTTPRequestHandler):
             self.responder(b"", "text/plain", 404)
 
     def do_POST(self):
+        datos = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path == "/plan.docx":
+            try:
+                return self.responder(plan_word(datos), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+            except Exception as e:
+                return self.responder(f"No se pudo armar el Word: {e}".encode(), "text/plain; charset=utf-8", 400)
         if self.path != "/resolver":
             return self.responder(b"", "text/plain", 404)
-        datos = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson")
         self.end_headers()
@@ -237,11 +324,15 @@ class Servidor(BaseHTTPRequestHandler):
         pass
 
 
+def iniciar(puerto=8765):
+    return Escucha(("127.0.0.1", puerto), Servidor)
+
+
 if __name__ == "__main__":
-    servidor = ThreadingHTTPServer(("127.0.0.1", PUERTO), Servidor)
-    servidor.daemon_threads = True
-    print(f"Interfaz en http://localhost:{PUERTO}  (Ctrl+C para cerrar)")
-    threading.Timer(0.5, webbrowser.open, [f"http://localhost:{PUERTO}"]).start()
+    puerto = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
+    servidor = iniciar(puerto)
+    print(f"Interfaz en http://localhost:{puerto}  (Ctrl+C para cerrar)")
+    threading.Timer(0.5, webbrowser.open, [f"http://localhost:{puerto}"]).start()
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:

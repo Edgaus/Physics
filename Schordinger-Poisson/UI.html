@@ -10,18 +10,18 @@
   --fondo:#f4f5f7; --panel:#ffffff; --tinta:#191919; --gris:#5f6368; --linea:#dfe1e5; --malla:#ececef;
   --campo:#f7f8fa; --capa:25,25,25; --acento:#1f6fd0; --acento-tinta:#ffffff; --aviso:#8a5a00; --aviso-f:#fff6e0;
   --error:#b3261e; --error-f:#fdecea; --bien:#1b7a34;
-  --s0:#257de0; --s1:#f47230; --s2:#00b894; --s3:#f2a600; --s4:#ee7fac; --s5:#008a17; --n:#6a4ce2;
+  --s0:#257de0; --s1:#f47230; --s2:#00b894; --s3:#f2a600; --s4:#ee7fac; --s5:#008a17; --n:#6a4ce2; --gato:#2b2d33;
 }
 :root[data-tema="oscuro"] {
   color-scheme: dark;
   --fondo:#111213; --panel:#191919; --tinta:#efefef; --gris:#a2a5aa; --linea:#34363a; --malla:#26282b;
   --campo:#222426; --capa:255,255,255; --acento:#4b9bf2; --acento-tinta:#0c1420; --aviso:#f0c265; --aviso-f:#33290f;
   --error:#f2a29b; --error-f:#3a1c1a; --bien:#5fcb7c;
-  --s0:#338ced; --s1:#e76624; --s2:#00a888; --s3:#d28e05; --s4:#e24d8b; --s5:#0aac23; --n:#9887ef;
+  --s0:#338ced; --s1:#e76624; --s2:#00a888; --s3:#d28e05; --s4:#e24d8b; --s5:#0aac23; --n:#9887ef; --gato:#ece8df;
 }
 * { box-sizing:border-box }
 body { margin:0; background:var(--fondo); color:var(--tinta); font:14px/1.45 system-ui,"Segoe UI",sans-serif }
-button,input,select { font:inherit; color:inherit }
+button,input,select,textarea { font:inherit; color:inherit }
 button { cursor:pointer; border:1px solid var(--linea); background:var(--panel); border-radius:7px; padding:6px 11px }
 button:hover:not(:disabled) { border-color:var(--gris) }
 button:disabled { opacity:.35; cursor:default }
@@ -29,13 +29,13 @@ button.principal { background:var(--acento); border-color:var(--acento); color:v
 button.mini { border:0; background:none; padding:2px 6px; color:var(--gris); border-radius:5px }
 button.mini:hover:not(:disabled) { background:var(--malla); color:var(--tinta) }
 :focus-visible { outline:2px solid var(--acento); outline-offset:1px }
-input,select { width:100%; min-width:0; background:var(--campo); border:1px solid var(--linea); border-radius:6px; padding:5px 7px }
+input,select,textarea { width:100%; min-width:0; background:var(--campo); border:1px solid var(--linea); border-radius:6px; padding:5px 7px }
 input.mal { border-color:var(--error); background:var(--error-f) }
 input[type=range] { padding:0; border:0; background:none; accent-color:var(--acento) }
 input[type=checkbox] { width:auto; accent-color:var(--acento) }
 .num { font-variant-numeric:tabular-nums }
 
-header { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:12px 20px; border-bottom:1px solid var(--linea); background:var(--panel) }
+header { display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; padding:10px 20px; border-bottom:1px solid var(--linea); background:var(--panel) }
 h1 { font-size:17px; margin:0; font-weight:650 }
 header .estado { color:var(--gris); margin-left:auto; text-align:right }
 main { display:grid; grid-template-columns:392px minmax(0,1fr); gap:16px; padding:16px 20px; align-items:start }
@@ -49,14 +49,15 @@ label { color:var(--gris); font-size:12.5px; display:block }
 .capa { border:1px solid var(--linea); border-radius:8px; padding:8px 10px; margin-bottom:8px }
 .capa.activa { border-color:var(--acento) }
 .capa .arriba { display:flex; align-items:center; gap:4px; margin-bottom:6px }
-.capa .arriba select { width:auto; font-weight:600; margin-right:auto }
+.capa .arriba select { width:auto; font-weight:600 }
+.capa .arriba .rol { margin:0 auto 0 4px; color:var(--gris); font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .capa .muestra { width:14px; height:14px; border-radius:4px; border:1px solid var(--linea); margin-right:4px; flex:none }
 .capa .datos { display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:8px }
 .capa .par { display:flex; align-items:center; gap:4px }
 .control .cab { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:3px }
 .control .cab input { width:86px; text-align:right }
 .marca { display:flex; gap:8px; align-items:flex-start; color:var(--tinta); font-size:13.5px; margin-top:10px }
-.marca input { margin-top:3px }
+.marca input { margin-top:3px; flex:none }
 .marca small { color:var(--gris); display:block }
 details summary { cursor:pointer; font-weight:650 }
 details[open] summary { margin-bottom:10px }
@@ -71,9 +72,9 @@ details[open] summary { margin-bottom:10px }
 #mensaje.error { background:var(--error-f); color:var(--error) }
 #mensaje button { margin-left:auto; flex:none; color:var(--tinta) }
 [hidden] { display:none !important }
-nav { display:flex; gap:4px; border-bottom:1px solid var(--linea); margin:-4px -16px 12px; padding:0 12px; overflow-x:auto }
-nav button { border:0; background:none; border-radius:0; padding:8px 10px; color:var(--gris); border-bottom:2px solid transparent; white-space:nowrap }
-nav button[aria-selected=true] { color:var(--tinta); border-color:var(--acento); font-weight:600 }
+#pestanas { display:flex; gap:4px; border-bottom:1px solid var(--linea); margin:-4px -16px 12px; padding:0 12px; overflow-x:auto }
+#pestanas button { border:0; background:none; border-radius:0; padding:8px 10px; color:var(--gris); border-bottom:2px solid transparent; white-space:nowrap }
+#pestanas button[aria-selected=true] { color:var(--tinta); border-color:var(--acento); font-weight:600 }
 .barra { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px }
 .barra label { display:flex; gap:6px; align-items:center; color:var(--tinta); font-size:13px }
 .barra .lado { margin-left:auto; display:flex; gap:8px }
@@ -96,34 +97,115 @@ p.nota { color:var(--gris); font-size:12.5px; margin:8px 0 0; max-width:75ch }
 .campos { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-bottom:12px }
 .campos label { width:110px } .campos label.ancho { width:230px }
 #figura img { max-width:100%; background:#fff; border-radius:8px }
-@media (max-width:1000px) { main { grid-template-columns:minmax(0,1fr) } #cifras { grid-template-columns:1fr 1fr } #cifras b { font-size:18px } #cifras div:nth-child(3) { border-left:0 } #cifras div:nth-child(n+3) { border-top:1px solid var(--linea) } }
+
+#marca svg { width:36px }
+#marca .cola { transform-origin:25px -5px }
+.calculando #marca .cola { animation:cola .7s ease-in-out infinite alternate }
+@keyframes cola { from { transform:rotate(-9deg) } to { transform:rotate(14deg) } }
+@media (prefers-reduced-motion:reduce) { .calculando #marca .cola { animation:none } }
+.elegir { display:inline-flex; gap:2px; background:var(--campo); border:1px solid var(--linea); border-radius:9px; padding:2px }
+.elegir button { border:0; background:none; border-radius:7px; padding:4px 12px; color:var(--gris) }
+.elegir button[aria-pressed=true] { background:var(--panel); color:var(--tinta); font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.18) }
+#ejemplo { width:auto; max-width:230px }
+
+#crecer { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:16px; padding:16px 20px; align-items:start }
+#molde { position:sticky; top:12px }
+#fichas { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px }
+.ficha { color:#fff; border-color:transparent; font-weight:600; cursor:grab; touch-action:none }
+.ficha:hover:not(:disabled) { border-color:transparent; filter:brightness(1.12) }
+#fichas .elegir { margin-left:auto }
+.bloque { cursor:grab; touch-action:none }
+.bloque:hover { filter:brightness(1.1) }
+#repetir input { width:44px; text-align:center; padding:3px }
+.cinta { grid-column:1/-1 }
+#titulo { font-size:17px; font-weight:650; border-color:transparent; background:none; padding:3px 7px; margin-left:-8px }
+#titulo:hover, #titulo:focus { background:var(--campo); border-color:var(--linea) }
+#total { font-size:14px; margin-right:auto }
+#alFinal { display:block; width:calc(100% + 32px); margin:0 -16px; border:solid var(--linea); border-width:1px 0; border-radius:0; color:var(--gris); padding:6px 16px 6px 60px; text-align:left }
+#alFinal:hover { background:var(--malla); color:var(--tinta) }
+#lista { margin:0 -16px -14px }
+.paso + .paso { border-top:1px solid var(--linea) }
+.paso.abierto { background:var(--campo) }
+.cabeza { display:grid; grid-template-columns:22px 12px minmax(0,1fr) auto; gap:10px; align-items:center; width:100%; border:0; border-radius:0; background:none; padding:9px 16px; text-align:left }
+.cabeza:hover { background:var(--malla) }
+.cabeza .n { color:var(--gris); text-align:right }
+.cabeza i { width:12px; height:22px; border-radius:3px }
+.cabeza small { display:block; color:var(--gris); font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.falta { color:var(--aviso) }
+.salto { display:flex; gap:10px; align-items:center; margin:0 16px 9px 60px; padding:5px 10px; border-radius:7px; background:var(--aviso-f); color:var(--aviso); font-size:12.5px }
+.salto button { margin-left:auto; padding:2px 9px; color:var(--tinta) }
+.cuerpo { padding:4px 16px 14px 60px; display:grid; grid-template-columns:minmax(0,1fr); gap:10px }
+.cuerpo input, .cuerpo select, .cuerpo textarea { background:var(--panel) }
+.cuerpo .rejilla { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; align-items:end }
+.cuerpo .par { display:flex; gap:4px; align-items:center }
+.cuerpo .barra { margin:0 }
+textarea { resize:vertical; min-height:34px; display:block }
+sub { line-height:0 }
+.sec th { color:var(--gris); font-weight:500; padding:0 8px 0 0; text-align:right }
+.sec td { padding:2px }
+.sec td button.o { width:46px; height:22px; padding:0; border-radius:5px; background:var(--panel) }
+.sec td button.o[aria-pressed=true] { background:var(--c); border-color:var(--c) }
+.sec td input { width:46px; text-align:center; padding:2px }
+@media (max-width:1000px) { #crecer { grid-template-columns:minmax(0,1fr) } #molde { position:static } .cuerpo { padding-left:16px } .salto { margin-left:16px } main { grid-template-columns:minmax(0,1fr) } #cifras { grid-template-columns:1fr 1fr } #cifras b { font-size:18px } #cifras div:nth-child(3) { border-left:0 } #cifras div:nth-child(n+3) { border-top:1px solid var(--linea) } }
 </style>
 </head>
 <body>
 <header>
+  <span id="marca"></span>
   <h1>Schrödinger-Poisson</h1>
+  <span class="elegir" id="vistas"><button data-v="crecer">Crecimiento</button><button data-v="calcular">Cálculo</button></span>
   <span class="estado num" id="estado" role="status"></span>
+  <select id="ejemplo" aria-label="Ejemplos"></select>
+  <button id="deshacer" title="Ctrl+Z">Deshacer</button>
+  <button id="abrir">Abrir</button><input type="file" id="archivo" accept=".json" hidden>
+  <button id="salvar">Guardar</button>
   <button id="calcular" class="principal">Calcular</button>
   <button id="tema" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
 </header>
-<main>
+<div id="crecer" hidden>
+  <section id="molde">
+    <div id="fichas"></div>
+    <p class="nota" style="margin:0">Haz clic en un material para ponerlo arriba, o arrástralo a su lugar. Las capas también se arrastran; con un clic se editan.</p>
+    <div id="pastel"></div>
+    <div class="barra" style="margin:10px 0 0">
+      <label>Sustrato <input id="soporte" placeholder="el que uses" style="width:120px"></label>
+      <label class="lado"><input type="checkbox" id="escala"> A escala</label>
+    </div>
+    <div class="barra" style="margin:8px 0 0">
+      <span id="repetir" class="barra" style="margin:0"><label>Repetir las <input class="num" id="repN" value="2"> capas de arriba hasta <input class="num" id="repM" value="3"> periodos</label><button id="repite">Repetir</button></span>
+    </div>
+  </section>
+  <section>
+    <input id="titulo" aria-label="Nombre del crecimiento" placeholder="Nombre del crecimiento">
+    <div class="fila" style="margin:8px 0 12px">
+      <label>Objetivo<textarea id="objetivo" rows="2"></textarea></label>
+      <label>Integrantes, uno por renglón<textarea id="integrantes" rows="2"></textarea></label>
+    </div>
+    <div class="barra num"><span id="total"></span><button id="word">Plan en Word</button><button id="png">Imagen del pastel</button></div>
+    <button id="alFinal">+ Agregar paso al final</button>
+    <div id="lista"></div>
+    <datalist id="tipicos"><option>Preparación del sustrato<option>Desorción<option>Toques de Ga<option>1 ML de Ga<option>Encender el plasma<option>Rampa del sustrato<option>Interrupción<option>Enfriar el sustrato</datalist>
+  </section>
+  <section class="cinta">
+    <h2>Secuencia del crecimiento</h2>
+    <div id="secuencia"></div>
+  </section>
+</div>
+<main hidden>
   <div id="izq">
-    <section>
-      <div class="fila">
-        <label>Ejemplo <select id="ejemplo"></select></label>
-        <label>Sustrato (red a) <select id="sustrato"></select></label>
-      </div>
-    </section>
     <section>
       <h2>Capas, de la superficie al sustrato</h2>
       <div id="capas"></div>
       <button id="agregar">Agregar capa</button>
+      <label style="margin-top:12px">Red <i>a</i> de referencia para la deformación <select id="sustrato"></select></label>
     </section>
     <section>
       <h2>Condiciones</h2>
       <div id="condiciones"></div>
       <label class="marca"><input type="checkbox" id="poisson"><span>Resolver Poisson
         <small>Sin esto solo se resuelve Schrödinger en banda plana.</small></span></label>
+      <label class="marca"><input type="checkbox" id="polar"><span>Incluir polarización
+        <small>Quítala para nitruros cúbicos (001): ahí no hay. Los demás parámetros siguen siendo los wurtzita de parameters.py.</small></span></label>
     </section>
     <section>
       <details>
@@ -185,9 +267,24 @@ p.nota { color:var(--gris); font-size:12.5px; margin:8px 0 0; max-width:75ch }
 const $ = id => document.getElementById(id);
 const COLOR = k => `var(--s${k})`;
 const capa = (material, espesor, x0 = 0, x1 = x0, Nd = 0) => ({ material, espesor, x0, x1, Nd });
-const base = { sustrato: 'GaN', barrera: 1, VG: 0, T: 300, h: 2, pasos: 20, poisson: true, todos: true };
+const base = { sustrato: 'GaN', barrera: 1, VG: 0, T: 300, h: 2, pasos: 20, poisson: true, todos: true, polar: true,
+  titulo: '', objetivo: '', integrantes: '', soporte: '', inicio: [], final: [] };   // soporte: el sustrato real; inicio y final: pasos sin capa
+const paso = (nombre = '', temp = null, min = null, nota = '') => ({ nombre, temp, min, nota });
+const pulsos = (ciclos, ...c) => ({ modo: 'p', ciclos, ciclo: c.map(([a, s]) => ({ a: a.split('+'), s })) });   // V: el nitrógeno o arsénico
 
 const EJEMPLOS = {
+  'Pozos InGaN/GaN en 3C-SiC': { ...base, polar: false, soporte: '3C-SiC', titulo: 'Pozos de InGaN/GaN',
+    objetivo: 'Ejemplo: las temperaturas y los tiempos son de muestra.',
+    inicio: [paso('Desorción', 900, 40), paso('Bajar el sustrato', 720, 15), paso('Encender el plasma')],
+    capas: [
+      { ...capa('GaN', 300), temp: 500, ...pulsos(100, ['Ga+V', 3], ['V', 3]) },
+      { ...capa('InGaN', 40, 0.15), temp: 500, ...pulsos(12, ['Ga+V', 2], ['V', 2], ['In+V', 2], ['V', 2]) },
+      { ...capa('GaN', 300), temp: 500, ...pulsos(100, ['Ga+V', 3], ['V', 3]) },
+      { ...capa('InGaN', 70, 0.15), temp: 500, ...pulsos(21, ['Ga+V', 2], ['V', 2], ['In+V', 2], ['V', 2]) },
+      { ...capa('GaN', 300), temp: 500, ...pulsos(100, ['Ga+V', 3], ['V', 3]) },
+      { ...capa('InGaN', 100, 0.15), temp: 500, ...pulsos(30, ['Ga+V', 2], ['V', 2], ['In+V', 2], ['V', 2]) },
+      { ...capa('GaN', 300), temp: 500, ...pulsos(100, ['Ga+V', 3], ['V', 3]), antes: [paso('Bajar el sustrato', 500, 10)] },
+      { ...capa('GaN', 2000), temp: 720, modo: 'c', tasa: 4 }] },
   'HEMT AlGaN/GaN': { ...base, barrera: 1.42, capas: [capa('AlGaN', 250, 0.27), capa('GaN', 3000)] },
   'Canal de AlGaN graduado (PolFET)': { ...base, barrera: 0.9,
     capas: [capa('GaN', 50), capa('AlGaN', 1000, 0.3, 0), capa('GaN', 3000)] },
@@ -197,6 +294,7 @@ const EJEMPLOS = {
     capas: [capa('GaN', 300, 0, 0, 1e18), capa('InGaN', 30, 0.2), capa('GaN', 1000, 0, 0, 1e18)] },
   'Pozo cuadrado AlGaAs/GaAs (sin Poisson)': { ...base, sustrato: 'GaAs', h: 1, poisson: false, barrera: 0,
     capas: [capa('AlGaAs', 200, 0.3), capa('GaAs', 56), capa('AlGaAs', 200, 0.3)] },
+  'Empezar de cero': { ...base, capas: [capa('GaN', 3000)] },
 };
 const CONDICIONES = [
   { id: 'VG', nombre: 'Voltaje de compuerta V_G (V)', min: -10, max: 3, paso: 0.05 },
@@ -205,8 +303,8 @@ const CONDICIONES = [
 ];
 const HOJAS = { bandas: 'Bandas', estados: 'Subbandas', barrido: 'Barrido', convergencia: 'Convergencia', figura: 'Figura original', codigo: 'Código' };
 
-let M, D, R = null, delta = [], vista = null, reloj, cancelar = null, barrido = null, hoja = 'bandas';
-const V = { Ev: false, log: true, est: 2, auto: true, tema: matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro' };
+let M, D, R = null, delta = [], vista = null, reloj, cancelar = null, barrido = null, hoja = 'bandas', hecha = '', dicho = '';
+const V = { vista: 'crecer', escala: false, Ev: false, log: true, est: 2, auto: true, tema: matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro' };
 
 /* ---------- utilidades ---------- */
 const clon = o => JSON.parse(JSON.stringify(o));
@@ -217,10 +315,18 @@ const fijo = (v, d) => v.toFixed(d).replace('-', '−');
 const numero = t => { const v = Number(String(t).trim().replace(',', '.').replace('−', '-')); return String(t).trim() === '' ? NaN : v; };
 const texto = v => v !== 0 && (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3) ? v.toExponential().replace('e+', 'e') : String(+v.toFixed(6));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const bajar = (nombre, contenido) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenido], { type: 'text/csv' })); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e3); };
-const guardar = () => { try { localStorage.setItem('sp', JSON.stringify({ D, V })); } catch {} };
+const bajar = (nombre, contenido, tipo = 'text/csv') => { const a = document.createElement('a'); a.href = URL.createObjectURL(contenido instanceof Blob ? contenido : new Blob([contenido], { type: tipo })); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e3); };
+const historia = []; let ultimo = 0;    // copias de D para deshacer; lo que se escribe seguido cuenta como un solo cambio
+function guardar() {
+  const d = JSON.stringify(D), t = performance.now();
+  if (d !== historia[historia.length - 1]) { t - ultimo < 700 && historia.length > 1 ? historia[historia.length - 1] = d : historia.push(d); ultimo = t; if (historia.length > 200) historia.shift(); }
+  $('deshacer').disabled = historia.length < 2;
+  try { localStorage.setItem('sp', JSON.stringify({ D, V })); } catch {}
+}
+function deshacer() { if (historia.length < 2) return; historia.pop(); D = JSON.parse(historia[historia.length - 1]); abierto = null; ultimo = 0; $('ejemplo').value = ''; pintarEntrada(); ver(V.vista); }
 const cation = m => ({ AlGaN: 'Al', InGaN: 'In', AlInN: 'Al', AlGaAs: 'Al', InGaAs: 'In', AlInAs: 'Al' }[m] || 'x');
-const nombreCapa = c => { if (!M.ternarios[c.material]) return c.material; const p = v => +(v * 100).toFixed(1); return `${c.material} ${p(c.x0)}${c.x0 !== c.x1 ? '→' + p(c.x1) : ''}%`; };
+const porciento = v => +(v * 100).toFixed(1);
+const nombreCapa = (c, a = 'x0', b = 'x1') => !M.ternarios[c.material] ? c.material : `${c.material} ${porciento(c[a])}${c.x0 !== c.x1 ? '→' + porciento(c[b]) : ''}%`;
 const gap = c => { const t = M.ternarios[c.material], x = (c.x0 + c.x1) / 2; return t ? x * M.Eg[t[0]] + (1 - x) * M.Eg[t[1]] : M.Eg[c.material]; };
 function tono(c) {                       // más oscuro = mayor gap, relativo a la estructura
   const g = D.capas.map(gap), lo = Math.min(...g), hi = Math.max(...g);
@@ -228,24 +334,59 @@ function tono(c) {                       // más oscuro = mayor gap, relativo a 
 }
 
 /* ---------- panel de entrada ---------- */
-function campo(input, objeto, llave, valido, al) {
-  input.value = texto(objeto[llave]);
+function aMinutos(t) {                   // "1 h 5 min", "4 s", o un número solo, que son minutos
+  let m = 0; const resto = t.replace(/([\d.,]+)\s*(h|min|m|s)(?![a-z])/gi, (_, v, u) => { m += numero(v) * { h: 60, m: 1, s: 1 / 60 }[u[0].toLowerCase()]; return ''; });
+  return resto === t ? numero(t) : resto.trim() ? NaN : m;
+}
+function campo(input, objeto, llave, valido, al, vacio = false, leer = numero, decir = texto) {   // vacio: se puede dejar en blanco (null)
+  const poner = () => { input.value = objeto[llave] == null ? '' : decir(objeto[llave]); input.classList.remove('mal'); };
+  poner();
   input.oninput = () => {
-    const v = numero(input.value), ok = Number.isFinite(v) && valido(v);
+    const v = vacio && !input.value.trim() ? null : leer(input.value), ok = v === null || Number.isFinite(v) && valido(v);
     input.classList.toggle('mal', !ok);
     if (ok) { objeto[llave] = v; al && al(v); cambio(); }
   };
-  input.onblur = () => { if (input.classList.contains('mal')) { input.value = texto(objeto[llave]); input.classList.remove('mal'); } };
+  input.onblur = () => { if (input.classList.contains('mal')) poner(); };
+  return poner;
+}
+function letra(input, objeto, llave, al) { input.value = objeto[llave] || ''; input.oninput = () => { objeto[llave] = input.value; guardar(); al && al(); }; }
+function composicion(a, b, c, ka, kb, al) {   // si las dos eran iguales, cambiar la primera mueve las dos
+  const frac = v => v >= 0 && v <= 1; let igual = c[ka] === c[kb];
+  campo(a, c, ka, frac, v => { if (igual) { c[kb] = v; b.value = texto(v); } al(); });
+  campo(b, c, kb, frac, () => { igual = c[ka] === c[kb]; al(); });
+}
+
+const EQ = { GaAs: 'GaN', AlAs: 'AlN', InAs: 'InN', AlGaAs: 'AlGaN', InGaAs: 'InGaN', AlInAs: 'AlInN' };
+const familia = () => M.nitruros.includes(D.capas[0].material) ? 'nitruros' : 'arsenuros';
+const opciones = m => ['nitruros', 'arsenuros'].map(f => `<optgroup label="${f === 'nitruros' ? 'Nitruros' : 'Arsenuros'}">${M[f].map(o => `<option${o === m ? ' selected' : ''}>${o}</option>`).join('')}</optgroup>`).join('');
+function ponerFamilia(f) {               // main.py usa una sola familia: las demás capas la siguen
+  if (f === familia()) return;
+  const eq = f === 'nitruros' ? EQ : Object.fromEntries(Object.entries(EQ).map(([a, b]) => [b, a]));
+  D.capas.forEach(c => c.material = eq[c.material] || c.material); D.sustrato = $('sustrato').value = f === 'nitruros' ? 'GaN' : 'GaAs';
+}
+function ponerMaterial(c, m) {
+  ponerFamilia(M.nitruros.includes(m) ? 'nitruros' : 'arsenuros');
+  if (!M.ternarios[m]) c.x0 = c.x1 = 0; else if (!M.ternarios[c.material]) c.x0 = c.x1 = 0.2;
+  c.material = m; estructura();
+}
+function estructura() {                  // después de poner, quitar o mover capas
+  const abajo = D.capas[D.capas.length - 1]; if (abajo.antes) { D.inicio.push(...abajo.antes); delete abajo.antes; }
+  V.vista === 'crecer' ? pintarPlan() : pintarCapas(); cambio();
+}
+const reordenar = (i, k) => { D.capas.splice(k, 0, D.capas.splice(i, 1)[0]); estructura(); };
+const duplicar = i => { const c = clon(D.capas[i]); delete c.antes; D.capas.splice(i, 0, c); if (abierto) abierto = c; estructura(); };
+function quitar(i) {                     // sus pasos previos pasan a lo que se crece después
+  const [c] = D.capas.splice(i, 1); if (c.antes) (i ? D.capas[i - 1].antes ||= [] : D.final).unshift(...c.antes);
+  estructura();
 }
 
 function pintarCapas() {
   const caja = $('capas'); caja.innerHTML = '';
-  const familia = M.nitruros.includes(D.capas[0].material) ? 'nitruros' : 'arsenuros';
-  const opciones = m => ['nitruros', 'arsenuros'].map(f => `<optgroup label="${f === 'nitruros' ? 'Nitruros' : 'Arsenuros'}">${M[f].map(o => `<option${o === m ? ' selected' : ''}>${o}</option>`).join('')}</optgroup>`).join('');
+  const nom = nombresCapas();
   D.capas.forEach((c, i) => {
     const ter = !!M.ternarios[c.material], e = document.createElement('div');
     e.className = 'capa';
-    e.innerHTML = `<div class="arriba"><span class="muestra"></span><select aria-label="Material de la capa ${i + 1}">${opciones(c.material)}</select>
+    e.innerHTML = `<div class="arriba"><span class="muestra" style="background:${colorCapa(i)}"></span><select aria-label="Material de la capa ${i + 1}">${opciones(c.material)}</select><span class="rol">${esc(nom[i])}</span>
       <button class="mini" title="Subir" aria-label="Subir capa ${i + 1}" ${i ? '' : 'disabled'}>↑</button>
       <button class="mini" title="Bajar" aria-label="Bajar capa ${i + 1}" ${i < D.capas.length - 1 ? '' : 'disabled'}>↓</button>
       <button class="mini" title="Duplicar" aria-label="Duplicar capa ${i + 1}">⧉</button>
@@ -254,33 +395,12 @@ function pintarCapas() {
         ? `<input class="num" aria-label="x inicial, capa ${i + 1}">→<input class="num" aria-label="x final, capa ${i + 1}">` : '<input disabled value="binario">'}</span></label>
       <label>Espesor (Å)<input class="num espesor"></label><label>N_D (cm⁻³)<input class="num"></label></div>`;
     const [sel, arr, aba, dup, qui] = e.querySelectorAll('.arriba select, .arriba button'), inp = [...e.querySelectorAll('.datos input')];
-    const muestra = () => caja.querySelectorAll('.muestra').forEach((m, k) => m.style.background = tono(D.capas[k]));
-    sel.onchange = () => {
-      const nueva = M.nitruros.includes(sel.value) ? 'nitruros' : 'arsenuros';
-      c.material = sel.value;
-      if (M.ternarios[c.material]) { if (!ter) c.x0 = c.x1 = 0.2; } else c.x0 = c.x1 = 0;
-      if (nueva !== familia) {           // main.py usa una sola familia: las demás capas la siguen
-        const eq = nueva === 'nitruros' ? { GaAs: 'GaN', AlAs: 'AlN', InAs: 'InN', AlGaAs: 'AlGaN', InGaAs: 'InGaN', AlInAs: 'AlInN' }
-                                        : { GaN: 'GaAs', AlN: 'AlAs', InN: 'InAs', AlGaN: 'AlGaAs', InGaN: 'InGaAs', AlInN: 'AlInAs' };
-        D.capas.forEach(o => { if (o !== c) o.material = eq[o.material] || o.material; });
-        D.sustrato = nueva === 'nitruros' ? 'GaN' : 'GaAs'; $('sustrato').value = D.sustrato;
-      }
-      pintarCapas(); cambio();
-    };
-    const mover = d => { D.capas.splice(i + d, 0, D.capas.splice(i, 1)[0]); pintarCapas(); cambio(); };
-    arr.onclick = () => mover(-1); aba.onclick = () => mover(1);
-    dup.onclick = () => { D.capas.splice(i, 0, clon(c)); pintarCapas(); cambio(); };
-    qui.onclick = () => { D.capas.splice(i, 1); pintarCapas(); cambio(); };
-    if (ter) {
-      const frac = v => v >= 0 && v <= 1;
-      campo(inp[0], c, 'x0', frac, v => { if (inp[1].dataset.igual) { c.x1 = v; inp[1].value = texto(v); } muestra(); });
-      campo(inp[1], c, 'x1', frac, muestra);
-      const marcar = () => c.x0 === c.x1 ? inp[1].dataset.igual = 1 : delete inp[1].dataset.igual;
-      marcar(); inp[1].addEventListener('input', marcar);   // si eran iguales, la composición uniforme se mantiene
-    }
+    sel.onchange = () => ponerMaterial(c, sel.value);
+    arr.onclick = () => reordenar(i, i - 1); aba.onclick = () => reordenar(i, i + 1); dup.onclick = () => duplicar(i); qui.onclick = () => quitar(i);
+    if (ter) composicion(inp[0], inp[1], c, 'x0', 'x1', () => {});
     campo(e.querySelector('.espesor'), c, 'espesor', v => v > 0);
     campo(inp[inp.length - 1], c, 'Nd', v => v >= 0);
-    caja.append(e); if (i === D.capas.length - 1) muestra();
+    caja.append(e);
   });
   opcionesBarrido();
 }
@@ -295,17 +415,301 @@ function pintarEntrada() {
   });
   campo($('h'), D, 'h', v => v >= 0.1 && v <= 20);
   campo($('pasos'), D, 'pasos', v => v >= 1 && v <= 200 && Number.isInteger(v));
-  for (const k of ['poisson', 'todos']) { $(k).checked = D[k]; $(k).onchange = () => { D[k] = $(k).checked; cambio(); }; }
+  for (const k of ['poisson', 'todos', 'polar']) { $(k).checked = D[k]; $(k).onchange = () => { D[k] = $(k).checked; cambio(); }; }
   pintarCapas();
 }
 
 function cambio() {
   guardar(); clearTimeout(reloj); $('ejemplo').value = '';
+  if (V.vista === 'crecer') return;      // se calcula al pasar a la otra vista
   if (V.auto) reloj = setTimeout(calcular, 450);
   else $('estado').textContent = 'Hay cambios sin calcular';
 }
 
+/* ---------- crecimiento: el pastel, el plan y la secuencia ---------- */
+const PASTEL = { GaN: '#0a77a0', InGaN: '#3c7e26', AlGaN: '#5a5fc7', AlN: '#8e4ff0', InN: '#a35a12', AlInN: '#a8437a' }, SUSTRATO = '#3a3a3a';
+const OBT = { Al: 'var(--s2)', Ga: 'var(--s0)', In: 'var(--s1)', Si: 'var(--s3)', V: 'var(--n)' };   // color de cada obturador
+const NEGRO = '#000000', BLANCO = '#ffffff';
+let abierto = null, cortes = [], soltado = 0;      // paso abierto, altura de cada interfaz en el dibujo, hora del último arrastre
+
+const mezcla = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const color = m => PASTEL[EQ[m] || m] || '#6b6f76';
+const colorCapa = (i, C = D.capas) => i && i === C.length - 1 ? mezcla(color(C[i].material), NEGRO, 0.38) : color(C[i].material);   // el buffer, más oscuro
+const metales = m => (M.ternarios[m] || [m]).map(b => b.replace(/(N|As)$/, ''));
+const obturadores = c => [...metales(c.material), ...(c.Nd > 0 ? ['Si'] : []), 'V'];
+const simbolo = o => o !== 'V' ? o : familia() === 'nitruros' ? 'N' : 'As';
+
+/* Buffer, QW 1, Barrera 1… salen de la posición y del gap, de abajo hacia arriba, si el usuario no les puso nombre */
+function nombresCapas(C = D.capas) {
+  const n = C.length, g = C.map(gap), menor = (i, j) => g[i] < g[j] - 0.01;
+  const rol = C.map((c, i) => i === n - 1 ? (n > 1 ? 'Buffer' : '') : i && c.espesor <= 300 && menor(i, i - 1) && menor(i, i + 1) ? 'QW' : c.x0 !== c.x1 ? 'Gradiente' : !i && menor(0, 1) ? 'Cap' : 'Barrera');
+  return C.map((c, i) => c.nombre || rol[i] + (rol.filter(r => r === rol[i]).length > 1 ? ' ' + rol.slice(i).filter(r => r === rol[i]).length : ''));
+}
+
+const segundos = c => c.ciclo.reduce((s, q) => s + q.s, 0);
+const minutos = p => !p.material ? p.min : p.modo === 'p' ? (p.ciclos ? p.ciclos * segundos(p) / 60 : null) : p.tasa ? p.espesor / 10 / p.tasa : null;
+function duracion(m) {
+  const s = Math.round(m * 60), h = Math.floor(Math.round(m) / 60);
+  return h ? `${h} h${Math.round(m) % 60 ? ` ${Math.round(m) % 60} min` : ''}` : s >= 60 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}` : `${s} s`;
+}
+
+/* El plan completo en orden de crecimiento. lista: el arreglo donde vive el paso; i: la capa a la que antecede (-1, el final) */
+function plan() {
+  const de = (lista, i) => (lista || []).map(p => ({ p, lista, i })), n = D.capas.length;
+  const q = [...de(D.inicio, n - 1), ...D.capas.map((c, i) => [...de(c.antes, i), { p: c, i, capa: true }]).reverse().flat(), ...de(D.final, -1)];
+  let T = null; q.forEach((o, k) => { o.n = k + 1; o.T0 = T; T = o.p.temp ?? T; o.min = minutos(o.p) ?? null; });
+  return q;
+}
+const previos = i => i < 0 ? D.final : i === D.capas.length - 1 ? D.inicio : D.capas[i].antes ||= [];
+function nuevoPaso(o, p = paso()) {      // justo antes de o; sin o, al final del plan
+  if (!o) D.final.push(p); else if (o.capa) previos(o.i).push(p); else o.lista.splice(o.lista.indexOf(o.p), 0, p);
+  cambio(); abrir(p);
+}
+function moverPaso(o, d) {               // d = 1: más tarde. En la orilla de su lista, el paso cruza la capa
+  const l = o.lista, k = l.indexOf(o.p), i = o.i - d;
+  if (l[k + d]) [l[k], l[k + d]] = [l[k + d], l[k]];
+  else if (i >= -1 && i < D.capas.length) { l.splice(k, 1); d > 0 ? previos(i).unshift(o.p) : previos(i).push(o.p); }
+  cambio(); pintarPlan();
+}
+function abrir(p) { abierto = p; pintarPlan(); const e = document.querySelector('.paso.abierto'); if (e) e.scrollIntoView({ block: 'nearest' }); }
+function agregarCapa(material, k = 0) {  // si ya hay una igual arriba del buffer, copia sus condiciones
+  const otra = D.capas.slice(0, -1).find(c => c.material === material), ter = !!M.ternarios[material];
+  const c = otra ? { ...clon(otra), nombre: '', nota: '' } : capa(material, ter ? 50 : 100, ter ? 0.2 : 0);
+  delete c.antes; D.capas.splice(k, 0, c); abierto = c; estructura();
+}
+
+/* pastel: frente, costado y tapa de cada capa. A escala, las etiquetas van a un lado */
+function pastel(W, conGato) {
+  const DX = 38, DY = 17, real = V.escala, w = real ? Math.round(W * 0.5) - DX : W - DX - 2, nom = nombresCapas(), tope = conGato ? 80 : DY + 2, base = 44;
+  const total = D.capas.reduce((s, c) => s + c.espesor, 0), T = 'font-weight:600;font-size:13px;';
+  let h = D.capas.map(c => real ? Math.max(2, 430 * c.espesor / total) : 27 + 22 * Math.log10(1 + c.espesor / 40));
+  const suma = h.reduce((a, b) => a + b); if (!real && suma > 600) h = h.map(v => Math.max(18, v * 600 / suma));
+  cortes = [tope]; h.forEach(v => cortes.push(cortes[cortes.length - 1] + v));
+  const fin = cortes[cortes.length - 1], medio = [...h.map((v, i) => cortes[i] + v / 2), fin + base / 2];
+  const nota = [...D.capas.map((c, i) => `${nombreCapa(c, 'x1', 'x0')} ${nom[i]} (${texto(c.espesor / 10)} nm)`), `${D.soporte || D.sustrato} Sustrato`];
+  const bloque = (y, alto, c, t, extra, frente = c) => `<g ${extra}><title>${esc(t)}</title><path d="M${w} ${y}l${DX} ${-DY}v${alto}l${-DX} ${DY}z" style="fill:${mezcla(c, NEGRO, 0.3)}"/><rect y="${y}" width="${w}" height="${alto}" style="fill:${frente}"/>`
+    + `<path d="M0 ${y}h${w}l${DX} ${-DY}" style="fill:none;stroke:#fff;stroke-opacity:${alto > 6 ? 0.3 : 0}"/>${real ? '' : `<text x="${w / 2}" y="${y + alto / 2 + 4.5}" text-anchor="middle" style="${T}fill:#fff">${esc(t)}</text>`}</g>`;
+  let s = '', def = '';
+  D.capas.forEach((c, i) => {            // el gradiente va del color de un extremo al del otro
+    const b = M.ternarios[c.material], m = Math.max(c.x0, c.x1), f = x => mezcla(color(b[1]), color(c.material), x / m);
+    if (c.x0 !== c.x1) def += `<linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${f(c.x0)}"/><stop offset="1" stop-color="${f(c.x1)}"/></linearGradient>`;
+  });
+  s += bloque(fin, base, SUSTRATO, nota[h.length], 'class="bloque" data-sustrato=""');
+  for (let i = h.length - 1; i >= 0; i--) s += bloque(cortes[i], h[i], colorCapa(i), nota[i], `class="bloque" data-i="${i}"`, D.capas[i].x0 !== D.capas[i].x1 ? `url(#g${i})` : colorCapa(i));
+  s += `<path d="M0 ${tope}l${DX} ${-DY}h${w}l${-DX} ${DY}z" style="fill:${mezcla(colorCapa(0), BLANCO, 0.25)}"/>`;
+  const j = D.capas.indexOf(abierto); if (conGato && j >= 0) s += `<rect x="1.5" y="${cortes[j] + 1.5}" width="${w - 3}" height="${Math.max(h[j] - 3, 1)}" style="fill:none;stroke:#fff;stroke-width:2.5"/>`;
+  let H = Math.ceil(fin + base + 4);
+  if (real) { const ye = separar(medio, 18); H = Math.max(H, Math.ceil(ye[h.length] + 12));
+    nota.forEach((t, i) => s += `<path d="M${w + DX / 2 + 3} ${medio[i] - DY / 2}L${w + DX + 12} ${ye[i] - DY / 2}h6" style="fill:none;stroke:var(--gris)"/><text x="${w + DX + 23}" y="${ye[i] - DY / 2 + 4.5}" style="${T}font-weight:400;fill:var(--tinta)">${esc(t)}</text>`); }
+  if (conGato) s += `<g style="pointer-events:none">${gato(w * 0.8, tope - 4, 0.72, 'var(--gato)')}</g><path id="hueco" d="M-3 0h${w + 3}l${DX} ${-DY}" style="fill:none;stroke:var(--tinta);stroke-width:4" visibility="hidden"/>`;
+  return svg(W, H, `<defs>${def}</defs>${s}`, 'font-family="Segoe UI, system-ui, sans-serif"');
+}
+function dibujarPastel() {
+  const caja = $('pastel'); caja.innerHTML = pastel(Math.max(caja.clientWidth, 260), true);
+  caja.querySelectorAll('[data-i]').forEach(g => g.onpointerdown = e => arrastrar(e, g, +g.dataset.i));
+  caja.querySelector('[data-sustrato]').onclick = () => $('soporte').focus();
+}
+
+function arrastrar(e, el, que) {         // que: índice de la capa que se mueve, o el material de una nueva
+  if (e.button) return;
+  const nueva = typeof que === 'string', caja = $('pastel'); let k = null, activo = false; el.setPointerCapture(e.pointerId);
+  const hueco = m => {
+    const r = caja.getBoundingClientRect(), y = m.clientY - r.top; if (m.clientX < r.left - 20 || m.clientX > r.right + 20 || y < -20 || y > r.height + 20) return null;
+    let j = 0; while (j < D.capas.length && y > (cortes[j] + cortes[j + 1]) / 2) j++; return j;
+  };
+  el.onpointermove = m => {
+    if (!activo && Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) < 6) return;
+    activo = true; k = hueco(m); if (!nueva) el.style.opacity = 0.45;
+    $('hueco').setAttribute('visibility', k == null ? 'hidden' : 'visible'); if (k != null) $('hueco').setAttribute('transform', `translate(0 ${cortes[k]})`);
+    globo(m, `<b>${nueva ? que : `${nombreCapa(D.capas[que], 'x1', 'x0')} ${esc(nombresCapas()[que])}`}</b>`);
+  };
+  el.onpointerup = el.onpointercancel = m => {
+    el.onpointermove = el.onpointerup = el.onpointercancel = null; $('globo').hidden = true; if (activo) soltado = performance.now();
+    if (nueva) { $('hueco').setAttribute('visibility', 'hidden'); if (activo && k != null && m.type === 'pointerup') agregarCapa(que, k); }
+    else if (!activo) abrir(D.capas[que]);
+    else if (k != null && k !== que && k !== que + 1 && m.type === 'pointerup') reordenar(que, k > que ? k - 1 : k);
+    else dibujarPastel();
+  };
+}
+
+function pintarFichas() {
+  const f = familia(), orden = Object.keys(PASTEL), lugar = m => (orden.indexOf(EQ[m] || m) + 99) % 99;
+  $('fichas').innerHTML = [...M[f]].sort((a, b) => lugar(a) - lugar(b)).map(m => `<button class="ficha" style="background:${color(m)}" title="Clic: la pone arriba. O arrástrala a su lugar.">${m}</button>`).join('')
+    + `<span class="elegir">${['nitruros', 'arsenuros'].map(k => `<button data-f="${k}" aria-pressed="${k === f}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</span>`;
+  $('fichas').querySelectorAll('.ficha').forEach(b => { b.onpointerdown = e => arrastrar(e, b, b.textContent); b.onclick = () => { if (performance.now() - soltado > 60) agregarCapa(b.textContent); }; });
+  $('fichas').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { ponerFamilia(b.dataset.f); estructura(); });
+}
+
+/* lista de pasos, el último arriba, como en los planes del laboratorio */
+function pintarPlan() {
+  const caja = $('lista'), q = plan(); caja.innerHTML = '';
+  for (const o of [...q].reverse()) {
+    const e = document.createElement('div'), abre = o.p === abierto; e.className = 'paso' + (abre ? ' abierto' : '');
+    e.innerHTML = `<button class="cabeza" aria-expanded="${abre}"><span class="n num">${o.n}</span><i></i><span><b></b><small></small></span><span class="cuanto num"></span></button><div class="salto" hidden><span></span><button>Agregar rampa</button></div>`;
+    e.firstChild.onclick = () => abrir(abre ? null : o.p);
+    e.querySelector('.salto button').onclick = () => nuevoPaso(o, paso('Rampa del sustrato', o.p.temp));
+    if (abre) e.append(o.capa ? editorCapa(o) : editorPaso(o));
+    caja.append(e);
+  }
+  for (const k of ['titulo', 'objetivo', 'integrantes']) letra($(k), D, k);
+  letra($('soporte'), D, 'soporte', dibujarPastel); pintarFichas(); refrescar();
+}
+function refrescar() {                   // lo que cambia al escribir, sin tocar los campos
+  const q = plan(), nom = nombresCapas(), filas = $('lista').children, falta = t => `<span class="falta">${t}</span>`;
+  q.forEach((o, k) => {
+    const e = filas[q.length - 1 - k], p = o.p, salto = o.capa && o.T0 != null && p.temp != null && o.T0 !== p.temp, t = [];
+    e.querySelector('i').style.background = o.capa ? colorCapa(o.i) : 'var(--linea)';
+    e.querySelector('b').innerHTML = o.capa ? `${esc(nom[o.i])} <span style="font-weight:400">${nombreCapa(p, 'x1', 'x0')}, ${texto(p.espesor / 10)} nm</span>` : esc(p.nombre) || falta('Paso sin nombre');
+    if (p.temp != null) t.push(`${o.capa ? '' : 'a '}${texto(p.temp)} °C`); else if (o.capa) t.push(falta('falta T piro'));
+    if (o.capa) t.push(p.modo === 'p' ? (p.ciclos ? `${p.ciclos} ciclos de ${texto(segundos(p))} s` : falta('faltan ciclos')) : p.tasa ? `${texto(p.tasa)} nm/min` : falta('falta tasa'));
+    e.querySelector('small').innerHTML = [t.join(', '), esc((p.nota || '').split('\n')[0])].filter(Boolean).join('. ');
+    e.querySelector('.cuanto').innerHTML = o.min == null ? '<span style="color:var(--gris)">sin tiempo</span>' : duracion(o.min);
+    e.querySelector('.salto').hidden = !salto; e.querySelector('.salto span').textContent = `El sustrato viene de ${o.T0} °C y no hay rampa.`;
+  });
+  const sin = q.filter(o => o.min == null).length, t = q.reduce((s, o) => s + (o.min || 0), 0);
+  $('total').innerHTML = `<b>${texto(D.capas.reduce((s, c) => s + c.espesor, 0) / 10)} nm</b> en ${D.capas.length} ${D.capas.length > 1 ? 'capas' : 'capa'}` + (t ? `, <b>${duracion(t)}</b>` : '') + (sin ? `${t ? ' más' : ','} ${sin} ${sin > 1 ? 'pasos' : 'paso'} sin tiempo` : '');
+  dibujarPastel(); dibujarSecuencia(q);
+}
+
+function cuerpo(html, o) {               // con los botones que comparten capas y pasos
+  const e = document.createElement('div'), n = D.capas.length, k = o.capa ? o.i : 0; e.className = 'cuerpo';
+  e.innerHTML = html + `<div class="barra"><button>Agregar paso antes</button>${o.capa ? '<button>Duplicar</button>' : ''}<button ${o.capa && n < 2 ? 'disabled' : ''}>Quitar</button><span class="lado"><button aria-label="Más tarde" title="Más tarde" ${o.capa && !k ? 'disabled' : ''}>↑</button><button aria-label="Más temprano" title="Más temprano" ${o.capa && k === n - 1 ? 'disabled' : ''}>↓</button></span></div>`;
+  const b = [...e.lastChild.querySelectorAll('button')]; b.shift().onclick = () => nuevoPaso(o);
+  if (o.capa) b.shift().onclick = () => duplicar(o.i);
+  b[0].onclick = () => { abierto = null; if (o.capa) quitar(o.i); else { o.lista.splice(o.lista.indexOf(o.p), 1); cambio(); pintarPlan(); } };
+  b[1].onclick = () => o.capa ? reordenar(o.i, o.i - 1) : moverPaso(o, 1);
+  b[2].onclick = () => o.capa ? reordenar(o.i, o.i + 1) : moverPaso(o, -1);
+  return e;
+}
+function editorPaso(o) {
+  const p = o.p, e = cuerpo(`<div class="rejilla"><label style="grid-column:span 2">Paso<input list="tipicos"></label><label>T piro al final (°C)<input class="num"></label><label>Duración<input class="num" placeholder="10 min"></label></div><label>Instrucciones<textarea rows="4"></textarea></label>`, o);
+  const [n, T, m] = e.querySelectorAll('input');
+  letra(n, p, 'nombre', refrescar); campo(T, p, 'temp', () => true, refrescar, true); campo(m, p, 'min', v => v >= 0, refrescar, true, aMinutos, duracion); letra(e.querySelector('textarea'), p, 'nota', refrescar);
+  return e;
+}
+function editorCapa(o) {
+  const c = o.p, ter = !!M.ternarios[c.material], p = c.modo === 'p', dato = (k, t) => `<label>${t}<input class="num" data-c="${k}"></label>`;
+  const e = cuerpo(`<div class="rejilla"><label>Material<select>${opciones(c.material)}</select></label>
+      ${ter ? `<label style="grid-column:span 2">x de ${cation(c.material)}, de abajo hacia arriba<span class="par"><input class="num" data-c="x1">→<input class="num" data-c="x0"></span></label>` : ''}${dato('nm', 'Espesor (nm)')}${dato('Nd', 'N<sub>D</sub> de Si (cm⁻³)')}</div>
+    <div class="rejilla">${dato('temp', 'T piro (°C)')}<label style="grid-column:span 2">Obturadores<span class="elegir" style="display:flex"><button aria-pressed="${!p}">Continuo</button><button aria-pressed="${p}">Por pulsos</button></span></label>
+      ${p ? dato('ciclos', 'Ciclos') : dato('tasa', 'Tasa (nm/min)') + dato('min', 'Tiempo')}</div>${p ? '<div class="pulsos"></div>' : ''}
+    <div class="rejilla" style="align-items:start"><label>Nombre<input data-c="nombre" placeholder="${esc(nombresCapas()[o.i])}"></label><label style="grid-column:span 3">Notas<textarea rows="2"></textarea></label></div>`, o);
+  const en = k => e.querySelector(`[data-c=${k}]`), doble = {   // nm y tiempo son otra forma de ver espesor (Å) y tasa
+    get nm() { return c.espesor / 10; }, set nm(v) { c.espesor = +(v * 10).toFixed(6); },
+    get min() { return minutos(c); }, set min(v) { c.tasa = v ? c.espesor / 10 / v : null; } };
+  let otro = () => {}; const al = () => { otro(); refrescar(); };
+  e.querySelector('select').onchange = x => ponerMaterial(c, x.target.value);
+  if (ter) composicion(en('x1'), en('x0'), c, 'x1', 'x0', al);
+  campo(en('nm'), doble, 'nm', v => v > 0, al); campo(en('Nd'), c, 'Nd', v => v >= 0, al); campo(en('temp'), c, 'temp', () => true, al, true);
+  letra(en('nombre'), c, 'nombre', al); letra(e.querySelector('textarea'), c, 'nota', al);
+  const [cont, pul] = e.querySelectorAll('.elegir button');
+  cont.onclick = () => { c.modo = 'c'; cambio(); pintarPlan(); };
+  pul.onclick = () => { c.modo = 'p'; c.ciclo ||= [{ a: obturadores(c), s: 2 }, { a: ['V'], s: 2 }]; cambio(); pintarPlan(); };
+  if (!p) {
+    let tasa; const min = campo(en('min'), doble, 'min', v => v > 0, () => { tasa(); refrescar(); }, true, aMinutos, duracion);
+    tasa = campo(en('tasa'), c, 'tasa', v => v > 0, () => { min(); refrescar(); }, true); otro = () => { if (document.activeElement !== en('min')) min(); };
+  } else { campo(en('ciclos'), c, 'ciclos', v => v > 0 && Number.isInteger(v), al, true); otro = secuenciador(e.querySelector('.pulsos'), c); }
+  return e;
+}
+function secuenciador(caja, c) {         // un ciclo: un renglón por obturador, una columna por intervalo
+  const cuenta = () => { const s = caja.querySelector('p'); if (s) s.textContent = `Un ciclo dura ${texto(segundos(c))} s${c.ciclos ? ` y crece ${(c.espesor / 10 / c.ciclos).toFixed(3)} nm` : ''}.`; };
+  const pintar = () => {
+    caja.innerHTML = `<table class="sec num">${obturadores(c).map(o => `<tr><th>${simbolo(o)}</th>${c.ciclo.map((q, j) => `<td><button class="o" data-o="${o}" data-j="${j}" style="--c:${OBT[o]}" aria-label="${simbolo(o)}, intervalo ${j + 1}" aria-pressed="${q.a.includes(o)}"></button></td>`).join('')}</tr>`).join('')}
+      <tr><th>s</th>${c.ciclo.map((_, j) => `<td><input class="num" aria-label="Segundos del intervalo ${j + 1}"></td>`).join('')}<td><button class="mini" data-mas title="Agregar intervalo" aria-label="Agregar intervalo">+</button>${c.ciclo.length > 1 ? '<button class="mini" data-menos title="Quitar el último" aria-label="Quitar el último intervalo">−</button>' : ''}</td></tr></table><p class="nota"></p>`;
+    caja.querySelectorAll('.o').forEach(b => b.onclick = () => { const a = c.ciclo[b.dataset.j].a, k = a.indexOf(b.dataset.o); k < 0 ? a.push(b.dataset.o) : a.splice(k, 1); b.setAttribute('aria-pressed', k < 0); cambio(); refrescar(); });
+    caja.querySelectorAll('input').forEach((i, j) => campo(i, c.ciclo[j], 's', v => v > 0, () => { cuenta(); refrescar(); }));
+    caja.querySelector('[data-mas]').onclick = () => { c.ciclo.push({ a: ['V'], s: 2 }); pintar(); cambio(); refrescar(); };
+    const m = caja.querySelector('[data-menos]'); if (m) m.onclick = () => { c.ciclo.pop(); pintar(); cambio(); refrescar(); };
+    cuenta();
+  };
+  pintar(); return cuenta;
+}
+
+/* temperatura y obturadores contra el tiempo. Los pasos sin tiempo ocupan un hueco fijo con "?" */
+function dibujarSecuencia(q) {
+  const caja = $('secuencia'), W = Math.max(caja.clientWidth, 300), I = 58, DER = 12, HUECO = 16, nom = nombresCapas(), A = 26, HT = 130;
+  const total = q.reduce((s, o) => s + (o.min || 0), 0), sin = q.filter(o => o.min == null).length, k = total ? (W - I - DER - sin * HUECO) / total : 0;
+  if (!total) { caja.innerHTML = '<p class="nota" style="margin:0">Pon la T piro y la tasa (o los pulsos) de cada capa para ver aquí la temperatura y los obturadores contra el tiempo.</p>'; return; }
+  let x = I, t = 0; q.forEach(o => { o.x = x; o.w = o.min == null ? HUECO : o.min * k; o.t = t; x += o.w; t += o.min || 0; });
+  const Ts = q.map(o => o.p.temp).filter(v => v != null), lo = Ts.length ? Math.min(...Ts) : 0, hi = Ts.length ? Math.max(...Ts) : 1, m = (hi - lo) * 0.18 || 50, y0 = A + 14 + HT, Y = v => y0 - (v - lo + m) / (hi - lo + 2 * m) * HT;
+  const carril = ['Al', 'Ga', 'In', 'Si', 'V'].filter(o => D.capas.some(c => obturadores(c).includes(o))), yc = j => y0 + 14 + 24 * j, H = yc(carril.length) + 38;
+  let s = '', def = '', d = '', T = null;
+  q.forEach((o, n) => {
+    s += `<rect x="${o.x}" y="0" width="${Math.max(o.w - 0.6, 1)}" height="${A - 4}" style="fill:${o.capa ? colorCapa(o.i) : 'var(--linea)'}"/>`;
+    const l = o.capa ? nom[o.i] : o.p.nombre; if (o.w > l.length * 7 + 6) s += `<text x="${o.x + o.w / 2}" y="${A - 10}" text-anchor="middle" style="fill:${o.capa ? '#fff' : 'var(--tinta)'}">${esc(l)}</text>`;
+    if (o.min == null) s += `<rect x="${o.x}" y="${A + 14}" width="${o.w}" height="${yc(carril.length) - A - 14}" fill="var(--malla)"/><text x="${o.x + o.w / 2}" y="${y0 - 6}" text-anchor="middle">?</text>`;
+    const v = o.p.temp; if (v == null) { if (T != null) d += `L${o.x + o.w} ${Y(T)}`; return; }
+    d += o.capa ? `${d ? 'L' : 'M'}${o.x} ${Y(v)}L${o.x + o.w} ${Y(v)}` : `${d ? '' : `M${o.x} ${y0}`}L${o.x + o.w} ${Y(v)}`; T = v;
+  });
+  if (Ts.length) for (const v of marcas(lo - m, hi + m, 4)) s += `<line x1="${I}" x2="${W - DER}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--malla)"/><text x="${I - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  s += `<text x="${I - 8}" y="${A + 8}" text-anchor="end">T (°C)</text><path d="${d}" fill="none" stroke="var(--tinta)" stroke-width="2" stroke-linejoin="round"/>`;
+  carril.forEach((o, j) => {
+    s += `<text class="t" x="${I - 8}" y="${yc(j) + 13}" text-anchor="end">${simbolo(o)}</text><line x1="${I}" x2="${W - DER}" y1="${yc(j) + 18}" y2="${yc(j) + 18}" stroke="var(--malla)"/>`;
+    for (const b of q) if (b.capa && obturadores(b.p).includes(o)) {
+      const f = b.p.modo === 'p' ? b.p.ciclo.reduce((z, c) => z + (c.a.includes(o) ? c.s : 0), 0) / segundos(b.p) : 1, id = `r${o}${Math.round(f * 100)}`; if (!f) continue;
+      if (f < 1 && !def.includes(id + '"')) def += `<pattern id="${id}" width="7" height="8" patternUnits="userSpaceOnUse"><rect width="7" height="8" fill="${OBT[o]}" opacity=".18"/><rect width="${7 * f}" height="8" fill="${OBT[o]}"/></pattern>`;
+      s += `<rect x="${b.x}" y="${yc(j)}" width="${Math.max(b.w - 0.6, 1)}" height="18" rx="2" fill="${f < 1 ? `url(#${id})` : OBT[o]}"/>`;
+    }
+  });
+  const u = total > 150 ? 60 : 1, ye = yc(carril.length) + 14;
+  for (const v of marcas(0, total / u, Math.max(3, Math.floor(W / 110)))) { const o = q.find(b => b.min && v * u <= b.t + b.min + 1e-9), px = o.x + (v * u - o.t) * k; s += `<text x="${px}" y="${ye}" text-anchor="middle">${v}${v ? '' : u > 1 ? ' h' : ' min'}</text>`; }
+  s += `<text class="t" x="${(I + W - DER) / 2}" y="${ye + 18}" text-anchor="middle">Tiempo de crecimiento (${u > 1 ? 'h' : 'min'})</text>`;
+  s += q.map((o, n) => `<rect class="tramo" data-n="${n}" x="${o.x}" y="0" width="${o.w}" height="${yc(carril.length)}" fill="transparent" style="cursor:pointer"/>`).join('');
+  caja.innerHTML = svg(W, H, `<defs>${def}</defs>${s}`, 'role="img" aria-label="Temperatura y obturadores contra el tiempo"')
+    + (q.some(o => o.capa && o.p.modo === 'p') ? '<p class="nota">Las rayas son pulsos: su ancho es la parte del ciclo con el obturador abierto.</p>' : '');
+  caja.querySelectorAll('.tramo').forEach(r => { const o = q[r.dataset.n], p = o.p;
+    r.onpointermove = e => { r.setAttribute('fill', 'rgba(128,128,128,.14)');
+      globo(e, `<b>${esc(o.capa ? `${nombreCapa(p, 'x1', 'x0')} ${nom[o.i]}` : p.nombre || 'Paso sin nombre')}</b><table>${[['T piro', p.temp == null ? '' : `${p.temp} °C`], ['Dura', o.min == null ? 'sin tiempo' : duracion(o.min)], ['Empieza a', duracion(o.t)],
+        ...(o.capa && p.modo === 'p' ? p.ciclo.map((c, j) => [j ? '' : 'Ciclo', `${c.a.map(simbolo).join(' + ') || 'todo cerrado'}, ${texto(c.s)} s`]) : [])].filter(f => f[1]).map(f => `<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join('')}</table>`); };
+    r.onpointerleave = () => { r.setAttribute('fill', 'transparent'); $('globo').hidden = true; };
+    r.onclick = () => { $('globo').hidden = true; abrir(p); }; });
+}
+
+/* lo que UI.py pone en la tabla de Word. Entre ** va en negritas azules; entre ~, como subíndice */
+function renglones() {
+  const nom = nombresCapas(), y = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}` : l[0] || 'ninguno';
+  return plan().reverse().map(o => {
+    const p = o.p, t = []; if (p.temp != null) t.push(`T~piro~ = **${texto(p.temp)} °C**${!o.capa && o.min ? ` en **${duracion(o.min)}**` : ''}`); else if (!o.capa && o.min) t.push(`Duración: **${duracion(o.min)}**`);
+    if (o.capa) {
+      const x = M.ternarios[p.material] ? `, ${cation(p.material)} al **${porciento(p.x1)}${p.x0 !== p.x1 ? ` → ${porciento(p.x0)}` : ''} %**` : '';
+      t.push(`**${texto(p.espesor / 10)} nm** de ${p.material}${x}${p.Nd ? `, Si con N~D~ = **${cient(p.Nd, 1)} cm⁻³**` : ''}`);
+      if (p.modo === 'p') t.push(`**${p.ciclos || '?'} ciclos** de ${texto(segundos(p))} s: ${p.ciclo.map(c => `${c.a.map(simbolo).join(' + ') || 'todo cerrado'} ${texto(c.s)} s`).join(' / ')}`, `Tiempo total: **${o.min == null ? '?' : duracion(o.min)}**`);
+      else t.push(`Abrir ${y(obturadores(p).map(simbolo))} durante **${o.min == null ? '?' : duracion(o.min)}** (${p.tasa ? texto(+p.tasa.toFixed(2)) : '?'} nm/min)`);
+    }
+    if (p.nota) t.push(...p.nota.split('\n'));
+    return { n: o.n, nombre: o.capa ? `${p.material} ${nom[o.i]}` : p.nombre, texto: t, pila: o.capa ? [...D.capas.slice(o.i).map((c, j) => [`${c.material} ${nom[o.i + j]}`, colorCapa(o.i + j)]), [`${D.soporte || D.sustrato}`, SUSTRATO]] : [] };
+  });
+}
+const archivo = () => (D.titulo || 'estructura').trim().replace(/[\\/:*?"<>|\s]+/g, '_');
+async function aWord() {
+  try {
+    const r = await fetch('/plan.docx', { method: 'POST', body: JSON.stringify({ titulo: D.titulo, objetivo: D.objetivo, integrantes: D.integrantes, filas: renglones() }) });
+    if (!r.ok) throw new Error(await r.text()); bajar(archivo() + '.docx', await r.blob());
+  } catch (e) { $('estado').textContent = sinServidor(e); }
+}
+function aImagen() {                     // sin gato ni marcas, con fondo transparente, para pegar en una presentación
+  const W = 460, s = pastel(W, false).replaceAll('var(--tinta)', '#191919').replaceAll('var(--gris)', '#5f6368'), [, H] = s.match(/height="([\d.]+)"/), i = new Image(); dibujarPastel();
+  i.onload = () => { const c = document.createElement('canvas'); c.width = W * 3; c.height = H * 3; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); c.toBlob(b => bajar(archivo() + '.png', b)); };
+  i.src = 'data:image/svg+xml,' + encodeURIComponent(s.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" `));
+}
+async function abrirArchivo(f) {
+  try {
+    const o = JSON.parse(await f.text()), hay = m => M.nitruros.includes(m) || M.arsenuros.includes(m);
+    if (!Array.isArray(o.capas) || !o.capas.length || !o.capas.every(c => hay(c.material) && c.espesor > 0)) throw 0;
+    D = { ...clon(base), ...o, capas: o.capas.map(c => ({ ...capa(c.material, 100), ...c })) }; abierto = null; $('ejemplo').value = ''; pintarEntrada(); ver(V.vista); guardar(); $('estado').textContent = `Abierto: ${f.name}`;
+  } catch { $('estado').textContent = `${f.name} no es una estructura guardada aquí.`; }
+}
+
+function ver(v) {
+  V.vista = v; guardar(); $('crecer').hidden = v !== 'crecer'; document.querySelector('main').hidden = v === 'crecer';
+  document.querySelectorAll('#vistas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  if (v === 'crecer') { if (!cancelar) $('estado').textContent = ''; return pintarPlan(); }
+  pintarCapas();
+  if (firma() === hecha) { $('estado').textContent = dicho; pintarHoja(); } else if (V.auto || !R) calcular(); else $('estado').textContent = 'Hay cambios sin calcular';
+}
+
 /* ---------- cálculo ---------- */
+const firma = () => JSON.stringify([D.sustrato, D.barrera, D.VG, D.T, D.h, D.pasos, D.poisson, D.todos, D.polar, D.capas.map(c => [c.material, c.espesor, c.x0, c.x1, c.Nd])]);
 async function pedir(datos, alIterar, señal) {
   const r = await fetch('/resolver', { method: 'POST', body: JSON.stringify(datos), signal: señal });
   const lector = r.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -329,7 +733,7 @@ const sinServidor = e => e instanceof TypeError ? 'No hay conexión con UI.py. R
 async function calcular() {
   clearTimeout(reloj);
   if (cancelar) cancelar.abort();
-  const yo = cancelar = new AbortController(), t0 = performance.now(); delta = [];
+  const yo = cancelar = new AbortController(), t0 = performance.now(); delta = []; hecha = firma();
   ocupado(true); $('estado').textContent = 'Calculando…';
   try {
     const envio = clon(D), r = await pedir(envio, m => {
@@ -343,10 +747,11 @@ async function calcular() {
       $('estado').textContent = `No convergió en ${r.iteraciones} iteraciones`;
       mensaje(`No convergió en ${r.iteraciones} iteraciones. ${R ? 'Las gráficas siguen mostrando el último resultado que sí convergió. ' : ''}${D.todos ? 'Prueba con menos dopaje, un paso de malla menor o capas más delgadas.' : 'Suele pasar cuando hay más de 20 estados ocupados.'}`, '', !D.todos);
     } else {
-      const antes = R && R.bordes.join(); R = r; R.capas = envio.capas; R.poisson = envio.poisson; R.todos = envio.todos;
+      const antes = R && R.bordes.join(); R = r; R.capas = envio.capas; R.poisson = envio.poisson; R.todos = envio.todos; R.polar = envio.polar;
       if (!vista || antes !== r.bordes.join()) vista = zonaActiva();
-      $('estado').textContent = `${D.poisson ? `Convergió en ${r.iteraciones} iteraciones, ` : ''}${s} s, ${r.x.length} nodos`;
-      mensaje(r.faltan ? 'Convergió, pero el estado 20 todavía está ocupado: main.py deja fuera parte de los electrones y n_s puede salir bajo.' : '', '', r.faltan);
+      $('estado').textContent = `${D.poisson ? `Convergió en ${r.iteraciones} ${r.iteraciones > 1 ? 'iteraciones' : 'iteración'}, ` : ''}${s} s, ${r.x.length} nodos`;
+      mensaje(r.faltan ? 'Convergió, pero el estado 20 todavía está ocupado: main.py deja fuera parte de los electrones y n_s puede salir bajo.'
+        : D.polar && D.poisson && familia() === 'nitruros' && /3c|c[uú]bic|001/i.test(D.soporte) ? `El sustrato (${D.soporte}) es cúbico y este cálculo incluye polarización. Se quita en Condiciones.` : '', '', r.faltan);
     }
     pintarResultado();
   } catch (e) {
@@ -354,7 +759,7 @@ async function calcular() {
     if (e.name === 'AbortError') $('estado').textContent = 'Detenido';
     else { $('estado').textContent = 'Sin resultado nuevo'; mensaje(sinServidor(e), 'error', !D.todos && delta.length > 0); }
   }
-  if (yo === cancelar) { cancelar = null; ocupado(false); }
+  if (yo === cancelar) { cancelar = null; ocupado(false); dicho = $('estado').textContent; }
 }
 
 function zonaActiva() {
@@ -404,15 +809,13 @@ function dibujar() {
   const bandas = (H, ar, ab) => R.capas.map((c, i) => { const p = Math.max(R.bordes[i], a), q = Math.min(R.bordes[i + 1], b); return q > p ? `<rect x="${X(p)}" y="${ar}" width="${X(q) - X(p)}" height="${H - ar - ab}" fill="${tono(c)}"/>` : ''; }).join('');
 
   // franja de capas
-  let f = '';
+  let f = ''; const nom = nombresCapas(R.capas);
   R.capas.forEach((c, i) => {
     const p = Math.max(R.bordes[i], a), q = Math.min(R.bordes[i + 1], b); if (q <= p) return;
-    const w = X(q) - X(p), t = nombreCapa(c);
-    f += `<rect x="${X(p)}" y="4" width="${w}" height="30" fill="${tono(c)}" stroke="var(--linea)"/>`;
-    if (w > t.length * 7 + 8) f += `<text class="t" x="${X(p) + w / 2}" y="23" text-anchor="middle">${t}</text>`;
-    else f += `<title>${t}</title>`;
+    const w = X(q) - X(p), t = [`${nombreCapa(c)} ${nom[i]}`, nom[i], nombreCapa(c)], cabe = t.find(l => w > l.length * 7 + 12);
+    f += `<g><title>${esc(t[0])}</title><rect x="${X(p)}" y="4" width="${w}" height="30" fill="${colorCapa(i, R.capas)}"/>${cabe ? `<text x="${X(p) + w / 2}" y="23" text-anchor="middle" style="fill:#fff">${esc(cabe)}</text>` : ''}</g>`;
   });
-  R.capas.forEach((c, i) => { const q = R.bordes[i + 1]; if (q >= a && q <= b) f += `<g class="borde" data-i="${i}" style="cursor:ew-resize"><rect x="${X(q) - 7}" y="0" width="14" height="38" fill="transparent"/><rect x="${X(q) - 2}" y="9" width="4" height="20" rx="2" fill="var(--gris)"/><title>Arrastra para cambiar el espesor de ${nombreCapa(c)}</title></g>`; });
+  R.capas.forEach((c, i) => { const q = R.bordes[i + 1]; if (q >= a && q <= b) f += `<g class="borde" data-i="${i}" style="cursor:ew-resize"><rect x="${X(q) - 7}" y="0" width="14" height="38" fill="transparent"/><rect x="${X(q) - 2.5}" y="9" width="5" height="20" rx="2.5" fill="#fff" stroke="rgba(0,0,0,.5)"/><title>Arrastra para cambiar el espesor de ${nombreCapa(c)}</title></g>`; });
 
   // (a) bandas y estados
   let lo = 0, hi = 0; for (let i = i0; i <= i1; i++) { lo = Math.min(lo, R.Ec[i]); hi = Math.max(hi, R.Ec[i]); if (V.Ev) lo = Math.min(lo, R.Ev[i]); }
@@ -519,7 +922,7 @@ composition = ${lista(q.composition)}
 thickness   = ${lista(q.thickness)}
 Nd          = ${lista(q.Nd)}
 mesh        = ${lista(q.mesh_array)}
-
+${R.polar || !q.Poisson ? '' : '\n# sin polarización, para nitruros cúbicos (001)\nsp.polarization_field = lambda e31, *resto, **kw: 0*e31\n'}
 sp.calculator_Schordinger(structure, "${q.substrate}", composition, thickness, mesh, Nd=Nd,
                           Poisson=${q.Poisson ? 'True' : 'False'}, Phi_B=${+q.Phi_B.toPrecision(8)}, T=${q.T})` + (R.todos && q.Poisson ? '\n\n# Ojo: este resultado usa todos los estados ocupados. main.py solo pasa 20 a Poisson\n# (m = 20), así que esta llamada directa puede dar distinto o no converger.' : '');
 }
@@ -527,7 +930,7 @@ sp.calculator_Schordinger(structure, "${q.substrate}", composition, thickness, m
 /* ---------- barrido ---------- */
 function opcionesBarrido() {
   const s = $('bVar'), antes = s.value; let o = '<option value="VG">Voltaje de compuerta (V)</option><option value="T">Temperatura (K)</option>';
-  D.capas.forEach((c, i) => { const n = `capa ${i + 1}, ${c.material}`; o += `<option value="espesor:${i}">Espesor de ${n} (Å)</option>`; if (M.ternarios[c.material]) o += c.x0 === c.x1 ? `<option value="x:${i}">Composición de ${n}</option>` : `<option value="x0:${i}">x inicial de ${n}</option><option value="x1:${i}">x final de ${n}</option>`; o += `<option value="Nd:${i}">N_D de ${n} (cm⁻³)</option>`; });
+  const nom = nombresCapas(); D.capas.forEach((c, i) => { const n = `capa ${i + 1}, ${c.material} ${esc(nom[i])}`; o += `<option value="espesor:${i}">Espesor de ${n} (Å)</option>`; if (M.ternarios[c.material]) o += c.x0 === c.x1 ? `<option value="x:${i}">Composición de ${n}</option>` : `<option value="x0:${i}">x inicial de ${n}</option><option value="x1:${i}">x final de ${n}</option>`; o += `<option value="Nd:${i}">N_D de ${n} (cm⁻³)</option>`; });
   s.innerHTML = o; if ([...s.options].some(q => q.value === antes)) s.value = antes; else rangoBarrido();
 }
 function rangoBarrido() {
@@ -584,19 +987,33 @@ function dibujarBarrido() {
   });
 }
 
+/* ---------- el gato y el panal ---------- */
+const GATO = 'M-25 -66 L-23.7 -92.6 Q-23.2 -97.4 -19.2 -94.8 L-7.4 -86.2 C-2.6 -87.4 2.6 -87.4 7.4 -86.2 L19.2 -94.8 Q23.2 -97.4 23.7 -92.6 L25 -66 C25 -57.6 20.8 -53.4 18.4 -50.4 C17 -48.6 17.6 -47.2 19.2 -45.8 C28.8 -36.6 34.4 -23 34.4 -8.6 Q34.4 0 25.6 0 L-25.6 0 Q-34.4 0 -34.4 -8.6 C-34.4 -23 -28.8 -36.6 -19.2 -45.8 C-17.6 -47.2 -17 -48.6 -18.4 -50.4 C-20.8 -53.4 -25 -57.6 -25 -66Z';
+const COLA = 'M25 -4.6 C45 -5.2 50.5 6 47 21 C43.6 35 46 46.5 58 45.4';
+const PANAL = 'M214.4 1C211.7 2.1 208 6.9 204.5 14C201 21.1 175.9 64.6 170.8 72.4C162.8 84.8 162.6 83.9 180.4 114.5C186.8 125.5 195.4 141.1 199.5 149.2C206.6 163 211.8 169.9 215.3 170.1C216.4 170.1 271.9 171 295 171.3C307.7 171.5 311 170.1 315.3 162.5C320.3 153.8 348.6 104.8 352.8 97.5C360.2 84.9 360.8 87.4 341.8 54.5C335.4 43.5 327.5 29.1 324.2 22.5C311.9 -2 317.4 0 262 0.1C237 0.1 215.5 0.5 214.4 1ZM47.4 97.9C45.5 99 43 102.5 40.5 107.1C34.9 117.9 11.6 158.2 5.8 167.2C-2 179.2 -1.9 181.2 6.7 195.7C20.7 219.2 28.9 233.7 34.3 244.7C45.3 267.1 39.8 265.3 96.4 265.2C150.8 265 146 266 152.4 253.9C158.3 242.6 179.7 205.5 185.1 197C194.2 182.7 194.5 180.4 188.3 170.3C179.1 155.4 163.5 127.8 157.6 116.2C146.7 94.9 151.8 96.5 97.2 96.2C53 96 50.3 96.1 47.4 97.9ZM379.4 96.9C375.7 98.5 371.3 104.7 364.7 117.7C361.2 124.7 352.7 139.9 346 151.5C339.2 163 333 173.8 332.2 175.3C329.8 180.1 331.1 185.6 337.2 195.5C344.9 208.2 363.7 240.7 370.1 252.4C377.8 266.5 372.3 265.3 427.1 265.2C480.8 265.1 476.7 265.7 482 255.9C486.2 247.8 510.7 205.6 519.4 191.6C522 187.3 523 184.5 523 181.6C523 176.8 523.9 178.6 507.8 151C500.9 139.2 492.8 124.2 489.6 117.8C478.6 95.2 482.3 96.5 428.4 96.3C402.6 96.2 380.6 96.5 379.4 96.9ZM213.5 192.8C211.5 194 208.6 198.1 205.1 204.6C202.1 210 192.7 226.4 184.2 241C165.4 273.1 165 273.8 165 277C165 280.7 168.9 288.3 177.6 301.8C182 308.5 190.2 322.3 196 332.5C214.4 365.1 205.4 361.2 261.7 361.3C313.5 361.4 311 361.8 315.1 353.7C317.2 349.6 342.1 306.2 352.6 288.4C360.4 275.2 359.9 272.3 346.3 251.9C342.4 246.2 334.3 232.7 328.3 222C314 196.9 312 193.8 309 192.3C304.4 190 217.3 190.5 213.5 192.8ZM49 287.7C45.9 288.9 43.7 291.7 39.9 299.1C35.3 308.4 17.3 339.4 7.8 354.8C-0.7 368.3 -1.6 372.5 2.2 379.2C3.6 381.6 10 392.4 16.4 403.3C22.8 414.3 30.2 427.8 32.9 433.5C38.5 445.3 43 452.3 46.6 454.6C50.2 457 142 456.9 145.7 454.5C149.5 452 153.8 445.4 160 432.5C163.2 425.9 171.5 410.8 178.5 399C193.9 373 194.4 371.2 188.4 361.5C182 351.1 156.5 306.8 152.6 299.4C145.8 286.4 151 287.5 97.2 287.3C71.5 287.2 49.8 287.4 49 287.7ZM379.4 288C376.3 289.2 373.2 293.7 366.3 307C360.9 317.2 344.8 344.9 334.7 361.4C329.8 369.4 329.8 373.6 334.6 381.6C344.9 398.6 357.5 420.9 363 432C376.4 458.7 370 456.3 427.2 456.2C483.9 456 478 458.1 490 434C494.6 424.8 507.5 401.8 519.2 382.1C524.3 373.5 524.3 369.5 519.3 361.4C511.8 349.1 488.2 308.2 484.1 300.4C476.8 286.3 482.3 287.5 428.2 287.3C402.5 287.2 380.5 287.5 379.4 288ZM214.4 383C211.6 384.1 208 388.9 204.2 396.5C199.5 405.9 181.4 437.4 174.1 449C162.4 467.5 162.1 464.4 178 492C185.2 504.4 194.4 521.1 198.4 529.1C205.9 543.8 209.5 549.1 213.3 551.2C215.1 552.1 248.1 552.4 307.2 552C311.3 552 317 544.9 323.6 531.4C327.2 524 335.3 509.1 341.7 498.3C361.4 464.7 361 466.8 351.2 452.3C347.2 446.2 321.1 401 316.7 392.5C311.3 381.8 315.2 382.5 262.7 382.3C237.3 382.2 215.5 382.5 214.4 383Z';
+const gato = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path style="fill:${c}" d="${GATO}"/><path class="cola" style="fill:none;stroke:${c};stroke-width:9.5;stroke-linecap:round" d="${COLA}"/></g>`;
+const LOGO = `<svg viewBox="0 0 256 256" aria-hidden="true"><rect x="4" y="4" width="248" height="248" rx="38" fill="#292a2f"/>${['#3d5a80', '#1b6ca8', '#2a9d8f', '#e08a2f'].map((c, i) => `<rect x="40" y="${210 - 23 * i}" width="176" height="18" rx="5" fill="${c}"/>`).join('')}${gato(108, 138, 1.18, '#ece8df')}<path transform="translate(176 20) scale(.1147)" fill="#f1bc0a" d="${PANAL}"/></svg>`;
+
 /* ---------- arranque ---------- */
 function ponerTema() { document.documentElement.dataset.tema = V.tema; }
 (async () => {
   M = await (await fetch('/materiales')).json();
   let g = null; try { g = JSON.parse(localStorage.getItem('sp')); } catch {}
-  D = clon(Object.values(EJEMPLOS)[0]); if (g && g.D && g.D.capas) { D = { ...D, ...g.D }; Object.assign(V, g.V); }
-  ponerTema();
-  $('ejemplo').innerHTML = '<option value="">Elegir…</option>' + Object.keys(EJEMPLOS).map(e => `<option>${e}</option>`).join('');
-  if (!g) $('ejemplo').selectedIndex = 1;
-  $('ejemplo').onchange = () => { const n = $('ejemplo').value; if (!n) return; D = clon(EJEMPLOS[n]); pintarEntrada(); guardar(); calcular(); };
+  D = clon(Object.values(EJEMPLOS)[0]); if (g && g.D && g.D.capas) { D = { ...clon(base), ...g.D }; Object.assign(V, g.V); }
+  ponerTema(); $('marca').innerHTML = LOGO;
+  $('ejemplo').innerHTML = '<option value="">Ejemplos</option>' + Object.keys(EJEMPLOS).map(e => `<option>${e}</option>`).join('');
+  $('ejemplo').onchange = () => { const n = $('ejemplo').value; if (!n) return; D = clon(EJEMPLOS[n]); abierto = null; vista = null; pintarEntrada(); ver(V.vista); $('ejemplo').value = n; };
+  $('vistas').onclick = e => { if (e.target.dataset.v) ver(e.target.dataset.v); };
+  $('deshacer').onclick = deshacer; addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); deshacer(); } });
+  $('abrir').onclick = () => $('archivo').click(); $('archivo').onchange = () => { const [f] = $('archivo').files; if (f) abrirArchivo(f); $('archivo').value = ''; };
+  $('salvar').onclick = () => bajar(archivo() + '.json', JSON.stringify(D, null, 1), 'application/json');
+  $('escala').checked = V.escala; $('escala').onchange = () => { V.escala = $('escala').checked; guardar(); dibujarPastel(); };
+  $('repite').onclick = () => { const n = numero($('repN').value), m = numero($('repM').value); if (!(n >= 1 && n <= D.capas.length && m >= 2 && m <= 100)) return;
+    const b = D.capas.slice(0, n); for (let j = 1; j < m; j++) D.capas.unshift(...clon(b)); estructura(); };
+  $('alFinal').onclick = () => nuevoPaso(); $('word').onclick = aWord; $('png').onclick = aImagen;
   $('sustrato').onchange = () => { D.sustrato = $('sustrato').value; cambio(); };
-  $('agregar').onclick = () => { const u = D.capas[D.capas.length - 1]; D.capas.push({ ...clon(u), espesor: 100 }); pintarCapas(); cambio(); };
-  $('calcular').onclick = () => cancelar ? cancelar.abort() : calcular();
+  $('agregar').onclick = () => { D.capas.push({ ...clon(D.capas[D.capas.length - 1]), espesor: 100, nombre: '', nota: '' }); estructura(); };
+  $('calcular').onclick = () => { if (cancelar) return cancelar.abort(); if (V.vista === 'crecer') { hecha = firma(); ver('calcular'); } calcular(); };
   $('mensaje').lastChild.onclick = () => { D.todos = true; $('todos').checked = true; guardar(); calcular(); };
   $('tema').onclick = () => { V.tema = V.tema === 'oscuro' ? 'claro' : 'oscuro'; ponerTema(); guardar(); };
   $('auto').checked = V.auto; $('auto').onchange = () => { V.auto = $('auto').checked; guardar(); };
@@ -607,12 +1024,15 @@ function ponerTema() { document.documentElement.dataset.tema = V.tema; }
   $('todo').onclick = () => { if (R) { vista = [0, R.bordes[R.bordes.length - 1]]; dibujar(); } };
   $('csv').onclick = () => { if (R) bajar('schrodinger_poisson.csv', ['z_A,Ec_eV,Ev_eV,n_cm-3,Nd_cm-3,' + R.E.map((_, k) => `psi2_${k}_1/A`).join(), ...R.x.map((x, i) => [x, R.Ec[i], R.Ev[i], R.n[i], R.Nd[i], ...R.psi2.map(p => p[i])].join())].join('\n')); };
   $('pestanas').innerHTML = Object.entries(HOJAS).map(([k, t]) => `<button role="tab" data-k="${k}" aria-selected="${k === hoja}">${t}</button>`).join('');
-  $('pestanas').onclick = e => { const k = e.target.dataset.k; if (!k) return; hoja = k; document.querySelectorAll('nav button').forEach(q => q.setAttribute('aria-selected', q.dataset.k === k)); document.querySelectorAll('[data-hoja]').forEach(q => q.hidden = q.dataset.hoja !== k); pintarHoja(); };
+  $('pestanas').onclick = e => { const k = e.target.dataset.k; if (!k) return; hoja = k; document.querySelectorAll('#pestanas button').forEach(q => q.setAttribute('aria-selected', q.dataset.k === k)); document.querySelectorAll('[data-hoja]').forEach(q => q.hidden = q.dataset.hoja !== k); pintarHoja(); };
   $('bVar').onchange = rangoBarrido; $('barrer').onclick = barrer; $('bLog').onchange = dibujarBarrido;
   $('bCsv').onclick = () => bajar('barrido.csv', [`"${barrido.nombre}",ns_cm-2,E0_meV,E1_meV`, ...barrido.puntos.map(q => [q.v, q.ns ?? '', q.E0 ?? '', q.E1 ?? ''].join())].join('\n'));
-  $('copiar').onclick = async () => { await navigator.clipboard.writeText($('codigo').textContent); $('copiar').textContent = 'Copiado'; setTimeout(() => $('copiar').textContent = 'Copiar', 1500); };
-  let ancho = innerWidth; addEventListener('resize', () => { if (innerWidth !== ancho) { ancho = innerWidth; pintarHoja(); } });
-  pintarEntrada(); calcular();
+  $('copiar').onclick = async () => {
+    try { await navigator.clipboard.writeText($('codigo').textContent); }
+    catch { getSelection().selectAllChildren($('codigo')); document.execCommand('copy'); getSelection().removeAllRanges(); }
+    $('copiar').textContent = 'Copiado'; setTimeout(() => $('copiar').textContent = 'Copiar', 1500); };
+  let ancho = innerWidth; addEventListener('resize', () => { if (innerWidth !== ancho) { ancho = innerWidth; V.vista === 'crecer' ? refrescar() : pintarHoja(); } });
+  pintarEntrada(); ver(V.vista);
 })();
 </script>
 </body>
