@@ -102,7 +102,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
    
 # Inicializamos el potencial inducido en cero
     Fermi_E = 0.0
-    inf_sheet_grid = np.full_like(x, -Phi_B)
+    inf_sheet_grid = np.full_like(x, Band_Edge_Potential_grid[0] - Phi_B)   # así Ec en la superficie es Phi_B
     Nd_grid                  =      grider.grid_propertie( Nd,          "step"  )
     m = 20
 
@@ -122,7 +122,7 @@ def calculator_Schordinger(structure, substrate, composition, thickness, mesh_ar
         print(f'Iteración {i:02d} | Energía del estado exitado es: {values[1]*1000:.4f} meV')
     
     # Poisson
-        delta_phi, n3d = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, Fermi_E, values[0:m], funct[:,0:m], diff, L, x, T, -Phi_B, rho_polar )
+        delta_phi, n3d = pm.poisson( inf_sheet_grid, Nd_grid, dielec_grid, mass_e_grid, Fermi_E, values[0:m], funct[:,0:m], diff, L, x, T, Band_Edge_Potential_grid[0] - Phi_B, rho_polar )
     
         print( np.max(np.abs(delta_phi)) )
 
