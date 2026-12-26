@@ -400,8 +400,8 @@ function pintarCapas() {
       <button class="mini" title="Bajar" aria-label="Bajar capa ${i + 1}" ${i < D.capas.length - 1 ? '' : 'disabled'}>↓</button>
       <button class="mini" title="Duplicar" aria-label="Duplicar capa ${i + 1}">⧉</button>
       <button class="mini" title="Quitar" aria-label="Quitar capa ${i + 1}" ${D.capas.length > 1 ? '' : 'disabled'}>✕</button></div>
-      <div class="datos"><label>${ter ? `x de ${cation(c.material)}, inicio → fin` : 'Composición'}<span class="par">${ter
-        ? `<input class="num" aria-label="x inicial, capa ${i + 1}">→<input class="num" aria-label="x final, capa ${i + 1}">` : '<input disabled value="binario">'}</span></label>
+      <div class="datos"><label>${ter ? `x de ${cation(c.material)}, hacia abajo` : 'Composición'}<span class="par">${ter
+        ? `<input class="num" aria-label="x arriba, capa ${i + 1}">→<input class="num" aria-label="x abajo, capa ${i + 1}">` : '<input disabled value="binario">'}</span></label>
       <label>Espesor (Å)<input class="num espesor"></label><label>N<sub>D</sub> (cm⁻³)<input class="num"></label></div>`;
     const [sel, arr, aba, dup, qui] = e.querySelectorAll('.arriba select, .arriba button'), inp = [...e.querySelectorAll('.datos input')];
     sel.onchange = () => ponerMaterial(c, sel.value);
@@ -762,7 +762,7 @@ function mensaje(t, clase = '', boton = false) {
   const m = $('mensaje'); m.hidden = !t; m.className = clase; m.firstChild.textContent = t || ''; m.lastChild.hidden = !boton;
 }
 const ocupado = si => { document.body.classList.toggle('calculando', si); $('calcular').textContent = si ? 'Detener' : 'Calcular'; };
-const sinServidor = e => e instanceof TypeError ? 'No hay conexión con UI.py. Revisa que siga corriendo en la terminal.' : e.message;
+const sinServidor = e => e instanceof TypeError ? 'No hay conexión con el programa. Ciérralo y vuelve a abrirlo; la estructura se conserva.' : e.message;
 
 async function calcular() {
   clearTimeout(reloj);
