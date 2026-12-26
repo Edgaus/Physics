@@ -1,3 +1,13 @@
+Qué archivo cambiar:
+main.py, parameters.py, graficas.py y los demás:  el cálculo
+UI.py:    conecta la ventana con main.py
+UI.html:  lo que se ve (pastel, gráficas y botones)
+
+
+Probar el cambio sin hacer el .exe:
+python UI.py
+
+
 Code:
 pyinstaller UI.spec
 
