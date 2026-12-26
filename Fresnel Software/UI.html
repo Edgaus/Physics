@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>Fresnel</title>
+<link rel="icon" href="/oco.ico">
+<style>
+:root {
+  color-scheme: light;
+  --fondo:#f4f5f7; --panel:#ffffff; --tinta:#191919; --gris:#5f6368; --linea:#dfe1e5; --malla:#e8e9ed;
+  --campo:#f7f8fa; --acento:#1f6fd0; --acento-tinta:#ffffff; --aviso:#7a4f00; --aviso-f:#fff6e0;
+  --error:#b3261e; --error-f:#fdecea; --med:#e0601f; --sim:#257de0;
+}
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --fondo:#111213; --panel:#191919; --tinta:#efefef; --gris:#a2a5aa; --linea:#34363a; --malla:#2a2c30;
+  --campo:#222426; --acento:#4b9bf2; --acento-tinta:#0c1420; --aviso:#f0c265; --aviso-f:#33290f;
+  --error:#f2a29b; --error-f:#3a1c1a; --med:#e76624; --sim:#338ced;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--fondo); color:var(--tinta); font:14px/1.45 system-ui,"Segoe UI",sans-serif }
+button,input,select { font:inherit; color:inherit }
+button { cursor:pointer; border:1px solid var(--linea); background:var(--panel); border-radius:7px; padding:4px 12px; min-height:32px }
+button:hover:not(:disabled) { border-color:var(--gris) }
+button:disabled { opacity:.4; cursor:default }
+button.principal { background:var(--acento); border-color:var(--acento); color:var(--acento-tinta); font-weight:600; min-width:92px }
+button[aria-pressed=true] { background:var(--malla); border-color:var(--gris) }
+button.mini { width:19px; min-height:28px; padding:0; border:0; background:none; color:var(--gris); border-radius:5px }
+button.mini:hover:not(:disabled) { background:var(--malla); color:var(--tinta) }
+:focus-visible { outline:2px solid var(--acento); outline-offset:1px }
+input,select { width:100%; min-width:0; height:31px; background:var(--campo); border:1px solid var(--linea); border-radius:6px; padding:3px 7px }
+input.mal { border-color:var(--error); background:var(--error-f) }
+label { display:block; color:var(--gris); font-size:12.5px }
+label input,label select { color:var(--tinta); font-size:14px; margin-top:2px }
+[hidden] { display:none !important }
+
+header { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:8px 20px; border-bottom:1px solid var(--linea); background:var(--panel) }
+h1 { margin:0; font-size:17px; font-weight:650 }
+#medida { color:var(--gris) }
+.botones { display:flex; flex-wrap:wrap; gap:8px }
+header .botones,.leyenda .botones { margin-left:auto }
+main { display:grid; grid-template-columns:432px minmax(0,1fr); gap:12px; padding:12px 20px; align-items:start }
+#izq { transition:opacity .2s }
+#izq[inert] { opacity:.55; transition-delay:.4s }
+#izq,#der { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0 }
+section { background:var(--panel); border:1px solid var(--linea); border-radius:11px; padding:11px 16px }
+h2 { margin:0 0 5px; font-size:14px; font-weight:650 }
+h2 small { margin-left:6px; font-size:12.5px; font-weight:400; color:var(--gris) }
+.cuatro { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+.tres { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+.nota { margin:6px 0 0; color:var(--gris); font-size:12.5px }
+#capas { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0 }
+#capas th,#capas td { padding:2px 6px 2px 0; text-align:left; font-weight:400 }
+#capas thead th { color:var(--gris); font-size:12.5px }
+#capas input { padding:3px 6px; text-align:right; font-variant-numeric:tabular-nums }
+#capas .ajustado { text-align:right; font-weight:600; font-variant-numeric:tabular-nums }
+#capas .acciones { padding-right:0; white-space:nowrap }
+#capas .infinito { color:var(--gris) }
+
+#cifras { display:flex; flex-wrap:wrap; gap:1px; padding:0; overflow:hidden; background:var(--linea); font-variant-numeric:tabular-nums }
+#cifras div { flex:1 1 140px; background:var(--panel); padding:8px 16px; color:var(--gris); font-size:12.5px }
+#cifras b { display:block; font-size:21px; font-weight:620; color:var(--tinta); white-space:nowrap }
+#avisos { display:grid; gap:8px }
+#avisos:empty { display:none }
+.aviso { display:flex; align-items:flex-start; gap:10px; border-radius:9px; padding:8px 14px; background:var(--aviso-f); color:var(--aviso) }
+.aviso svg { flex:none; margin-top:2px }
+.aviso p { margin:0 }
+.aviso p + p { margin-top:3px }
+.aviso button { min-height:26px; padding:1px 10px; margin-left:6px; color:var(--tinta) }
+.aviso.error { background:var(--error-f); color:var(--error) }
+.aviso.avance { background:var(--malla); color:var(--tinta); font-variant-numeric:tabular-nums }
+.leyenda { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-bottom:6px; font-variant-numeric:tabular-nums }
+.leyenda > span { display:flex; align-items:center; gap:7px }
+#grafica svg { display:block; width:100%; cursor:crosshair; user-select:none; touch-action:pan-y }
+#grafica text { font-family:inherit }
+#soltar { position:fixed; inset:0; z-index:9; display:grid; place-items:center; background:color-mix(in srgb,var(--fondo) 85%,transparent); font-size:20px; pointer-events:none }
+@media (max-width:1000px) { main { grid-template-columns:minmax(0,1fr) } #der { order:-1 } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fresnel</h1>
+  <span id="medida"></span>
+  <div class="botones">
+    <button id="abrirMedida">Abrir medida</button>
+    <button id="abrirSesion">Abrir sesión</button>
+    <button id="guardarSesion">Guardar sesión</button>
+    <button id="tema"></button>
+    <button id="simular">Simular</button>
+    <button id="ajustar" class="principal">Ajustar</button>
+  </div>
+</header>
+<main>
+  <div id="izq">
+    <section>
+      <h2>Capas, con espesores en nm <small>Límite 0: espesor fijo</small></h2>
+      <table id="capas">
+        <colgroup><col><col style="width:69px"><col style="width:55px"><col style="width:58px"><col style="width:58px"></colgroup>
+        <thead><tr><th scope="col">Material</th><th scope="col">Inicial</th><th scope="col">Límite ±</th><th scope="col" style="text-align:right">Ajustado</th><th><span hidden>Acciones</span></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="botones" style="margin-top:8px">
+        <button id="agregar">Agregar capa</button>
+        <button id="usar">Usar ajustado como inicial</button>
+      </div>
+    </section>
+    <section>
+      <h2>Simulación</h2>
+      <div class="cuatro">
+        <label>Ángulo (°) <input id="angulo" inputmode="decimal"></label>
+        <label>Polarización <select id="polarizacion"><option value="Mixed">Mixta</option><option value="S-Polarized">S</option><option value="P-Polarized">P</option></select></label>
+        <label>Desde (nm) <input id="desde" inputmode="decimal"></label>
+        <label>Hasta (nm) <input id="hasta" inputmode="decimal"></label>
+      </div>
+      <p class="nota" id="cobertura"></p>
+    </section>
+    <section>
+      <h2>Ajuste</h2>
+      <label>Qué comparar <select id="modo">
+        <option value="absolute">Altura (absolute)</option>
+        <option value="hybrid">Altura y número de picos (hybrid)</option>
+        <option value="spectra">Altura relativa (spectra)</option>
+        <option value="derivative">Pendiente (derivative)</option>
+        <option value="extrema_xy">Picos, posición y altura (extrema_xy)</option>
+        <option value="extrema_x">Picos, solo posición (extrema_x), poco confiable</option></select></label>
+      <label style="margin-top:7px">Método <select id="metodo">
+        <option value="differential_evolution">Búsqueda global (differential_evolution)</option>
+        <option value="least_squares">Desde el valor inicial (least_squares)</option>
+        <option value="Nelder-Mead">Desde el valor inicial (Nelder-Mead)</option>
+        <option value="L-BFGS-B">Desde el valor inicial (L-BFGS-B)</option></select></label>
+      <div class="tres" style="margin-top:7px">
+        <label>Desde (nm) <input id="aDesde" inputmode="decimal"></label>
+        <label>Hasta (nm) <input id="aHasta" inputmode="decimal"></label>
+        <label>Límite de amplitud ± <input id="amplitud" inputmode="decimal"></label>
+      </div>
+    </section>
+  </div>
+  <div id="der">
+    <section id="cifras" aria-label="Resultado"></section>
+    <div id="avisos" role="status"></div>
+    <section>
+      <div class="leyenda">
+        <span id="leyMed"><svg width="22" height="8" viewBox="0 0 22 8" aria-hidden="true"><path d="M3 4h.01M11 4h.01M19 4h.01" stroke="var(--med)" stroke-width="5" stroke-linecap="round"/></svg>Medida</span>
+        <span id="leySim"><svg width="22" height="8" viewBox="0 0 22 8" aria-hidden="true"><path d="M1 4h20" stroke="var(--sim)" stroke-width="2.5" stroke-linecap="round"/></svg>Simulación</span>
+        <div class="botones">
+          <button id="verAjuste">Rango del ajuste</button>
+          <button id="verTodo">Ver todo</button>
+          <button id="figura">Guardar figura</button>
+          <button id="datos">Guardar datos</button>
+        </div>
+      </div>
+      <div id="grafica"></div>
+      <p class="nota" id="pie"></p>
+    </section>
+  </div>
+</main>
+<div id="soltar" hidden>Suelta aquí la medida o la sesión</div>
+<input type="file" id="archivo" hidden>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let MAT = [];                             // materiales de la carpeta Data
+let MED = null;                           // medida: { nombre, x, y }
+let R = null;                             // curva que se ve: { tipo, x, y, espesores, ... }
+let vista = null, cancelar = null, reloj, tema;
+let avisosMedida = [], avisosCalculo = [];
+let D = {                                 // lo que se escribe en la ventana
+  capas: [{ material: 'Air', espesor: 0, limite: 100 }, { material: 'AlN (hexagonal)', espesor: 100, limite: 100 }, { material: 'Si', espesor: 0, limite: 100 }],
+  angulo: 15, polarizacion: 'Mixed', desde: 300, hasta: 1100,
+  ajuste: { modo: 'absolute', metodo: 'differential_evolution', desde: 350, hasta: 1000, amplitud: 0.1 },
+};
+
+/* ---------- utilidades ---------- */
+const clon = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fijo = (v, d) => v.toFixed(d).replace('-', '−');
+function numero(t) {                      // «1,550» son mil quinientos cincuenta; «0,3» es un decimal
+  t = t.trim(); if (!t) return NaN;
+  return Number(/^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(t) ? t.replaceAll(',', '') : t.replace(',', '.'));
+}
+const texto = v => String(+Number(v).toFixed(4));
+const guardarEstado = () => { try { localStorage.setItem('fresnel', JSON.stringify({ D, MED, tema })); } catch {} };
+const esMedio = i => i === 0 || i === D.capas.length - 1;
+const capasFinitas = () => D.capas.slice(1, -1);
+
+async function guardarArchivo(nombre, contenido, tipo) {
+  const blob = contenido instanceof Blob ? contenido : new Blob([contenido], { type: tipo });
+  if (window.showSaveFilePicker) {
+    try {
+      const f = await showSaveFilePicker({ suggestedName: nombre, types: [{ accept: { [tipo]: ['.' + nombre.split('.').pop()] } }] });
+      const w = await f.createWritable(); await w.write(blob); await w.close(); return;
+    } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+}
+
+/* ---------- panel de entrada ---------- */
+function campo(input, objeto, llave, valido) {
+  input.value = texto(objeto[llave]);
+  input.classList.remove('mal');
+  const poner = v => { const ok = Number.isFinite(v) && valido(v); input.classList.toggle('mal', !ok); if (ok) { objeto[llave] = v; cambio(); } };
+  input.oninput = () => poner(numero(input.value));
+  input.onblur = () => { input.value = texto(objeto[llave]); input.classList.remove('mal'); };   // se ve el valor que se entendió
+  input.onkeydown = e => {                // flechas: de 1 en 1, o de 10 en 10 con Mayús
+    if (e.key === 'Enter') return simular();
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const paso = (llave === 'amplitud' ? 0.01 : 1) * (e.shiftKey ? 10 : 1), v = +(objeto[llave] + (e.key === 'ArrowUp' ? paso : -paso)).toFixed(6);
+    if (valido(v)) { input.value = texto(v); poner(v); }
+  };
+}
+
+function pintarCapas() {
+  const cuerpo = $('capas').tBodies[0]; cuerpo.innerHTML = '';
+  D.capas.forEach((c, i) => {
+    const medio = esMedio(i), fila = document.createElement('tr'), m = MAT.find(q => q.nombre === c.material);
+    const quien = i === 0 ? 'Medio de incidencia' : medio ? 'Sustrato' : `Material de la capa ${i}`;
+    const opciones = MAT.map(q => `<option${q.nombre === c.material ? ' selected' : ''}>${esc(q.nombre)}</option>`).join('') + (m ? '' : `<option selected value="${esc(c.material)}">${esc(c.material)}, sin tabla</option>`);
+    fila.innerHTML = `<td><select aria-label="${quien}" title="${esc(c.material)}">${opciones}</select></td>` + (medio
+      ? '<td class="infinito" colspan="4">infinito</td>'
+      : `<td><input inputmode="decimal" aria-label="Espesor inicial de la capa ${i}, en nm"></td><td><input inputmode="decimal" aria-label="Límite de la capa ${i}, en nm" title="Con 0, el espesor se queda fijo"></td><td class="ajustado"></td>
+        <td class="acciones"><button class="mini" title="Subir" aria-label="Subir la capa ${i}" ${i > 1 ? '' : 'disabled'}>↑</button><button class="mini" title="Bajar" aria-label="Bajar la capa ${i}" ${i < D.capas.length - 2 ? '' : 'disabled'}>↓</button><button class="mini" title="Quitar" aria-label="Quitar la capa ${i}">✕</button></td>`);
+    fila.querySelector('select').onchange = e => { c.material = e.target.title = e.target.value; cambioCapas(false); };
+    if (!medio) {
+      const [t, l] = fila.querySelectorAll('input'), [arr, aba, qui] = fila.querySelectorAll('button');
+      campo(t, c, 'espesor', v => v >= 0); campo(l, c, 'limite', v => v >= 0);
+      const mover = d => { D.capas.splice(i + d, 0, D.capas.splice(i, 1)[0]); cambioCapas(); };
+      arr.onclick = () => mover(-1); aba.onclick = () => mover(1);
+      qui.onclick = () => { D.capas.splice(i, 1); cambioCapas(); };
+    }
+    cuerpo.append(fila);
+  });
+}
+function pintarCobertura() {
+  const t = D.capas.map(c => MAT.find(m => m.nombre === c.material)).filter(m => m && m.desde);
+  const a = Math.max(...t.map(m => m.desde)), b = Math.min(...t.map(m => m.hasta));
+  $('cobertura').textContent = !t.length ? '' : a < b ? `Las tablas de estas capas cubren de ${a} a ${b} nm.` : 'Las tablas de estas capas no tienen un rango en común.';
+}
+function cambioCapas(tabla = true) {      // lo ajustado ya no corresponde a estas capas
+  if (R && R.tipo !== 'simulacion') { R = null; avisosCalculo = []; }
+  if (tabla) pintarCapas();
+  pintarCobertura(); pintarAjustado(); cambio();
+}
+
+function pintarEntrada() {
+  campo($('angulo'), D, 'angulo', v => v >= 0 && v < 90);
+  for (const k of ['desde', 'hasta']) campo($(k), D, k, v => v > 0);
+  campo($('aDesde'), D.ajuste, 'desde', v => v > 0); campo($('aHasta'), D.ajuste, 'hasta', v => v > 0);
+  campo($('amplitud'), D.ajuste, 'amplitud', v => v >= 0 && v <= 0.5);
+  $('polarizacion').value = D.polarizacion; $('polarizacion').onchange = e => { D.polarizacion = e.target.value; cambio(); };
+  for (const k of ['modo', 'metodo']) { $(k).value = D.ajuste[k]; $(k).onchange = e => { D.ajuste[k] = e.target.value; cambio(); }; }
+  pintarCapas(); pintarCobertura();
+}
+
+function cambio() {                       // si se ve una simulación, se actualiza sola
+  guardarEstado(); clearTimeout(reloj);
+  if (!cancelar && (!R || R.tipo === 'simulacion')) reloj = setTimeout(simular, 120);
+}
+
+/* ---------- archivos ---------- */
+async function abrirArchivo(f) {
+  if (!f || cancelar) return;
+  try {
+    if (/\.json$/i.test(f.name)) {
+      abrirSesion(JSON.parse(await f.text()));
+    } else {
+      const r = await pedir('/medida', { method: 'POST', headers: { 'X-Nombre': encodeURIComponent(f.name.replace(/\.[^.]*$/, '')) }, body: await f.arrayBuffer() }), m = await r.json();
+      if (!r.ok) throw new Error(m.mensaje);
+      MED = { nombre: m.nombre, x: m.x, y: m.y }; avisosMedida = m.avisos;
+      if (R && R.tipo !== 'simulacion') { R = null; avisosCalculo = []; }
+      vista = null; pintarAjustado(); pintarTodo(); cambio();
+    }
+  } catch (e) {
+    falla(e instanceof SyntaxError ? `${f.name} no es una sesión de Fresnel.` : `No se pudo abrir ${f.name}. ${e.message}`);
+  }
+}
+
+function abrirSesion(s) {
+  const v = s.sim_vars || s.params, o = s.opt_vars || {};    // params: el formato de las primeras sesiones
+  if (!v || !Array.isArray(s.layers) || s.layers.length < 2) throw new Error('No es una sesión de Fresnel.');
+  D = {
+    capas: s.layers.map(l => 't_val' in l ? { material: l.material, espesor: l.t_val, limite: Math.max(l.t_val - l.t_min, l.t_max - l.t_val) }
+                                          : { material: l.material, espesor: l.thickness, limite: l.bound_thickness }),
+    angulo: v.theta_inc, polarizacion: v.polarization, desde: v.lambda_start, hasta: v.lambda_end,
+    ajuste: { modo: o.opt_target || 'absolute', metodo: o.opt_method || 'differential_evolution', desde: o.opt_lam_start ?? v.lambda_start, hasta: o.opt_lam_end ?? v.lambda_end, amplitud: o.opt_amp_limit ?? 0.1 },
+  };
+  MED = s.exp_data ? { nombre: s.exp_data.file_name || 'medida', x: s.exp_data.x, y: s.exp_data.y } : null;
+  if (MED) { const orden = MED.x.map((_, i) => i).sort((a, b) => MED.x[a] - MED.x[b]); MED.x = orden.map(i => s.exp_data.x[i]); MED.y = orden.map(i => s.exp_data.y[i]); }
+  R = null; vista = null; avisosMedida = []; avisosCalculo = [];
+  pintarEntrada(); pintarAjustado(); pintarTodo(); guardarEstado(); simular();
+}
+
+function guardarSesion() {                // el mismo formato que lee y escribe Fresnel.py, también en ASCII
+  const u = D.capas.length - 1, a = D.ajuste;
+  guardarArchivo(`${MED ? MED.nombre : 'fresnel'}_session.json`, JSON.stringify({
+    sim_vars: { lambda_start: D.desde, lambda_end: D.hasta, theta_inc: D.angulo, polarization: D.polarizacion },
+    opt_vars: { opt_active: !!MED, opt_target: a.modo, opt_method: a.metodo, opt_lam_start: a.desde, opt_lam_end: a.hasta, opt_amp_limit: a.amplitud },
+    layers: D.capas.map((c, i) => ({ material: c.material, thickness: c.espesor, bound_thickness: c.limite, fixed: i === 0 || i === u })),
+    exp_data: MED && { x: MED.x, y: MED.y, file_name: MED.nombre },
+  }, null, 4).replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')), 'application/json');
+}
+
+function guardarDatos() {                 // el mismo encabezado que "Save Sim Data" de Fresnel.py
+  if (!R) return;
+  const u = R.capas.length - 1;
+  const capas = R.capas.map((c, i) => i === 0 || i === u ? `Layer ${i}: ${c.material} (Espesor Infinito)`
+    : `Layer ${i}: ${c.material} | Input: ${c.espesor.toFixed(2)} nm` + (R.tipo === 'resultado' ? ` | Optimized: ${R.espesores[i - 1].toFixed(2)} nm` : ''));
+  const cab = ['Fresnel Simulation Metadata', '---------------------------', ...capas];
+  if (R.amplitud != null) cab.push(`Amplitude: ${R.amplitud.toFixed(4)} (already applied to the response)`);
+  cab.push('', 'Wavelength(nm)\tResponse');
+  guardarArchivo(`${MED ? MED.nombre + '_' : ''}simulacion.txt`, cab.map(l => '# ' + l).join('\r\n') + '\r\n' + R.x.map((x, i) => `${x.toFixed(3)}\t${R.y[i].toFixed(6)}`).join('\r\n') + '\r\n', 'text/plain');
+}
+
+/* ---------- cálculo ---------- */
+const cerrado = e => { throw e.name === 'AbortError' ? e : new Error('Fresnel ya no está corriendo. Cierra esta ventana y vuelve a abrirlo.'); };
+const pedir = (ruta, opciones) => fetch(ruta, opciones).catch(cerrado);
+function falla(t) { avisosCalculo = [{ texto: t, clase: 'error' }]; pintarAvisos(); }
+const pedido = extra => ({ capas: D.capas, angulo: D.angulo, polarizacion: D.polarizacion, desde: D.desde, hasta: D.hasta, ...extra });
+
+function ocupado(si) {                    // mientras se ajusta no se puede cambiar la entrada
+  $('ajustar').textContent = si ? 'Cancelar' : 'Ajustar'; $('izq').inert = si;
+  for (const b of ['simular', 'abrirMedida', 'abrirSesion']) $(b).disabled = si;
+}
+
+let turno = 0;
+async function simular() {
+  clearTimeout(reloj); if (cancelar) return;
+  const yo = ++turno;
+  try {
+    const r = await pedir('/simular', { method: 'POST', body: JSON.stringify(pedido()) }), m = await r.json();
+    if (yo !== turno || cancelar) return;
+    if (!r.ok) throw new Error(m.mensaje);
+    R = { ...m, capas: clon(D.capas), espesores: capasFinitas().map(c => c.espesor) }; avisosCalculo = m.avisos;
+    pintarAjustado(); pintarTodo();
+  } catch (e) { if (yo === turno && !cancelar) { R = null; pintarAjustado(); pintarTodo(); falla(e.message); } }
+}
+
+async function ajustar() {
+  if (cancelar) return cancelar.abort();
+  if (!MED) return falla('Para ajustar hace falta una medida. Ábrela con "Abrir medida" o arrástrala a esta ventana.');
+  clearTimeout(reloj); turno++;
+  const antes = { R, avisosCalculo }, yo = cancelar = new AbortController();
+  ocupado(true);
+  avisosCalculo = [{ texto: 'Buscando espesores…', clase: 'avance' }]; pintarAvisos();
+  const seguir = !vista || mismo(vista, vistaAjuste()) || vista[1] < D.ajuste.desde || vista[0] > D.ajuste.hasta;
+  if (seguir) vista = null;
+  try {
+    const r = await pedir('/ajustar', { method: 'POST', body: JSON.stringify(pedido({ ajuste: D.ajuste, medida: MED })), signal: yo.signal });
+    const lector = r.body.pipeThrough(new TextDecoderStream()).getReader(); let resto = '', fin = null, x = null;
+    for (;;) {
+      const { value, done } = await lector.read().catch(cerrado); if (done) break;
+      const partes = (resto + value).split('\n'); resto = partes.pop();
+      for (const p of partes) {
+        const m = JSON.parse(p);
+        if (m.tipo === 'error') throw new Error(m.mensaje);
+        if (m.tipo === 'resultado') { fin = m; continue; }
+        x = m.x || x;
+        if (!x) x = Array.from({ length: m.y.length }, (_, i) => m.desde + i);
+        R = { ...m, tipo: 'avance', x, capas: D.capas };
+        avisosCalculo = [{ clase: 'avance', texto: m.tipo === 'ajuste' ? 'Espesores encontrados. Calculando el rango de cada uno y si hay otras soluciones…'
+          : `Buscando espesores: ${m.pruebas.toLocaleString('es-MX')} pruebas en ${m.segundos.toFixed(1)} s. El mejor error va en ${m.error.toFixed(2)} %R.` }];
+        pintarAjustado(); pintarTodo();
+      }
+    }
+    if (!fin) cerrado({});
+    R = { ...fin, capas: clon(D.capas), limiteAmplitud: D.ajuste.amplitud }; avisosCalculo = fin.avisos;
+    if (seguir) vista = null;             // el ajuste pudo recortar el rango a lo que cubren las tablas
+    pintarAjustado(); pintarTodo();
+  } catch (e) {
+    ({ R, avisosCalculo } = antes); pintarAjustado(); pintarTodo();
+    if (e.name !== 'AbortError') falla(e.message);
+  }
+  cancelar = null; ocupado(false);
+}
+
+/* ---------- resultado ---------- */
+function pintarAjustado() {
+  const hay = R && R.tipo !== 'simulacion';
+  $('capas').querySelectorAll('.ajustado').forEach((c, i) => c.textContent = hay ? R.espesores[i].toFixed(1) : '');
+  $('usar').disabled = !(R && R.tipo === 'resultado');
+}
+
+function textoRango(q, limite) {
+  if (limite === 0) return 'fijo';
+  if (!q) return 'sin rango en este modo';
+  const d = q.hasta - q.desde < 4 ? 1 : 0, t = `entre ${q.desde.toFixed(d)} y ${q.hasta.toFixed(d)} nm`;
+  const abajo = q.topeAbajo && q.desde > 0;   // 0 no lo puso nadie: un espesor no baja de ahí
+  return abajo && q.topeArriba ? t + ', todo tu límite' : abajo || q.topeArriba ? t + ', tu límite' : t;
+}
+const nombres = (d, capas) => { const l = capas.slice(1, -1).map((c, i) => c.limite > 0 ? `${c.material} ${d[i].toFixed(0)}` : '').filter(Boolean); return l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l[0]; };
+
+function pintarCifras() {
+  const cifra = (t, v, n, ayuda = '') => `<div title="${ayuda}">${esc(t)}<b>${v}</b>${esc(n)}</div>`, sim = R && R.tipo === 'simulacion', listo = R && R.tipo === 'resultado';
+  const e = R ? (sim ? errorTipico() : R.error) : null; let s = '';
+  (R ? R.capas : D.capas).slice(1, -1).forEach((c, i) => {
+    s += cifra(c.material, R ? `${(sim ? c.espesor : R.espesores[i]).toFixed(1)} nm` : '–', sim ? 'el valor inicial' : listo ? textoRango(R.rangos && R.rangos[i], c.limite) : R ? 'buscando' : 'sin calcular');
+  });
+  const l = listo ? R.limiteAmplitud : D.ajuste.amplitud;
+  s += cifra('Amplitud', !R ? '–' : sim || R.amplitud == null ? '1' : R.amplitud.toFixed(3), sim ? 'sin ajustar' : listo && R.amplitud == null ? 'fija' : `permitida de ${(1 - l).toFixed(2)} a ${(1 + l).toFixed(2)}`);
+  s += cifra('Error típico', e == null ? '–' : `${e.toFixed(2)} %R`, e == null ? (MED ? 'sin datos en el rango del ajuste' : 'sin medida para comparar') : listo ? (R.otra ? `otra solución da ${R.otra.error.toFixed(2)}` : R.rangos ? 'sin otra solución cercana' : 'sin buscar otras soluciones') : sim ? 'en el rango del ajuste' : 'buscando',
+    'Cuánto se separan la medida y la simulación, en promedio (raíz del promedio de los cuadrados)');
+  $('cifras').innerHTML = s;
+  $('pie').textContent = 'Arrastra sobre la gráfica para acercarte; con doble clic vuelves a ver todo.'
+    + (listo && R.rangos ? ' El rango de cada espesor son los valores con un error hasta 10 % mayor.' : '')
+    + (listo && R.otra && !R.otra.avisada ? ` La otra solución posible es ${nombres(R.otra.espesores, R.capas)} nm${R.otra.dentro ? '' : ', fuera de tus límites'}.` : '');
+}
+
+const TRIANGULO = '<svg width="17" height="17" viewBox="0 0 17 17" aria-hidden="true"><path d="M8.5 2L16 15H1z M8.5 6.8v3.6 M8.5 12.6v.1" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>';
+function pintarAvisos() {
+  const caja = clase => {
+    const a = [...avisosMedida, ...avisosCalculo].filter(a => (a.clase || '') === clase);
+    return a.length ? `<div class="aviso ${clase}">${clase === 'avance' ? '' : TRIANGULO}<div>${a.map(a => `<p>${esc(a.texto)}${a.accion ? '<button>Pasar a %</button>' : ''}</p>`).join('')}</div></div>` : '';
+  };
+  $('avisos').innerHTML = caja('error') + caja('avance') + caja('');
+  const b = $('avisos').querySelector('button');
+  if (b) b.onclick = () => { MED.y = MED.y.map(v => 100 * v); avisosMedida = avisosMedida.filter(a => !a.accion); pintarTodo(); cambio(); };
+}
+
+function pintarTodo() {
+  document.title = MED ? `${MED.nombre} - Fresnel` : 'Fresnel';
+  $('medida').textContent = MED ? `${MED.nombre}, medida de ${Math.round(MED.x[0])} a ${Math.round(MED.x[MED.x.length - 1])} nm` : 'Sin medida. Ábrela o arrástrala a esta ventana.';
+  pintarCifras(); pintarAvisos(); dibujar();
+}
+
+/* ---------- gráfica (SVG) ---------- */
+const PANTALLA = { fondo: 'none', tinta: 'var(--tinta)', gris: 'var(--gris)', malla: 'var(--malla)', med: 'var(--med)', sim: 'var(--sim)' };
+const IMPRESA = { fondo: '#ffffff', tinta: '#191919', gris: '#3c4043', malla: '#dfe1e5', med: '#d5531a', sim: '#1f6fd0' };
+const MI = 46, MD = 14;                   // márgenes izquierdo y derecho
+function marcas(a, b, n) {
+  const p = 10 ** Math.floor(Math.log10((b - a) / n)), f = [1, 2, 5, 10].find(k => (b - a) / (k * p) <= n) * p, r = [];
+  for (let i = Math.ceil(a / f - 1e-9); i * f <= b + f * 1e-6; i++) r.push(+(i * f).toPrecision(12));
+  return r;
+}
+const decimales = t => t.length < 2 ? 1 : Math.max(0, -Math.floor(Math.log10(t[1] - t[0]) + 1e-9));
+const cerca = (x, v) => { let i = 0, j = x.length - 1; while (j - i > 1) { const m = (i + j) >> 1; x[m] < v ? i = m : j = m; } return v - x[i] > x[j] - v ? j : i; };
+
+function simEn(v) {                       // la simulación (cada 1 nm) en cualquier λ, con 4 puntos vecinos
+  if (!R || v < R.x[0] || v > R.x[R.x.length - 1]) return null;
+  const n = R.x.length, i = Math.min(Math.max(Math.floor(v - R.x[0]) - 1, 0), Math.max(n - 4, 0)), t = v - R.x[i], y = R.y;
+  if (n < 4) return y[Math.round(v - R.x[0])];
+  return -y[i] * (t - 1) * (t - 2) * (t - 3) / 6 + y[i + 1] * t * (t - 2) * (t - 3) / 2 - y[i + 2] * t * (t - 1) * (t - 3) / 2 + y[i + 3] * t * (t - 1) * (t - 2) / 6;
+}
+function diferencia() {                   // [λ, medida menos simulación] en los puntos medidos
+  if (!R || !MED) return [];
+  return MED.x.map((x, i) => [x, simEn(x), MED.y[i]]).filter(q => q[1] != null).map(q => [q[0], q[2] - q[1]]);
+}
+function errorTipico() {                  // en el mismo rango que usa el ajuste, para poder compararlos
+  const [a, b] = rangoAjuste(), d = diferencia().filter(q => q[0] >= a && q[0] <= b);
+  return d.length > 1 ? Math.sqrt(d.reduce((s, q) => s + q[1] ** 2, 0) / d.length) : null;
+}
+function limites() {
+  const x = [...(MED ? [MED.x[0], MED.x[MED.x.length - 1]] : []), ...(R ? [R.x[0], R.x[R.x.length - 1]] : [])];
+  return x.length ? [Math.min(...x), Math.max(...x)] : [D.desde, D.hasta];
+}
+function rangoAjuste() { return R && R.tipo === 'resultado' ? [R.desde, R.hasta] : [D.ajuste.desde, D.ajuste.hasta]; }
+function vistaAjuste() { const [a, b] = limites(), [p, q] = rangoAjuste(); return q > a && p < b ? [Math.max(a, p), Math.min(b, q)] : [a, b]; }
+const mismo = (u, v) => Math.abs(u[0] - v[0]) < 1.5 && Math.abs(u[1] - v[1]) < 1.5;
+
+function trazar(W, H, C, impresa) {
+  const [a, b] = vista, X = v => MI + (v - a) / (b - a) * (W - MI - MD), n = v => v.toFixed(1), dif = diferencia().filter(q => q[0] >= a && q[0] <= b);
+  const y1 = impresa ? 48 : 22, y2 = dif.length > 1 ? H - 138 : H - 42, z1 = H - 100, z2 = H - 42;
+  const med = MED ? MED.x.map((x, i) => [x, MED.y[i]]).filter(q => q[0] >= a && q[0] <= b) : [], sim = R ? R.x.map((x, i) => [x, R.y[i]]).filter(q => q[0] >= a - 1 && q[0] <= b + 1) : [];
+  const ys = [...med, ...sim].map(q => q[1]); let lo = Math.min(...ys), hi = Math.max(...ys);
+  if (!ys.length) { lo = 0; hi = 40; }
+  if (lo > 0 && lo < 0.4 * hi) lo = 0;
+  const m = 0.05 * (hi - lo) || 1; hi += m; if (lo !== 0) lo -= m;
+  const Y = v => y2 - (v - lo) / (hi - lo) * (y2 - y1), tx = marcas(a, b, Math.max(3, Math.floor((W - MI - MD) / 75))), ty = marcas(lo, hi, Math.max(3, Math.floor((y2 - y1) / 42)));
+  const zm = Math.max(0.5, ...dif.map(q => Math.abs(q[1]))) * 1.08, Z = v => (z1 + z2) / 2 - v / zm * (z2 - z1) / 2;
+  const linea = (d, c, g, e = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${g}" ${e}/>`, rotulo = (x, y, t, e = '') => `<text x="${n(x)}" y="${n(y)}" fill="${C.gris}" ${e}>${t}</text>`;
+  const ruta = (p, F) => p.map((q, i) => `${i ? 'L' : 'M'}${n(X(q[0]))} ${n(F(q[1]))}`).join('');
+  const suave = (p, F) => p.map((q, i) => {               // curva de Catmull-Rom, que pasa por todos los puntos
+    if (!i) return `M${n(X(q[0]))} ${n(F(q[1]))}`;
+    const o = p[i - 1], u = p[i - 2] || o, v = p[i + 1] || q;
+    return `C${n(X(o[0] + (q[0] - u[0]) / 6))} ${n(F(o[1] + (q[1] - u[1]) / 6))} ${n(X(q[0] - (v[0] - o[0]) / 6))} ${n(F(q[1] - (v[1] - o[1]) / 6))} ${n(X(q[0]))} ${n(F(q[1]))}`;
+  }).join('');
+  let s = `<defs><clipPath id="arriba"><rect x="${MI}" y="${y1}" width="${W - MI - MD}" height="${y2 - y1}"/></clipPath><clipPath id="abajo"><rect x="${MI}" y="${z1}" width="${W - MI - MD}" height="${z2 - z1}"/></clipPath></defs>`;
+  if (impresa) s = `<rect width="${W}" height="${H}" fill="${C.fondo}"/>` + s;
+  const [p, q] = rangoAjuste();
+  if (!impresa && MED && (a < p - 1 || b > q + 1) && q > a && p < b) s += `<rect x="${n(X(Math.max(a, p)))}" y="${y1}" width="${n(X(Math.min(b, q)) - X(Math.max(a, p)))}" height="${z2 - y1}" fill="${C.malla}" opacity=".45"/>`;
+  s += linea(ty.map(v => `M${MI} ${n(Y(v))}H${W - MD}`).join('') + tx.map(v => `M${n(X(v))} ${y1}V${y2}` + (dif.length > 1 ? `M${n(X(v))} ${z1}V${z2}` : '')).join(''), C.malla, 1);
+  const dy = decimales(ty), dx = decimales(tx) && tx.some(v => v % 1) ? decimales(tx) : 0;
+  s += ty.map(v => rotulo(MI - 8, Y(v) + 4, fijo(v, dy), 'text-anchor="end"')).join('') + tx.map(v => rotulo(X(v), H - 25, v.toFixed(dx), 'text-anchor="middle"')).join('');
+  s += rotulo(MI, y1 - 9, 'Reflectancia (%R)') + rotulo((MI + W - MD) / 2, H - 6, 'Longitud de onda (nm)', 'text-anchor="middle"');
+  const ancho = med.length > 1 ? X(med[1][0]) - X(med[0][0]) : 9;
+  s += `<g clip-path="url(#arriba)">` + linea(med.map(q => `M${n(X(q[0]))} ${n(Y(q[1]))}h.01`).join(''), C.med, ancho >= 4 ? 4 : ancho >= 2 ? 3 : 2, 'stroke-linecap="round"') + linea(suave(sim, Y), C.sim, 2, 'stroke-linejoin="round"') + '</g>';
+  if (dif.length > 1) {
+    const p = 10 ** Math.floor(Math.log10(zm)), zt = [5, 2, 1].find(k => k * p <= zm) * p, dz = zt < 1 ? 1 : 0;
+    s += linea(`M${MI} ${n(Z(zt))}H${W - MD}M${MI} ${n(Z(-zt))}H${W - MD}`, C.malla, 1) + linea(`M${MI} ${n(Z(0))}H${W - MD}`, C.gris, 1);
+    s += [zt, 0, -zt].map(v => rotulo(MI - 8, Z(v) + 4, fijo(v, v ? dz : 0), 'text-anchor="end"')).join('') + rotulo(MI, z1 - 9, 'Medida menos simulación (%R)');
+    s += linea(ruta(dif, Z), C.tinta, 1.5, 'stroke-linejoin="round" clip-path="url(#abajo)"');
+  }
+  if (impresa) {
+    const x = R ? MI + 116 : MI;
+    s += `<g font-size="13" fill="${C.tinta}">` + (R ? linea(`M${MI} 13h24`, C.sim, 2.5) + `<text x="${MI + 32}" y="17.5">Simulación</text>` : '')
+      + (MED ? linea(`M${x + 3} 13h.01M${x + 11} 13h.01M${x + 19} 13h.01`, C.med, 5, 'stroke-linecap="round"') + `<text x="${x + 29}" y="17.5">Medida ${esc(MED.nombre)}</text>` : '') + '</g>';
+  }
+  else s += `<path id="cruz" fill="none" stroke="${C.gris}"/><text id="lugar" x="${W - MD}" y="${y1 - 9}" text-anchor="end" font-size="13" fill="${C.tinta}"/><rect id="lupa" y="${y1}" height="${z2 - y1}" fill="var(--acento)" opacity=".18" visibility="hidden"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-size="12" ${impresa ? 'font-family="Segoe UI, Arial, sans-serif"' : 'role="img" aria-label="Reflectancia medida y simulada contra la longitud de onda, y abajo la diferencia entre las dos"'}>${s}</svg>`;
+  return { svg, X, y1, y2, z1, z2, dif: dif.length > 1 };
+}
+
+function dibujar() {
+  const caja = $('grafica'); if (!vista) vista = MED ? vistaAjuste() : limites();
+  const W = Math.max(caja.clientWidth, 320), arriba = caja.getBoundingClientRect().top + scrollY, H = Math.min(760, Math.max(380, Math.floor(innerHeight - arriba - 62)));
+  const [a, b] = vista, g = trazar(W, H, PANTALLA); caja.innerHTML = g.svg;
+  $('verAjuste').setAttribute('aria-pressed', mismo(vista, vistaAjuste())); $('verTodo').setAttribute('aria-pressed', mismo(vista, limites()));
+  $('leyMed').hidden = !MED; $('leySim').hidden = !R; $('figura').disabled = !MED && !R; $('datos').disabled = !R || R.tipo === 'avance';
+  leer(null);
+
+  const svg = caja.firstChild, en = e => { const r = svg.getBoundingClientRect(); return Math.min(b, Math.max(a, a + ((e.clientX - r.left) - MI) / (W - MI - MD) * (b - a))); };
+  let desde = null;
+  function leer(v) {                      // valores bajo el cursor
+    if (v == null || (!MED && !R)) { $('lugar').textContent = ''; $('cruz').removeAttribute('d'); return; }
+    const x = MED && v >= MED.x[0] - 5 && v <= MED.x[MED.x.length - 1] + 5 ? MED.x : R ? R.x : MED.x, i = cerca(x, v), l = x[i], s = simEn(l);
+    const partes = [MED && x === MED.x ? `medida ${fijo(MED.y[i], 2)}` : '', s == null ? '' : `simulación ${fijo(s, 2)}`].filter(Boolean);
+    $('lugar').textContent = `En ${+l.toFixed(2)} nm: ${partes.join(', ')}`;
+    $('cruz').setAttribute('d', `M${g.X(l)} ${g.y1}V${g.y2}` + (g.dif ? `M${g.X(l)} ${g.z1}V${g.z2}` : ''));
+  }
+  svg.onpointerdown = e => { if (e.button) return; desde = en(e); svg.setPointerCapture(e.pointerId); };
+  svg.onpointermove = e => {
+    const v = en(e); leer(v); if (desde == null) return;
+    const l = $('lupa'); l.setAttribute('x', g.X(Math.min(desde, v))); l.setAttribute('width', Math.abs(g.X(v) - g.X(desde))); l.setAttribute('visibility', 'visible');
+  };
+  svg.onpointerup = e => { const v = en(e), d = desde; desde = null; if (d != null && Math.abs(g.X(v) - g.X(d)) > 8 && Math.abs(v - d) > 2) { vista = [Math.min(d, v), Math.max(d, v)]; dibujar(); } };
+  svg.onpointerleave = () => { if (desde == null) leer(null); };
+  svg.ondblclick = () => { vista = limites(); dibujar(); };
+}
+
+function guardarFigura() {
+  const W = 960, H = 600, img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = 3 * W; c.height = 3 * H;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => guardarArchivo(`${MED ? MED.nombre : 'simulacion'}.png`, b, 'image/png'), 'image/png');
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(trazar(W, H, IMPRESA, true).svg);
+}
+
+/* ---------- arranque ---------- */
+function ponerTema() { document.documentElement.dataset.tema = tema; $('tema').textContent = tema === 'oscuro' ? 'Tema claro' : 'Tema oscuro'; }
+function elegir(tipos) { const f = $('archivo'); f.accept = tipos; f.value = ''; f.onchange = () => abrirArchivo(f.files[0]); f.click(); }
+(async () => {
+  let g = null; try { g = JSON.parse(localStorage.getItem('fresnel')); } catch {}
+  tema = g && g.tema || (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'); ponerTema();
+  if (g && g.D && g.D.capas && g.D.ajuste) { D = g.D; MED = g.MED; }
+  try { MAT = await (await pedir('/materiales')).json(); } catch (e) { return falla(e.message); }
+
+  $('abrirMedida').onclick = () => elegir(''); $('abrirSesion').onclick = () => elegir('.json');
+  $('guardarSesion').onclick = guardarSesion; $('simular').onclick = simular; $('ajustar').onclick = ajustar;
+  $('tema').onclick = () => { tema = tema === 'oscuro' ? 'claro' : 'oscuro'; ponerTema(); guardarEstado(); };
+  $('agregar').onclick = () => { const c = D.capas.length > 2 ? clon(D.capas[D.capas.length - 2]) : { material: 'AlN (hexagonal)' }; D.capas.splice(-1, 0, { ...c, espesor: 100, limite: 100 }); cambioCapas(); };
+  $('usar').onclick = () => { capasFinitas().forEach((c, i) => c.espesor = +R.espesores[i].toFixed(1)); pintarCapas(); pintarAjustado(); guardarEstado(); };
+  $('verAjuste').onclick = () => { vista = vistaAjuste(); dibujar(); }; $('verTodo').onclick = () => { vista = limites(); dibujar(); };
+  $('figura').onclick = guardarFigura; $('datos').onclick = guardarDatos;
+  let dentro = 0;
+  addEventListener('dragenter', () => { dentro++; $('soltar').hidden = false; });
+  addEventListener('dragleave', () => { if (--dentro <= 0) { dentro = 0; $('soltar').hidden = true; } });
+  addEventListener('dragover', e => e.preventDefault());
+  addEventListener('drop', e => { e.preventDefault(); dentro = 0; $('soltar').hidden = true; abrirArchivo(e.dataTransfer.files[0]); });
+  let antes = ''; const talla = () => { const m = `${$('grafica').clientWidth} ${innerHeight}`; if (m !== antes) { antes = m; dibujar(); } };
+  new ResizeObserver(talla).observe($('grafica')); addEventListener('resize', talla);
+
+  new EventSource('/vivo');                              // mientras viva esta conexión, el programa sigue abierto
+  addEventListener('pagehide', () => navigator.sendBeacon('/cerrar'));
+  if (navigator.locks) navigator.locks.request('fresnel', () => new Promise(() => {}));   // que el navegador no la duerma
+  pintarEntrada(); pintarAjustado(); pintarTodo(); simular();
+})();
+</script>
+</body>
+</html>
