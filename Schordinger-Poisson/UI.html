@@ -964,13 +964,13 @@ sp.calculator_Schordinger(structure, "${q.substrate}", composition, thickness, m
 /* ---------- barrido ---------- */
 function opcionesBarrido() {
   const s = $('bVar'), antes = s.value; let o = '<option value="VG">Voltaje de compuerta (V)</option><option value="T">Temperatura (K)</option>';
-  const nom = nombresCapas(); D.capas.forEach((c, i) => { const n = `capa ${i + 1}, ${c.material} ${esc(nom[i])}`; o += `<option value="espesor:${i}">Espesor de ${n} (Å)</option>`; if (M.ternarios[c.material]) o += c.x0 === c.x1 ? `<option value="x:${i}">Composición de ${n}</option>` : `<option value="x0:${i}">x inicial de ${n}</option><option value="x1:${i}">x final de ${n}</option>`; o += `<option value="Nd:${i}">Dopaje de ${n} (cm⁻³)</option>`; });
+  const nom = nombresCapas(); D.capas.forEach((c, i) => { const n = `capa ${i + 1}, ${c.material} ${esc(nom[i])}`; o += `<option value="espesor:${i}">Espesor de ${n} (Å)</option>`; if (M.ternarios[c.material]) o += c.x0 === c.x1 ? `<option value="x:${i}">Composición de ${n}</option>` : `<option value="x0:${i}">x arriba de ${n}</option><option value="x1:${i}">x abajo de ${n}</option>`; o += `<option value="Nd:${i}">Dopaje de ${n} (cm⁻³)</option>`; });
   s.innerHTML = o; if ([...s.options].some(q => q.value === antes)) s.value = antes; else rangoBarrido();
 }
 function rangoBarrido() {
   const [k, i] = $('bVar').value.split(':'), v = k === 'VG' ? 0 : k === 'T' ? 300 : D.capas[i][k === 'x' ? 'x0' : k];
-  const [a, b] = k === 'VG' ? [-6, 1] : k === 'T' ? [10, 400] : k === 'Nd' ? [0, v || 1e18] : k === 'espesor' ? [Math.max(D.h, v / 5), v * 1.5] : [0.05, 0.4];
-  $('bDe').value = texto(a); $('bA').value = texto(b); $('bN').value = $('bN').value || 8;
+  const [a, b] = k === 'VG' ? [-7, 1] : k === 'T' ? [10, 400] : k === 'Nd' ? [0, v || 1e18] : k === 'espesor' ? [Math.max(D.h, v / 5), v * 1.5] : [0.05, 0.4];
+  $('bDe').value = texto(a); $('bA').value = texto(b); $('bN').value = $('bN').value || 9;
 }
 let paraBarrido = null;
 async function barrer() {

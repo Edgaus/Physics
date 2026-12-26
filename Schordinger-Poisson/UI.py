@@ -125,6 +125,9 @@ candado = threading.Lock()
 
 
 def ver_schrodinger(V_total, *resto):
+    if not paso["poisson"]:            # bandas planas: las energías se miden desde el fondo del pozo
+        paso["fondo"] = float(V_total.min())
+        V_total = V_total - paso["fondo"]
     paso["V_total"], paso["estados"] = V_total, schrodinger(V_total, *resto)
     return paso["estados"]
 
@@ -163,6 +166,8 @@ def resolver(datos, avisar):
         (E, psi), delta = paso["estados"], paso["delta"]
         x, V_total, n3d, Nd_grid = (paso[k] for k in ("x", "V_total", "n3d", "Nd_grid"))
         dx = np.gradient(x)*1e-10
+        if not paso["poisson"]:        # con este Phi_B, la llamada directa da las mismas energías
+            kw["Phi_B"] = -paso["fondo"]
         if not np.all(np.isfinite(V_total)):
             raise ValueError("El cálculo divergió (valores infinitos).")
         Eg = [par.vegard(c, m, "Eg0") if m in par.TERNARIOS else par.BINARIOS[m]["Eg0"] for m, c in zip(kw["structure"], kw["composition"])]
