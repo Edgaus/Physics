@@ -1,19 +1,22 @@
 """
 Interfaz interactiva para el solver Schrödinger-Poisson.
 
-    python UI.py            (abre el navegador en http://localhost:8765)
+    python UI.py            (abre su propia ventana, con Edge o Chrome por debajo)
 
 Usa main.py, Poisson_modified.py, finite_differencess_mod.py, Grid.py, graficas.py
 y parameters.py tal cual: aquí solo se arma la entrada, se llama a
-main.calculator_Schordinger y se recoge lo que main le pasa a graficas.
+main.calculator_Schordinger y se recoge lo que pasa por sus funciones de
+Schrödinger y Poisson.
 La parte visual está en UI.html. No necesita nada fuera de numpy, scipy y matplotlib.
-App.py abre esta misma interfaz en su propia ventana (de ahí sale el ejecutable).
+Para hacer el .exe: pyinstaller UI.spec
 """
 import json
 import os
 import re
+import subprocess
 import sys
 import threading
+import time
 import webbrowser
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -22,7 +25,10 @@ from pathlib import Path
 from socketserver import TCPServer
 from xml.sax.saxutils import escape
 
+EXE = getattr(sys, "frozen", False)
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")   # con matrices de este tamaño, un hilo es más rápido
+if EXE and os.name == "nt":           # sin una carpeta fija, matplotlib buscaría las fuentes de Windows cada vez que se abre
+    os.environ["MPLCONFIGDIR"] = os.path.join(os.environ["LOCALAPPDATA"], "Schrodinger-Poisson")
 import matplotlib
 matplotlib.use("Agg")                 # main grafica en memoria, sin abrir ventanas
 from matplotlib import pyplot as plt
@@ -31,6 +37,8 @@ import numpy as np
 import main                           # <- el solver, sin modificar
 par = main.par
 
+PUERTO = 8765
+AQUI = Path(__file__).resolve().parent
 MAX_NODOS = 2000
 MAX_ITER = 200                        # límite que usa main.py
 TOL = 1e-5                            # tolerancia que usa main.py
@@ -101,9 +109,9 @@ def armar(datos):
         raise ValueError(f"La malla tiene {nodos} nodos (máximo {MAX_NODOS}). Sube el paso de malla.")
     if nodos < 10:
         raise ValueError("La malla tiene muy pocos nodos. Baja el paso de malla.")
+    Phi_B = float(datos["barrera"]) - float(datos["VG"]) if datos["poisson"] else 0.0
     return dict(structure=structure, substrate=datos["sustrato"], composition=composition,
-                thickness=thickness, mesh_array=mesh, Nd=Nd, Poisson=bool(datos["poisson"]),
-                Phi_B=float(datos["barrera"]) - float(datos["VG"]), T=float(datos["T"])), bordes
+                thickness=thickness, mesh_array=mesh, Nd=Nd, Phi_B=Phi_B, T=float(datos["T"])), bordes
 
 
 # ---------------------------------------------------------------------------
@@ -116,53 +124,54 @@ ultimo = {}        # último resultado, para la figura de graficas.py
 candado = threading.Lock()
 
 
-def ver_schrodinger(*args):
-    paso["estados"] = schrodinger(*args)
+def ver_schrodinger(V_total, *resto):
+    paso["V_total"], paso["estados"] = V_total, schrodinger(V_total, *resto)
     return paso["estados"]
 
 
 def ver_poisson(phi, Nd, eps, Mass, Fermi_E, E, psi, *resto):
+    paso.update(x=resto[2], Nd_grid=Nd, n3d=np.zeros_like(phi))
+    if not paso["poisson"]:            # bandas planas: sin cambio en phi, main termina en la primera vuelta
+        return 0*phi, paso["n3d"]
     if paso["todos"]:                  # todos los estados ocupados; main.py pasa solo 20 (m = 20)
         E, psi = paso["estados"]
         m = max(20, int(np.sum(E < Fermi_E + 0.4)))
         E, psi = E[:m], psi[:, :m]
-    delta, n3d = poisson(phi, Nd, eps, Mass, Fermi_E, E, psi, *resto)
+    delta, paso["n3d"] = poisson(phi, Nd, eps, Mass, Fermi_E, E, psi, *resto)
     paso["args"] = (phi, Nd, eps, Mass, Fermi_E), E, psi, resto
     paso["delta"].append(float(np.max(np.abs(delta))))
     paso["avisar"](dict(tipo="iteracion", i=len(paso["delta"]), delta=paso["delta"][-1], E0=float(E[0])))
-    return delta, n3d
+    return delta, paso["n3d"]
 
 
 def ver_polarizacion(*args, **kw):     # sin polarización: nitruros cúbicos (001)
     return polarizacion(*args, **kw) * paso["polar"]
 
 
-def ver_graficas(x, V_total, values, funct, n3d, Nd_grid, thickness, nombres, archivo=None, **kw):
-    paso["salida"] = dict(x=x, V_total=V_total, values=values, funct=funct, n3d=n3d, Nd_grid=Nd_grid, **kw)
-
-
 main.mfd.finite_differences_mod = ver_schrodinger
 main.pm.poisson = ver_poisson
 main.polarization_field = ver_polarizacion
-main.graficas.plot_resultados = ver_graficas
+main.graficas.plot_resultados = lambda *args, **kw: None     # la figura se dibuja solo si se pide, en figura()
 
 
 def resolver(datos, avisar):
     kw, bordes = armar(datos)
     with candado:
         paso.clear()
-        paso.update(delta=[], avisar=avisar, todos=bool(datos["todos"]), polar=bool(datos.get("polar", True)))
+        paso.update(delta=[], avisar=avisar, poisson=bool(datos["poisson"]), todos=bool(datos["todos"]), polar=bool(datos.get("polar", True)))
         main.calculator_Schordinger(**kw)
-        s, delta = paso["salida"], paso["delta"]
-        x, E, psi, n3d = s["x"], s["values"], s["funct"], s["n3d"]
+        (E, psi), delta = paso["estados"], paso["delta"]
+        x, V_total, n3d, Nd_grid = (paso[k] for k in ("x", "V_total", "n3d", "Nd_grid"))
         dx = np.gradient(x)*1e-10
-        if not np.all(np.isfinite(s["V_total"])):
+        if not np.all(np.isfinite(V_total)):
             raise ValueError("El cálculo divergió (valores infinitos).")
-        convergio = not kw["Poisson"] or delta[-1] <= TOL
+        Eg = [par.vegard(c, m, "Eg0") if m in par.TERNARIOS else par.BINARIOS[m]["Eg0"] for m, c in zip(kw["structure"], kw["composition"])]
+        Eg_grid = main.gr.Grider(kw["thickness"], "variable", kw["mesh_array"]).grid_propertie(Eg, "step")
+        convergio = not paso["poisson"] or delta[-1] <= TOL
         k = min(6, len(E))
 
         ns_k, faltan = [0.0]*k, False
-        if kw["Poisson"] and convergio:
+        if paso["poisson"] and convergio:
             fijos, Ep, psip, resto = paso["args"]
             for j in range(k):         # población de cada subbanda con el mismo poisson()
                 _, nj = poisson(*fijos, Ep[j:j+1], psip[:, j:j+1], *resto)
@@ -172,12 +181,13 @@ def resolver(datos, avisar):
 
         if not datos.get("barrido"):
             ultimo.clear()
-            ultimo.update(s, thickness=np.diff(bordes), nombres=[c["material"] for c in datos["capas"]])
+            ultimo.update(x=x, V_total=V_total, values=E, funct=psi, n3d=n3d, Nd_grid=Nd_grid, Eg_grid=Eg_grid,
+                          thickness=np.diff(bordes), nombres=[c["material"] for c in datos["capas"]])
 
     return dict(
         tipo="resultado", convergio=bool(convergio), iteraciones=len(delta), delta=delta,
-        faltan=bool(faltan), bordes=bordes, x=x.tolist(), Ec=s["V_total"].tolist(),
-        Ev=(s["V_total"] - s["Eg_grid"]).tolist(), n=(n3d/1e6).tolist(), Nd=s["Nd_grid"].tolist(),
+        faltan=bool(faltan), bordes=bordes, x=x.tolist(), Ec=V_total.tolist(),
+        Ev=(V_total - Eg_grid).tolist(), n=(n3d/1e6).tolist(), Nd=Nd_grid.tolist(),
         E=E[:k].tolist(), psi2=[(psi[:, j]**2).tolist() for j in range(k)], ns_k=ns_k,
         ns=float(np.sum(n3d*dx)/1e4), llamada=kw)
 
@@ -260,16 +270,33 @@ def plan_word(plan):
 # ---------------------------------------------------------------------------
 # Servidor local
 # ---------------------------------------------------------------------------
-class Escucha(ThreadingHTTPServer):
+class Servidor(ThreadingHTTPServer):
     daemon_threads = True
-    allow_reuse_address = os.name != "nt"           # en Windows dejaría dos programas en el mismo puerto
+    allow_reuse_address = os.name != "nt"     # en Windows dejaría que dos programas usaran el mismo puerto
+    conexiones, visto, cerrada = 0, None, False
 
-    def server_bind(self):                          # el de HTTPServer busca el nombre de la máquina en la red, y puede tardar
+    def server_bind(self):                    # el de HTTPServer busca el nombre de la máquina en la red, y puede tardar
         TCPServer.server_bind(self)
         self.server_name, self.server_port = self.server_address
 
+    def vigilar(self):
+        """Termina el programa cuando se cierra la ventana."""
+        inicio = time.monotonic()
+        while True:
+            time.sleep(0.5)
+            ahora = time.monotonic()
+            if self.conexiones:
+                continue
+            if self.visto is None:                                  # la ventana nunca llegó a abrir
+                fin = ahora - inicio > 180
+            else:                                                   # sin aviso de cierre puede ser una pestaña dormida
+                fin = ahora - self.visto > (4 if self.cerrada else 1800)
+            if fin:
+                self.shutdown()
+                return
 
-class Servidor(BaseHTTPRequestHandler):
+
+class Peticion(BaseHTTPRequestHandler):
     def responder(self, cuerpo, tipo, codigo=200):
         self.send_response(codigo)
         self.send_header("Content-Type", tipo)
@@ -280,24 +307,46 @@ class Servidor(BaseHTTPRequestHandler):
     def do_GET(self):
         ruta = self.path.split("?")[0]
         if ruta == "/":
-            self.responder(Path(__file__).with_name("UI.html").read_bytes(), "text/html; charset=utf-8")
+            self.responder((AQUI / "UI.html").read_bytes(), "text/html; charset=utf-8")
         elif ruta == "/materiales":
             Eg = {m: p["Eg0"] for m, p in par.BINARIOS.items()}
             self.responder(json.dumps(dict(
                 nitruros=par.Nitruros, arsenuros=par.Arsenuros, ternarios=par.TERNARIOS, Eg=Eg,
                 sustratos=list(par.substrate), max_iter=MAX_ITER, tol=TOL)).encode(), "application/json")
         elif ruta == "/favicon.ico":
-            self.responder(Path(__file__).with_name("gato.ico").read_bytes(), "image/x-icon")
+            self.responder((AQUI / "gato.ico").read_bytes(), "image/x-icon")
         elif ruta == "/figura":
             try:
                 self.responder(figura(), "image/png")
             except Exception as e:
                 self.responder(str(e).encode(), "text/plain; charset=utf-8", 400)
+        elif ruta == "/vivo":
+            self.vivo()
         else:
             self.responder(b"", "text/plain", 404)
 
+    def vivo(self):
+        """Una conexión abierta mientras exista la ventana, para saber cuándo se cerró."""
+        s = self.server
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.end_headers()
+        s.conexiones, s.cerrada = s.conexiones + 1, False
+        try:
+            while True:
+                self.wfile.write(b": aqui\n\n")
+                time.sleep(1)
+        except OSError:
+            pass
+        finally:
+            s.conexiones, s.visto = s.conexiones - 1, time.monotonic()
+
     def do_POST(self):
-        datos = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        cuerpo = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        if self.path == "/cerrar":
+            self.server.cerrada = True
+            return self.responder(b"", "text/plain")
+        datos = json.loads(cuerpo)
         if self.path == "/plan.docx":
             try:
                 return self.responder(plan_word(datos), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
@@ -324,15 +373,51 @@ class Servidor(BaseHTTPRequestHandler):
         pass
 
 
-def iniciar(puerto=8765):
-    return Escucha(("127.0.0.1", puerto), Servidor)
+# ---------------------------------------------------------------------------
+# Ventana
+# ---------------------------------------------------------------------------
+def navegadores():
+    """Edge y Chrome, que pueden abrir una página como ventana suelta. Primero el que usas siempre."""
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice") as k:
+            de_siempre = winreg.QueryValueEx(k, "ProgId")[0]
+    except OSError:
+        de_siempre = ""
+    for nombre in ("chrome.exe", "msedge.exe") if "Chrome" in de_siempre else ("msedge.exe", "chrome.exe"):
+        for raiz in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+            try:
+                ruta = winreg.QueryValue(raiz, rf"Software\Microsoft\Windows\CurrentVersion\App Paths\{nombre}")
+            except OSError:
+                continue
+            if os.path.isfile(ruta.strip('"')):
+                yield ruta.strip('"')
+
+
+def abrir(url):
+    if os.name == "nt":
+        import ctypes
+        if EXE:
+            ctypes.windll.kernel32.SetDllDirectoryW(None)     # que el navegador no herede las librerías del .exe
+        for programa in navegadores():
+            try:
+                subprocess.Popen([programa, f"--app={url}", "--window-size=1440,900"], cwd=Path.home())
+                return
+            except OSError:
+                pass
+    webbrowser.open(url)
 
 
 if __name__ == "__main__":
-    puerto = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
-    servidor = iniciar(puerto)
-    print(f"Interfaz en http://localhost:{puerto}  (Ctrl+C para cerrar)")
-    threading.Timer(0.5, webbrowser.open, [f"http://localhost:{puerto}"]).start()
+    try:
+        servidor = Servidor(("127.0.0.1", PUERTO), Peticion)
+    except OSError:                           # el puerto está ocupado, por ejemplo por otra ventana
+        servidor = Servidor(("127.0.0.1", 0), Peticion)
+    url = f"http://127.0.0.1:{servidor.server_port}/"
+    print(f"Interfaz en {url}  (se cierra al cerrar la ventana)")
+    threading.Thread(target=servidor.vigilar, daemon=True).start()
+    if "--sin-ventana" not in sys.argv:
+        threading.Thread(target=abrir, args=(url,), daemon=True).start()
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:

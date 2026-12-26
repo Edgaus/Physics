@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
 <title>Schrödinger-Poisson</title>
+<link rel="icon" href="/favicon.ico">
 <style>
 :root {
   color-scheme: light;
@@ -922,9 +924,9 @@ composition = ${lista(q.composition)}
 thickness   = ${lista(q.thickness)}
 Nd          = ${lista(q.Nd)}
 mesh        = ${lista(q.mesh_array)}
-${R.polar || !q.Poisson ? '' : '\n# sin polarización, para nitruros cúbicos (001)\nsp.polarization_field = lambda e31, *resto, **kw: 0*e31\n'}
+${!R.poisson ? '\n# sin Poisson: solo Schrödinger, con las bandas planas\nsp.pm.poisson = lambda phi, *resto: (0*phi, 0*phi)\n' : R.polar ? '' : '\n# sin polarización, para nitruros cúbicos (001)\nsp.polarization_field = lambda e31, *resto, **kw: 0*e31\n'}
 sp.calculator_Schordinger(structure, "${q.substrate}", composition, thickness, mesh, Nd=Nd,
-                          Poisson=${q.Poisson ? 'True' : 'False'}, Phi_B=${+q.Phi_B.toPrecision(8)}, T=${q.T})` + (R.todos && q.Poisson ? '\n\n# Ojo: este resultado usa todos los estados ocupados. main.py solo pasa 20 a Poisson\n# (m = 20), así que esta llamada directa puede dar distinto o no converger.' : '');
+                          Phi_B=${+q.Phi_B.toPrecision(8)}, T=${q.T})` + (R.todos && R.poisson ? '\n\n# Ojo: este resultado usa todos los estados ocupados. main.py solo pasa 20 a Poisson\n# (m = 20), así que esta llamada directa puede dar distinto o no converger.' : '');
 }
 
 /* ---------- barrido ---------- */
@@ -997,6 +999,8 @@ const LOGO = `<svg viewBox="0 0 256 256" aria-hidden="true"><rect x="4" y="4" wi
 /* ---------- arranque ---------- */
 function ponerTema() { document.documentElement.dataset.tema = V.tema; }
 (async () => {
+  new EventSource('/vivo');              // mientras viva esta conexión, el programa sigue abierto
+  addEventListener('pagehide', () => navigator.sendBeacon('/cerrar'));
   M = await (await fetch('/materiales')).json();
   let g = null; try { g = JSON.parse(localStorage.getItem('sp')); } catch {}
   D = clon(Object.values(EJEMPLOS)[0]); if (g && g.D && g.D.capas) { D = { ...clon(base), ...g.D }; Object.assign(V, g.V); }
