@@ -2,3 +2,9 @@ Code:
 pyinstaller --noconsole --icon=oco.ico --add-data "Data;Data" --add-data "oco.ico;." Fresnel.py
 
 Peeeero, hay que agregar las carpetas Data y también el icono
+
+
+Ventana nueva (UI.py):
+pyinstaller UI.spec
+
+Queda en dist/Fresnel2.exe, un solo archivo. No hay que agregar carpetas ni el icono.
